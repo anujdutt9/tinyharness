@@ -1,0 +1,35 @@
+{
+  "model": "openai/gpt-6-luna",
+  "passed": true,
+  "messages": [
+    {
+      "message": "Paris",
+      "checks": {
+        "answer is the expected one": true,
+        "one trace found by turn ID": true,
+        "in the right conversation": true,
+        "marked as failed only if cancelled": true,
+        "provider has the reply": true
+      }
+    },
+    {
+      "message": "Tokyo",
+      "checks": {
+        "answer is the expected one": true,
+        "one trace found by turn ID": true,
+        "in the right conversation": true,
+        "marked as failed only if cancelled": true,
+        "provider has the reply": true
+      }
+    },
+    {
+      "message": "(cancelled)",
+      "checks": {
+        "answer is the expected one": true,
+        "one trace found by turn ID": true,
+        "in the right conversation": true,
+        "marked as failed only if cancelled": true
+      }
+    }
+  ]
+}

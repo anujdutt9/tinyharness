@@ -23,12 +23,13 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 from tinyharness.process import group_alive, kill_group, kill_groups_now
 
 if TYPE_CHECKING:
     from tinyharness.agent.sessionlog import LogWriter
+    from tinyharness.agent.telemetry import TurnTrace
 
 MAX_RUNNING = 8  # background jobs at once, across the session and its subagents
 LOG_MAX_BYTES = 64 * 1024 * 1024  # a job's log stops growing here (the job keeps running)
@@ -70,6 +71,8 @@ class Job:
     reached: Callable[[], list[str]] = list
     blocked: Callable[[], list[str]] = list
     on_end: list[Callable[[], None]] = field(default_factory=list)
+    origin: dict[str, Any] = field(default_factory=dict)
+    trace: TurnTrace | None = None
 
     @property
     def running(self) -> bool:
@@ -87,6 +90,8 @@ class Job:
             case "running":
                 return f"running for {took}"
             case "exited":
+                if self.code is None:
+                    return f"ended with exit code unknown after {took}"
                 return f"exited with code {self.code} after {took}" if self.code else f"finished after {took}"
             case "stopped":
                 return f"stopped after {took}"
@@ -189,7 +194,15 @@ class JobTable:
 
     def adopt(self, job: Job) -> None:
         """Add a newly detached or backgrounded job to the table."""
+        from tinyharness.agent.telemetry import ACTIVE_TRACE
+        from tinyharness.agent.transcript import trace_context
+        from tinyharness.llm import identity
+
         self.jobs[job.id] = job
+        job.origin = trace_context()
+        if (who := identity.CURRENT.get()) is not None:
+            job.origin.update(session=who.session, agent=who.agent, parent_agent=who.parent)
+        job.trace = ACTIVE_TRACE.get()
         if self.transcript is not None:
             self.transcript.write(
                 "job_start",
@@ -198,6 +211,8 @@ class JobTable:
                 owner=job.owner,
                 reason=job.reason,
                 log=str(job.log),
+                job_status="running",
+                **job.origin,
             )
         job.task.add_done_callback(lambda _task: self._ended(job))
 
@@ -220,14 +235,27 @@ class JobTable:
             self._cleanups.add(task := asyncio.ensure_future(kill_group(job.proc)))
             task.add_done_callback(self._cleanups.discard)
         job.output.changed.set()  # wake anyone waiting on it
+        facts = {
+            **job.origin,
+            "job": job.id,
+            "job_status": job.status,
+            "status": job.status,
+            "code": job.code,
+            "duration_ms": round(job.runtime() * 1000, 3),
+        }
+        if job.code is not None:
+            facts["exit_code"] = job.code
         if self.transcript is not None:
-            self.transcript.write(
-                "job_end",
-                job=job.id,
-                status=job.status,
-                code=job.code,
-                duration_ms=round(job.runtime() * 1000, 3),
-            )
+            self.transcript.write("job_end", **facts)
+        # A job can finish after its launch turn closed. Keep the log authoritative;
+        # export the completed span only, not an open span that close would mark incomplete.
+        if job.trace is not None:
+            with contextlib.suppress(Exception):
+                export = job.trace.complete_job(facts)
+                if export is not None:
+                    self._cleanups.add(export)
+                    export.add_done_callback(self._cleanups.discard)
+            job.trace = None
         if (scope := self._scopes.get(job.owner)) is not None:
             scope._ended(job)
         for listener in self.listeners:
@@ -247,6 +275,13 @@ class JobTable:
         except Exception:
             pass
         self._ended(job, status)
+
+    async def drain(self) -> None:
+        """Give process cleanup and final job spans a bounded chance to finish."""
+        from tinyharness.agent.telemetry import CLOSE_SECONDS
+
+        if self._cleanups:
+            await asyncio.wait(tuple(self._cleanups), timeout=CLOSE_SECONDS)
 
     def stop_all_now(self) -> None:
         """Kill every running job, without an event loop to wait on (closing the session)."""

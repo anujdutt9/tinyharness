@@ -173,7 +173,14 @@ async def run_subagent(
         # session that started it: with several sessions running at once, times overlap.
         who = identity.CURRENT.get()
         ids = {"session": who.session, "agent_id": who.agent, "parent": who.parent} if who is not None else {}
-        transcript.write("session_start", agent=spec.name, model=model_id, task=task, **ids)
+        transcript.write(
+            "session_start",
+            agent=who.agent if who is not None else spec.name,
+            agent_name=spec.name,
+            model=model_id,
+            task=task,
+            **ids,
+        )
         deps = LoopDeps(
             llm=llm,
             tools=registry,
@@ -209,7 +216,11 @@ async def run_subagent(
                 elif isinstance(event, ToolResult):
                     final.clear()
                     if call := next((c for c in tool_calls if c.id == event.id and not c.done), None):
-                        call.finish(event.output, ok=not event.is_error)
+                        call.finish(
+                            event.output,
+                            ok=not event.is_error
+                            and event.command_status not in ("failed", "timeout", "stopped_early", "unknown"),
+                        )
                     doing = None  # a finished call is news, even if the phase didn't change
                     working("waiting")
                 elif isinstance(event, Reasoning):

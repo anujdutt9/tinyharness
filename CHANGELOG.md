@@ -8,6 +8,48 @@ the SDK, and every break is listed here.
 ## Unreleased
 
 ### Added
+- `Done` carries the `turn_id`, so an app can link each answer to its trace, and
+  `tinyharness trace show SESSION --call TURN_ID` opens the report there.
+  [How it was tested](docs/evidence/tracing.md#from-an-answer-to-its-trace).
+- A model call's Details in the trace report list its IDs (conversation, turn, call, attempt and the
+  provider's reply), each with a copy button.
+- Traces show how each background job ended, linked to the command that started it, even when it
+  finishes in a later turn. A job you stop is not counted as a failure.
+- The SDK's `ToolResult` has `command_status` and `exit_code` for commands, and `job_id` and
+  `job_status` for background jobs.
+- `tinyharness trace show` without a session ID opens the latest session in this project.
+- The trace report opens with what went wrong: the steps that failed, separate from the ones the
+  run recovered from.
+- `TH_TASK` also names a run in exported traces, so runs can be told apart in a backend's list.
+- Model calls open on a preview of their input and response, with expandable token and cost details.
+  Retry details show their own usage, and the run timing breakdown counts overlapping work once.
+- List saved sessions across projects with `tinyharness trace list` or narrow it with `--project`.
+- The trace inspector groups a tool's lifecycle records under Developer details.
+  New session logs also omit tool output from recognized credential files and mask more credential formats;
+  the model still sees that output.
+- Inspect saved runs with `tinyharness trace show <session>`. Trace schema 2 links logical
+  and auxiliary model calls, provider attempts, retries, tool calls, delegation, timings,
+  usage, and synthetic tool results. The report shows per-call token use (cache read,
+  cache write, new, reasoning), how full the context window was and what filled it
+  (system prompt, tools, messages, tool results), timing, the messages each request added,
+  and the reply,
+  with raw records one click away; it adapts to phone screens and dark mode. Provider
+  content capture is opt-in.
+- Send runs to any OpenTelemetry collector or a backend that accepts OTLP JSON, such as MLflow,
+  by setting `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`. Turns, model calls, retries, tool calls,
+  permissions, subagents and evaluator results arrive as spans while the run is going, named by
+  the OpenTelemetry GenAI conventions, with token counts, cost and error types.
+  `tinyharness trace connect langfuse` sets it up once from a URL and two keys;
+  `trace connect URL` does the same for other tools. Interactive setup recommends Conversation.
+  Unattended setup defaults to metadata. Use `tinyharness trace content LEVEL` to change a saved
+  connection or `--trace-content off` to skip export for an invocation.
+  Use `--trace-content conversation` for the question and final answer, or `--trace-content full`
+  for model messages and tool details too. Choose per run or save a default when connecting.
+  Langfuse separates permission checks from tool calls, numbers attempts, and shows tool-only
+  calibration replies in full mode. [Live Langfuse checks](docs/evidence/langfuse.md).
+  The general `OTEL_EXPORTER_OTLP_ENDPOINT`
+  setting and the standard off switches work too. `Done.trace_id` names the trace of one answer.
+  [Verified backend setup and evidence](docs/verified-backends.md).
 - Sandboxed commands get a private home folder for the session (macOS and Linux). Tools that
   write settings or state under `~` (IPython, matplotlib, Jupyter, `pip install --user`,
   `git config --global`, `~/.cache/<tool>`) now work instead of failing or warning, and your
@@ -29,6 +71,28 @@ the SDK, and every break is listed here.
   command was blocked. Other xcrun cache errors remain failures.
 
 ### Fixed
+- Background prompt suggestions have their own trace label and a background filter.
+  Session views keep their latency, tokens and cost visible alongside user turns.
+  [Langfuse verification](docs/evidence/langfuse.md#prompt-suggestions).
+- A completed or cancelled turn keeps its trace ID when export settings change. A
+  collector outage no longer causes repeated resends of every rejected payload.
+  [Session, retry and cancellation checks](docs/evidence/telemetry-sessions.md).
+- Sandbox Runtime on macOS lets pytest read synthetic `.env` and `auth.json` fixtures
+  inside its session-private temporary directory. [Confinement tests](docs/evidence/telemetry-sessions.md#regression-evidence).
+- Session totals now include manual summaries, calibration, permission reviews and search
+  digests. A retry no longer inherits the previous attempt's usage. The SDK exposes
+  `TokenUsage.reported` so callers can distinguish a missing count from a reported zero.
+  [Measurements and reproduction](docs/evidence/accounting.md).
+- The CLI and async sessions wait briefly for final background job spans when closing.
+- A shell command that fails, times out or is stopped early is now marked as failed in session logs,
+  the trace report and exported traces, with its exit code. It was shown as ok, so a test run that
+  never started looked fine. Older sessions show it too.
+  [How it was tested](docs/evidence/execution-correctness.md).
+- A command whose exit code can't be read is reported as unknown instead of successful.
+- A tool call interrupted with Ctrl+C is recorded as interrupted; its step had no end before.
+- Long output in the trace report's step list no longer runs over the timing bars.
+- The small request that finds out how a new model calls tools now reads the whole reply, so its
+  tokens and cost appear in the trace. It used to hang up before the provider sent them.
 - On Linux machines where Sandbox Runtime is installed but can't run anything (Ubuntu 26.04
   and some 24.04 hosts, where AppArmor blocks its seccomp helper), tinyharness no longer treats
   the sandbox as working. Every Bash call used to fail with a note blaming the command. Now

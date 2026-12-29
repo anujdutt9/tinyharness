@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-29",
+  "tinyharness": "0.1.4",
+  "platform": "Darwin arm64",
+  "passed": true,
+  "right": 16,
+  "checked": 16,
+  "commands": [
+    {
+      "command": "echo fine",
+      "real": 0,
+      "wrong_in": []
+    },
+    {
+      "command": "exit 3",
+      "real": 3,
+      "wrong_in": []
+    },
+    {
+      "command": "python3 -m no_such_module",
+      "real": 1,
+      "wrong_in": []
+    },
+    {
+      "command": "no-such-command",
+      "real": 127,
+      "wrong_in": []
+    },
+    {
+      "command": "echo before; false",
+      "real": 1,
+      "wrong_in": []
+    },
+    {
+      "command": "false; echo after",
+      "real": 0,
+      "wrong_in": []
+    },
+    {
+      "command": "grep nothing notes.txt",
+      "real": 1,
+      "wrong_in": []
+    },
+    {
+      "command": "sleep 20",
+      "real": "timeout",
+      "wrong_in": []
+    },
+    {
+      "command": "printf '(exit code 9)\\n'",
+      "real": 0,
+      "wrong_in": []
+    },
+    {
+      "command": "printf '(timed out after 1s; the command was killed)\\n'",
+      "real": 0,
+      "wrong_in": []
+    },
+    {
+      "command": "cat old-session.txt",
+      "real": 0,
+      "wrong_in": []
+    },
+    {
+      "command": "printf '%100000s' x; printf '\\n(exit code 91)\\n'",
+      "real": 0,
+      "wrong_in": []
+    },
+    {
+      "command": "printf '%100000s' x; printf '\\n(exit code 91)\\n'; exit 7",
+      "real": 7,
+      "wrong_in": []
+    },
+    {
+      "command": "[background] sleep 0.5; exit 0",
+      "real": 0,
+      "wrong_in": []
+    },
+    {
+      "command": "[background] sleep 0.5; exit 7",
+      "real": 7,
+      "wrong_in": []
+    },
+    {
+      "command": "[background] sleep 30, stopped on purpose",
+      "real": "stopped",
+      "wrong_in": []
+    }
+  ]
+}

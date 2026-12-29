@@ -52,13 +52,16 @@ async def probe(stream: Callable[[list[Message], list[ToolSpec]], AsyncIterator[
     """One request offering one tool: native if the model calls it through the interface,
     text if it writes the call in its reply. Anything else (no call at all) keeps native."""
     text: list[str] = []
+    native = False
     async for chunk in stream(PROBE_MESSAGES, [PROBE_TOOL]):
         if chunk.tool_call_delta:
             name = (chunk.tool_call_delta.get("function") or {}).get("name")
-            if name == PROBE_TOOL.name:
-                return "native"
+            native = native or name == PROBE_TOOL.name
         if chunk.text:
             text.append(chunk.text)
+    # Only now, not at the first call: usage comes last, and hanging up early loses it.
+    if native:
+        return "native"
     schemas = {PROBE_TOOL.name: PROBE_TOOL.parameters}
     _, calls = recover_calls("".join(text), schemas.get)
     return "text" if any(c.name == PROBE_TOOL.name for c in calls) else "native"
@@ -121,13 +124,24 @@ def as_text(messages: list[Message]) -> list[Message]:
                 for c in m.tool_calls
             ]
             text = "\n".join(filter(None, [m.content or "", *calls]))
-            out.append(Message(role="assistant", content=text))
+            out.append(Message(role="assistant", content=text, id=m.id, meta=m.meta))
         elif m.role == "tool":
             name = names.get(m.tool_call_id or "", "tool")
             body = f'<tool_result name="{name}">\n{m.content or ""}\n</tool_result>'
-            _append_user(out, Message(role="user", content=body, images=list(m.images)))
+            _append_user(
+                out,
+                Message(
+                    role="user",
+                    content=body,
+                    images=list(m.images),
+                    id=m.id,
+                    meta={**m.meta, "text_tool_result": m.tool_call_id},
+                ),
+            )
         elif m.role == "user":
-            _append_user(out, Message(role="user", content=m.content, images=list(m.images)))
+            _append_user(
+                out, Message(role="user", content=m.content, images=list(m.images), id=m.id, meta=m.meta)
+            )
         else:
             out.append(m)
     return out
@@ -140,6 +154,12 @@ def _append_user(out: list[Message], message: Message) -> None:
             role="user",
             content="\n\n".join(filter(None, [last.content or "", message.content or ""])),
             images=[*last.images, *message.images],
+            meta={
+                "merged_sources": [
+                    *last.meta.get("merged_sources", [{"id": last.id, **last.meta}]),
+                    {"id": message.id, **message.meta},
+                ]
+            },
         )
     else:
         out.append(message)

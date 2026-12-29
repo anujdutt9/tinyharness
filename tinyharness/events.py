@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from tinyharness.jobs import JobStatus
+
 
 @dataclass(frozen=True)
 class AssistantText:
@@ -88,6 +90,9 @@ class ToolsDispatched:
     parallel: bool
 
 
+CommandStatus = Literal["ok", "failed", "timeout", "stopped_early", "background", "unknown"]
+
+
 @dataclass(frozen=True)
 class ToolResult:
     """A call's result, sent as soon as the call finishes: the calls of a parallel batch
@@ -97,6 +102,10 @@ class ToolResult:
     output: str
     is_error: bool = False
     id: str = ""
+    command_status: CommandStatus | None = None
+    exit_code: int | None = None
+    job_id: str | None = None
+    job_status: JobStatus | None = None
 
 
 @dataclass(frozen=True)
@@ -156,6 +165,8 @@ class TokenUsage:
     cached: int
     output: int
     cost: float | None = None
+    # The integer fields retain known contributions. An absent field has no complete total.
+    reported: frozenset[str] = field(default=frozenset({"input", "cached", "output"}), compare=False)
 
 
 SubagentStatus = Literal["started", "working", "done", "failed"]
@@ -204,6 +215,12 @@ class Done:
     # to switch modes (agent/loop.py PLAN_MODE_CALL)
     # awaiting_answer: asked questions (Ask), the user chose to answer them in chat
     reason: Literal["stop", "max_steps", "interrupted", "plan_mode", "plan_ready", "awaiting_answer"] = "stop"
+    # The turn's id in the session log and the exported trace, so an app can find the trace of
+    # one answer. Not compared: `event == Done()` asks how the turn ended, not which one it was.
+    turn_id: str = field(default="", compare=False)
+    # The trace this turn was exported as, empty when export is off. Every tracing backend can
+    # look a trace up by this id; few can search for `turn_id`, which is an attribute of ours.
+    trace_id: str = field(default="", compare=False)
 
 
 Event = (

@@ -22,6 +22,16 @@ from urllib.parse import urlsplit, urlunsplit
 import httpx
 
 from tinyharness.agent.history import Message, ReasoningState, ToolCall, well_formed, without_images
+from tinyharness.agent.request_trace import (
+    CALL_USAGE,
+    REQUEST_LOG,
+    Attempt,
+    context_parts,
+    dropped_messages,
+    export_request,
+    observe_model_call,
+    request_messages,
+)
 from tinyharness.llm import identity
 from tinyharness.llm.adapters import ADAPTERS, Adapter
 from tinyharness.llm.auth import (
@@ -58,7 +68,7 @@ from tinyharness.llm.types import (
     ToolSpec,
     normalize_finish,
 )
-from tinyharness.llm.usage import Usage, read_usage
+from tinyharness.llm.usage import COUNTS, Usage, read_usage
 from tinyharness.net import describe as describe_network_error
 
 if TYPE_CHECKING:
@@ -558,9 +568,12 @@ class LLMClient:
         adapter = self._adapter(model)
         endpoint = self._endpoint(model)
         owner = f"{self.provider.name}:{model}"
+        trace_log = REQUEST_LOG.get()
+        original_messages = list(messages) if trace_log else []
         if self.takes_images(model) is False:
             messages = without_images(messages)
         messages, _ = well_formed(messages, valid_id=re.compile(self.provider.tool_id_pattern), owner=owner)
+        dropped = dropped_messages(original_messages, messages) if trace_log else []
         system = "\n\n".join(m.content or "" for m in messages if m.role == "system")
         conversation = [m for m in messages if m.role != "system"]
         tools = list(tools or [])
@@ -568,6 +581,11 @@ class LLMClient:
             # This model calls tools better in text: describe them, and send the history as text.
             system = "\n\n".join(filter(None, [system, tools_section(tools)]))
             conversation, tools = as_text(conversation), []
+        input_trace = (
+            request_messages([*(m for m in messages if m.role == "system"), *conversation])
+            if trace_log
+            else []
+        )
         request = Request(
             model=model,
             system=system,
@@ -583,9 +601,11 @@ class LLMClient:
         payload = _merge(adapter.payload(request), self.provider.extra_body)
         for field_path in self.refused.get(model, ()):
             _drop(payload, field_path)
+        if trace_log:
+            export_request(system, conversation, trace_log)
+        context = context_parts(system, conversation, payload.get("tools")) if trace_log else None
         log.debug("POST %s model=%s messages=%d tools=%d", endpoint, model, len(messages), len(request.tools))
 
-        usage: Usage | None = None
         finished = False  # a stream that just stops (a proxy dropping it) isn't a reply
         unreadable = 0  # events that weren't valid JSON: skipped, but said so (text may be missing)
         started = False  # once a chunk has gone out, a failure can't be retried invisibly
@@ -594,7 +614,16 @@ class LLMClient:
         busy: LLMError | None = None  # a transient error reported inside the stream, to retry
         attempt = 0  # a refused optional field is sent again without counting as a retry
         while attempt <= self.retries:
+            # Cumulative counters and route identify one response, even on an in-stream retry.
+            usage: Usage | None = None
+            route = ""
             parser = adapter.parser(payload)
+            recorded = (
+                Attempt(trace_log, self.provider.name, model, input_trace, dropped, payload, context)
+                if trace_log
+                else None
+            )
+            status = "interrupted"
             try:
                 async with (
                     httpx.AsyncClient(timeout=self._timeouts(), transport=self.transport) as client,
@@ -605,14 +634,21 @@ class LLMClient:
                         headers={**self._headers(model, messages), **route_headers},
                     ) as resp,
                 ):
+                    if recorded:
+                        recorded.status_code = resp.status_code
                     if resp.status_code >= 400:
                         body = (await resp.aread()).decode(errors="replace")
+                        if recorded:
+                            recorded.receive_error(body)
                         if resp.status_code in (400, 422) and (refused := _refused(adapter, payload, body)):
                             # A gateway that doesn't know a field we can do without (seen live:
                             # a gateway and `thinking.block_binding`): drop it, here and from now on.
                             log.warning("%s refused %s; sending without it", endpoint, refused)
                             self.refused.setdefault(model, set()).add(refused)
                             _drop(payload, refused)
+                            status = "http_error"
+                            if recorded:
+                                recorded.retry("optional_field_refused")
                             continue
                         if resp.status_code in RETRY_STATUSES and attempt < self.retries:
                             delay = retry_delay(_retry_after(resp.headers), attempt)
@@ -620,10 +656,17 @@ class LLMClient:
                                 "%s answered %d; retrying in %.1fs (%d of %d)",
                                 endpoint, resp.status_code, delay, attempt + 1, self.retries,
                             )  # fmt: skip
+                            status = "http_error"
+                            if recorded:
+                                recorded.retry("http_retry", delay)
                             await asyncio.sleep(delay)
                             attempt += 1
                             continue
-                        raise _http_error(resp.status_code, body, endpoint)
+                        status = "http_error"
+                        error = _http_error(resp.status_code, body, endpoint)
+                        if recorded:
+                            recorded.error_type = type(error).__name__
+                        raise error
                     other.clear()
                     async for data in _sse_data(resp.aiter_lines(), other):
                         if data == "[DONE]":
@@ -638,10 +681,30 @@ class LLMClient:
                         if isinstance(event.get("provider"), str):
                             route = event["provider"]
                         usage = read_usage(event, usage)
+                        if recorded:
+                            recorded.receive(event)
+                            recorded.route = route
+                            response = (
+                                event.get("response") or event.get("message") or event.get("interaction")
+                            )
+                            candidate = event.get("model") or event.get("modelVersion")
+                            if not candidate and isinstance(response, dict):
+                                candidate = response.get("model")
+                            if isinstance(candidate, str):
+                                recorded.response_model = candidate
+                            source = response if isinstance(response, dict) else event
+                            if isinstance(source.get("id"), str):
+                                recorded.response_id = source["id"]
+                            if usage:
+                                recorded.response = {
+                                    **{key: getattr(usage, key) for key in COUNTS if usage.known(key)},
+                                    **({"cost": usage.cost} if usage.cost is not None else {}),
+                                }
                         try:
                             chunks = parser.feed(event)
                         except LLMError as e:  # an error reported inside the stream
                             if started or attempt >= self.retries or not _TRANSIENT.search(str(e)):
+                                status = "error"
                                 raise _classify(e) from None
                             busy = e
                             break
@@ -650,20 +713,40 @@ class LLMClient:
                                 chunk.finish_detail = chunk.finish_reason
                                 chunk.finish_reason = normalize_finish(chunk.finish_reason)
                                 finished = True
+                                if recorded:
+                                    recorded.finish = chunk.finish_reason
+                            if recorded and (
+                                chunk.text or chunk.reasoning or chunk.reasoning_text or chunk.tool_call_delta
+                            ):
+                                recorded.output(visible=bool(chunk.text))
+                                if recorded.text is not None and chunk.text:
+                                    recorded.text.append(chunk.text)
+                                # Calibration bypasses the loop's assistant record.
+                                if probing and recorded.text is not None and chunk.tool_call_delta:
+                                    recorded.probe_calls.append(chunk.tool_call_delta)
                             started = True
                             yield chunk
                 if busy is not None:  # "overloaded" before any output: ask again
                     delay = retry_delay(None, attempt)
                     log.warning("%s: %s; retrying in %.1fs", endpoint, busy, delay)
                     busy = None
+                    status = "error"
+                    if recorded:
+                        recorded.retry("provider_busy", delay)
                     await asyncio.sleep(delay)
                     attempt += 1
                     continue
+                status = "completed" if finished else "incomplete"
                 break
             except httpx.TransportError as e:  # refused, reset, DNS, TLS, timeouts, dropped mid-reply
+                status = "transport_error"
+                if recorded:
+                    recorded.error_type = type(e).__name__
                 if not started and attempt < self.retries and isinstance(e, _RETRYABLE_TRANSPORT):
                     delay = retry_delay(None, attempt)
                     log.warning("%s: %s; retrying in %.1fs", endpoint, type(e).__name__, delay)
+                    if recorded:
+                        recorded.retry("transport_retry", delay)
                     await asyncio.sleep(delay)
                     attempt += 1
                     continue
@@ -671,6 +754,15 @@ class LLMClient:
                 raise ProviderConnectionError(
                     failure.message, host=failure.host, code=failure.code, slow_reply=failure.slow_reply
                 ) from e
+            except BaseException as e:
+                if recorded:
+                    recorded.error_type = type(e).__name__
+                raise
+            finally:
+                if recorded:
+                    if (bill := CALL_USAGE.get()) is not None:
+                        bill.attempt(self, model, usage, status, route, recorded.response)
+                    recorded.end(status)
 
         if not finished and not started and other:  # a JSON or HTML body instead of a stream
             raise _classify(
@@ -749,9 +841,16 @@ class LLMClient:
         fmt = self.calibration.get(owner)
         if fmt is None:
             try:
-                fmt = await probe(
-                    lambda messages, tools: self.stream(messages, tools, model=model, probing=True)
-                )
+                trace_log = REQUEST_LOG.get()
+                if trace_log is None:
+                    fmt = await probe(
+                        lambda messages, tools: self.stream(messages, tools, model=model, probing=True)
+                    )
+                else:
+                    async with observe_model_call(trace_log, self, model, "calibration"):
+                        fmt = await probe(
+                            lambda messages, tools: self.stream(messages, tools, model=model, probing=True)
+                        )
             except Exception as e:  # can't tell: use the interface, and try again next session
                 log.info("tool-call probe for %s failed: %s", owner, e)
                 self._formats[model] = "native"
@@ -772,7 +871,17 @@ class LLMClient:
     ) -> str:
         messages = [Message(role="system", content=system)] if system else []
         messages.append(Message(role="user", content=prompt))
-        return (await self.collect(messages, model=model, web_search=web_search, max_tokens=max_tokens)).text
+        trace_log = REQUEST_LOG.get()
+        selected = model or self.model
+        if trace_log is None:
+            return (
+                await self.collect(messages, model=model, web_search=web_search, max_tokens=max_tokens)
+            ).text
+        kind = "search_digest" if web_search else getattr(identity.CURRENT.get(), "role", "auxiliary")
+        async with observe_model_call(trace_log, self, selected, kind):
+            return (
+                await self.collect(messages, model=model, web_search=web_search, max_tokens=max_tokens)
+            ).text
 
     @property
     def small_model(self) -> str:

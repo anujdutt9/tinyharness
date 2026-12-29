@@ -45,7 +45,15 @@ from tinyharness.sandbox.policy import PROTECTED_IN_PROJECT
 from tinyharness.sandbox.proxy import PACKAGE_REGISTRY_HOSTS, AllowlistProxy, host_allowed, service_hosts
 from tinyharness.sandbox.srt import SECCOMP_HELPER_FAILED
 from tinyharness.security import is_secret_path, sanitized_env
-from tinyharness.tools.base import ApprovalBoundary, Tool, ToolContext, ToolError, ToolInput, note_outside
+from tinyharness.tools.base import (
+    ApprovalBoundary,
+    Tool,
+    ToolContext,
+    ToolError,
+    ToolInput,
+    ToolOutput,
+    note_outside,
+)
 
 HEAD_BYTES = 15_000  # output kept from the start...
 TAIL_BYTES = 15_000  # ...and from the end
@@ -1024,7 +1032,7 @@ class BashTool(Tool[BashInput]):
             command, next(iter(self.policy.project_roots or self.policy.write_roots), None)
         )
 
-    async def run(self, args: BashInput, ctx: ToolContext) -> str:
+    async def run(self, args: BashInput, ctx: ToolContext) -> ToolOutput:
         if args.outside_sandbox and self.sandbox is not None and not self._leaves_sandbox(args):
             raise ToolError(
                 "outside_sandbox only reruns, word for word, a command the sandbox refused for a "
@@ -1061,7 +1069,7 @@ class BashTool(Tool[BashInput]):
             # No proxy says which hosts it reached: anything that looks like a download counts.
             note_outside(ctx, "Bash network use (no sandbox)")
         notes = self._cached_python_notes(args.command, started) if run.sandboxed else ()
-        return self._report(
+        text = self._report(
             run.output,
             run.code,
             run.timed_out,
@@ -1072,6 +1080,26 @@ class BashTool(Tool[BashInput]):
             run.job,
             run.stuck,
             sandbox_backend=run.sandbox_backend,
+        )
+        # Use the process outcome, never the text a command can print itself.
+        return ToolOutput(
+            text,
+            command_status=(
+                "background"
+                if run.job is not None
+                else "stopped_early"
+                if run.stuck
+                else "timeout"
+                if run.timed_out
+                else "unknown"
+                if run.code is None
+                else "failed"
+                if run.code != 0
+                else "ok"
+            ),
+            exit_code=run.code if run.job is None and not run.timed_out and not run.stuck else None,
+            job_id=run.job.id if run.job else None,
+            job_status=run.job.status if run.job else None,
         )
 
     def _cached_python_notes(self, command: str, since: float) -> tuple[str, ...]:
@@ -1319,9 +1347,33 @@ class BashTool(Tool[BashInput]):
         # showed as passing when this note came after it).
         if timed_out:
             text += f"\n(timed out after {args.timeout}s; the command was killed)"
-        elif code:
+        elif code is None:
+            text += "\n(exit code unknown; success could not be confirmed)"
+        elif code != 0:
             text += f"\n(exit code {code})"
         return text
+
+
+_FAILURE = re.compile(
+    r"\((?:exit code (-?\d+)|(timed out) after \d+s; the command was killed|(stopped early): [^\n]*)\)\s*\Z"
+)
+
+
+def command_failure(result: str) -> tuple[str, int | None] | None:
+    """Infer a command failure from legacy session text (see `_report`).
+
+    Returns
+    -------
+    tuple[str, int | None] | None
+        ``nonzero_exit``, ``timeout`` or ``stopped_early``, with the exit code when there is
+        one; ``None`` when the command succeeded or is still running in the background.
+    """
+    last = result.rstrip()[-400:]
+    if not (found := _FAILURE.search(last)):
+        return None
+    if found[1]:
+        return "nonzero_exit", int(found[1])
+    return ("timeout" if found[2] else "stopped_early"), None
 
 
 PROTECTED_DENIED = "tinyharness:protected_path_denied"

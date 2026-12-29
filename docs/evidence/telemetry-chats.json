@@ -1,0 +1,1322 @@
+[
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 1,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 1271,
+    "after_done_ms": 17,
+    "tokens": 4787,
+    "cost_usd": 0.00060805,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 2,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 1510,
+    "after_done_ms": 15,
+    "tokens": 13632,
+    "cost_usd": 0.00116538,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 3,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 743,
+    "after_done_ms": 19,
+    "tokens": 22454,
+    "cost_usd": 0.001244235,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 4,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 1146,
+    "after_done_ms": 22,
+    "tokens": 22514,
+    "cost_usd": 0.00024725,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 1,
+    "trace": "cca79f6676a655d40f1b2927685ce4a0",
+    "expected_spans": 3,
+    "elapsed_ms": 1390,
+    "after_done_ms": 231,
+    "tokens": 4790,
+    "cost_usd": 0.000608425,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573897-bf93328b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 2,
+    "trace": "0064d38e9e25e3eca63aeb253b019163",
+    "expected_spans": 3,
+    "elapsed_ms": 1344,
+    "after_done_ms": 242,
+    "tokens": 13639,
+    "cost_usd": 0.00116741,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573897-bf93328b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 3,
+    "trace": "29e35812a5f4c25d073ca0525ca4f56b",
+    "expected_spans": 3,
+    "elapsed_ms": 928,
+    "after_done_ms": 236,
+    "tokens": 22461,
+    "cost_usd": 0.001244765,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573897-bf93328b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 4,
+    "trace": "4db199525276ec3fbd44fa5cf334b39a",
+    "expected_spans": 3,
+    "elapsed_ms": 2418,
+    "after_done_ms": 217,
+    "tokens": 22515,
+    "cost_usd": 0.00024432,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573897-bf93328b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 1,
+    "trace": "954dd67d538aa2fe97be45641589a1cc",
+    "expected_spans": 3,
+    "elapsed_ms": 1514,
+    "after_done_ms": 237,
+    "tokens": 4799,
+    "cost_usd": 0.0006103,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573903-a6566f76"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 2,
+    "trace": "1dedf5c9c44c1954e82a7b42964f7e44",
+    "expected_spans": 3,
+    "elapsed_ms": 1640,
+    "after_done_ms": 269,
+    "tokens": 13643,
+    "cost_usd": 0.00116523,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573903-a6566f76"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 3,
+    "trace": "ea873190ada02b9ca0d36cdd2b96e581",
+    "expected_spans": 3,
+    "elapsed_ms": 1509,
+    "after_done_ms": 299,
+    "tokens": 22474,
+    "cost_usd": 0.00124873,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573903-a6566f76"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 4,
+    "trace": "9ab2fc87c0bcc88c71c5e0680f963f37",
+    "expected_spans": 3,
+    "elapsed_ms": 1546,
+    "after_done_ms": 214,
+    "tokens": 22534,
+    "cost_usd": 0.000248485,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573903-a6566f76"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 1,
+    "trace": "7fcd7ef59397f81edaa044ec9062e996",
+    "expected_spans": 3,
+    "elapsed_ms": 1290,
+    "after_done_ms": 214,
+    "tokens": 4793,
+    "cost_usd": 0.000610675,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573909-d4695ff5"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 2,
+    "trace": "0b75e28bdbbbde8f7feac1e9652d21ef",
+    "expected_spans": 3,
+    "elapsed_ms": 2034,
+    "after_done_ms": 768,
+    "tokens": 13636,
+    "cost_usd": 0.001165015,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573909-d4695ff5"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 3,
+    "trace": "7b38ec02748b24a90a6ae36e75e7637e",
+    "expected_spans": 3,
+    "elapsed_ms": 1607,
+    "after_done_ms": 367,
+    "tokens": 22488,
+    "cost_usd": 0.001259045,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573909-d4695ff5"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 4,
+    "trace": "f58470f0fa422de60350ed7276283ba1",
+    "expected_spans": 3,
+    "elapsed_ms": 1383,
+    "after_done_ms": 332,
+    "tokens": 22547,
+    "cost_usd": 0.00025054,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573909-d4695ff5"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 1,
+    "trace": "e9ccb8b69a5525bcd695dd2663c28db8",
+    "expected_spans": 3,
+    "elapsed_ms": 1412,
+    "after_done_ms": 225,
+    "tokens": 4793,
+    "cost_usd": 0.000609925,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573916-8b0a569b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 2,
+    "trace": "25a7650da8efa09eba647a43da91ec5d",
+    "expected_spans": 3,
+    "elapsed_ms": 2324,
+    "after_done_ms": 228,
+    "tokens": 13647,
+    "cost_usd": 0.001170285,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573916-8b0a569b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 3,
+    "trace": "1f040dd042074be997745f72bd3826a7",
+    "expected_spans": 3,
+    "elapsed_ms": 3154,
+    "after_done_ms": 253,
+    "tokens": 22479,
+    "cost_usd": 0.00125042,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573916-8b0a569b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 4,
+    "trace": "524355704037af8df9d410ac4fd0b535",
+    "expected_spans": 3,
+    "elapsed_ms": 1446,
+    "after_done_ms": 229,
+    "tokens": 22539,
+    "cost_usd": 0.00024865,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573916-8b0a569b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 1,
+    "trace": "0d09b4b3c4053c683927566283a0a0c2",
+    "expected_spans": 3,
+    "elapsed_ms": 1387,
+    "after_done_ms": 225,
+    "tokens": 4794,
+    "cost_usd": 0.00061005,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573924-22c0c445"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 2,
+    "trace": "303162b88b9f207a3c57a1d38cbe48c5",
+    "expected_spans": 3,
+    "elapsed_ms": 1382,
+    "after_done_ms": 305,
+    "tokens": 13633,
+    "cost_usd": 0.001162795,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573924-22c0c445"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 3,
+    "trace": "be2137f7bc301d0fb8b8c1438a261898",
+    "expected_spans": 3,
+    "elapsed_ms": 1091,
+    "after_done_ms": 330,
+    "tokens": 22455,
+    "cost_usd": 0.001243555,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573924-22c0c445"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 4,
+    "trace": "a34650bac45af1889269f96788f2d4fd",
+    "expected_spans": 3,
+    "elapsed_ms": 2585,
+    "after_done_ms": 225,
+    "tokens": 22510,
+    "cost_usd": 0.00024476,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573924-22c0c445"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 1,
+    "trace": "726b5a41acbc02ba0426cc53926d0f88",
+    "expected_spans": 3,
+    "elapsed_ms": 2517,
+    "after_done_ms": 220,
+    "tokens": 4815,
+    "cost_usd": 0.000618675,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573931-7dddd398"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 2,
+    "trace": "c25e384b7d19f1579291ff0e81453064",
+    "expected_spans": 3,
+    "elapsed_ms": 1611,
+    "after_done_ms": 357,
+    "tokens": 13662,
+    "cost_usd": 0.001168845,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573931-7dddd398"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 3,
+    "trace": "2f193780f524f9b1555a3c7d7b8a4b92",
+    "expected_spans": 3,
+    "elapsed_ms": 1547,
+    "after_done_ms": 360,
+    "tokens": 22497,
+    "cost_usd": 0.001251265,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573931-7dddd398"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 4,
+    "trace": "6eea2e04d6fcd0f32c5f7e8bf6b4acf1",
+    "expected_spans": 3,
+    "elapsed_ms": 1864,
+    "after_done_ms": 370,
+    "tokens": 22555,
+    "cost_usd": 0.000248175,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573931-7dddd398"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 1,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 2847,
+    "after_done_ms": 22,
+    "tokens": 4807,
+    "cost_usd": 0.0006158,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 2,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 1073,
+    "after_done_ms": 18,
+    "tokens": 13646,
+    "cost_usd": 0.00116419,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 3,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 770,
+    "after_done_ms": 23,
+    "tokens": 22468,
+    "cost_usd": 0.001243685,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 4,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 1066,
+    "after_done_ms": 34,
+    "tokens": 22518,
+    "cost_usd": 0.00024239,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 1,
+    "trace": "d38424b394e1605edc517b40bc7e5334",
+    "expected_spans": 3,
+    "elapsed_ms": 1269,
+    "after_done_ms": 231,
+    "tokens": 4783,
+    "cost_usd": 0.00060455,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573944-57be953b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 2,
+    "trace": "6294cbe4190fd94d61cd534607b35bd1",
+    "expected_spans": 3,
+    "elapsed_ms": 1482,
+    "after_done_ms": 303,
+    "tokens": 13645,
+    "cost_usd": 0.00117292,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573944-57be953b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 3,
+    "trace": "8b5707fcf4cb276ee74b4ac3e06eb637",
+    "expected_spans": 3,
+    "elapsed_ms": 975,
+    "after_done_ms": 318,
+    "tokens": 22467,
+    "cost_usd": 0.00124632,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573944-57be953b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "conversation",
+    "turn": 4,
+    "trace": "06425db962f7a31e813b7eb4ff718026",
+    "expected_spans": 3,
+    "elapsed_ms": 1284,
+    "after_done_ms": 215,
+    "tokens": 22515,
+    "cost_usd": 0.00024138,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573944-57be953b"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 1,
+    "trace": "96ae9a34896166ae2e1f56c75b4c0ac2",
+    "expected_spans": 3,
+    "elapsed_ms": 1519,
+    "after_done_ms": 231,
+    "tokens": 4801,
+    "cost_usd": 0.000610925,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573950-d7ea1d2c"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 2,
+    "trace": "35489045873439798a942b3be1e65ee4",
+    "expected_spans": 3,
+    "elapsed_ms": 2289,
+    "after_done_ms": 346,
+    "tokens": 13640,
+    "cost_usd": 0.001162865,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573950-d7ea1d2c"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 3,
+    "trace": "081232ea9f98b20c215a3719b8d1c635",
+    "expected_spans": 3,
+    "elapsed_ms": 1374,
+    "after_done_ms": 314,
+    "tokens": 22472,
+    "cost_usd": 0.001248625,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573950-d7ea1d2c"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "full",
+    "turn": 4,
+    "trace": "21da1760b619c53cbd463109509d99ab",
+    "expected_spans": 3,
+    "elapsed_ms": 2132,
+    "after_done_ms": 333,
+    "tokens": 22520,
+    "cost_usd": 0.00024258,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573950-d7ea1d2c"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 1,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 1994,
+    "after_done_ms": 107,
+    "tokens": 4792,
+    "cost_usd": 0.000607925,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 2,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 2288,
+    "after_done_ms": 21,
+    "tokens": 13662,
+    "cost_usd": 0.0011777,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 3,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 2426,
+    "after_done_ms": 17,
+    "tokens": 22525,
+    "cost_usd": 0.00126791,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "off",
+    "turn": 4,
+    "trace": null,
+    "expected_spans": 3,
+    "elapsed_ms": 1387,
+    "after_done_ms": 19,
+    "tokens": 22574,
+    "cost_usd": 0.000247175,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "export disabled": true
+    }
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 1,
+    "trace": "190cffd286f91426f524d34ad1c4478f",
+    "expected_spans": 3,
+    "elapsed_ms": 2506,
+    "after_done_ms": 267,
+    "tokens": 4815,
+    "cost_usd": 0.0006213,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573965-4618d9ac"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 2,
+    "trace": "1d4899473406d146eba411fa97d9cd19",
+    "expected_spans": 3,
+    "elapsed_ms": 1535,
+    "after_done_ms": 223,
+    "tokens": 13674,
+    "cost_usd": 0.00117565,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573965-4618d9ac"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 3,
+    "trace": "889f58390e4e1b9de90a39f0b337f477",
+    "expected_spans": 3,
+    "elapsed_ms": 908,
+    "after_done_ms": 220,
+    "tokens": 22496,
+    "cost_usd": 0.001246265,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573965-4618d9ac"
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "case": "chat",
+    "level": "metadata",
+    "turn": 4,
+    "trace": "6993be1cd4bd4e13b6a7e36cba0d8ac1",
+    "expected_spans": 3,
+    "elapsed_ms": 1341,
+    "after_done_ms": 231,
+    "tokens": 22553,
+    "cost_usd": 0.00024617,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "history scope": true,
+      "no tool calls": true
+    },
+    "observations": 3,
+    "session": "1798573965-4618d9ac"
+  }
+]

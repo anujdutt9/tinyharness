@@ -131,6 +131,7 @@ hooks, skills, subagents on different models, an extension, and a post-turn eval
 | **Subagents and teams** | Isolated contexts on any model; `Team` runs a dependency graph of tasks; the model picks the team's size, up to 20 subagents at once (`max_parallel_agents`) |
 | **Skills, hooks, plugins** | Portable `SKILL.md` skills, shell or Python hooks on 5 events, and plugins that bundle them |
 | **Resume & traces** | Lossless, schema-versioned JSONL logs outside your repo with correlated main-loop model/tool decisions and latency; on resume, the agent is told what changed while you were away |
+| **Trace export** | Inspect any run offline with `tinyharness trace show`, or send it to an OpenTelemetry collector, MLflow or another OTLP JSON backend: turns, model calls, retries, tools and subagents with tokens, cost and errors, and no message text ([how it was tested](https://github.com/anujdutt9/tinyharness/blob/main/docs/evidence/tracing.md)) |
 
 Each of these in detail: [docs/features.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/features.md).
 
@@ -174,6 +175,7 @@ Every prompt sent to the model is a Markdown file in [`tinyharness/prompts/`](ht
 - [docs/positioning.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/positioning.md): who tinyharness is for, what sets it apart, and the roadmap
 - [docs/features.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/features.md): everything above, in detail
 - [docs/configuration.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/configuration.md): provider connections, gateways, self-hosted models, where files live
+- [Verified tracing backends](docs/verified-backends.md) (setup and evidence for Langfuse, Jaeger, and MLflow)
 - [docs/extending.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/extending.md): extensions, custom tools, hooks, subagents and plugins
 - [docs/extension-api.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/extension-api.md): the extension API in full
 - [docs/skills.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/skills.md): writing and sharing skills
@@ -191,9 +193,9 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv build && uv run python scripts/check_dist.py   # build and smoke-test the package
 ```
 
-Releasing: bump `__version__` in `tinyharness/version.py`, add a
-[CHANGELOG](https://github.com/anujdutt9/tinyharness/blob/main/CHANGELOG.md) entry, then push a matching tag (`git tag v0.2.0 && git push --tags`).
-The release workflow tests, builds and publishes to PyPI.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, pull requests, and release
+notes. A matching release tag triggers the workflow that tests, builds and publishes
+to PyPI.
 
 ## License
 

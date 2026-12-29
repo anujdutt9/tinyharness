@@ -56,6 +56,9 @@ _SECRET_ENV_NAMES = frozenset(
         "GOOGLE_APPLICATION_CREDENTIALS",
         "GH_TOKEN",
         "GITHUB_TOKEN",
+        "LANGFUSE_SECRET_KEY",
+        "OTEL_EXPORTER_OTLP_HEADERS",
+        "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
     }
 )
 
@@ -67,6 +70,11 @@ def _is_secret_env_name(name: str) -> bool:
 def is_secret_path(path: str | Path) -> bool:
     if os.environ.get("TINYHARNESS_ALLOW_SECRET_READS"):
         return False
+    return is_credential_path(path)
+
+
+def is_credential_path(path: str | Path) -> bool:
+    """Identify credential files regardless of the tool read override."""
     # These checks run in-process, so they must understand paths from every supported
     # platform even when a PurePath or serialized path was produced elsewhere. Windows
     # paths are case-insensitive and use backslashes; the policy patterns use `/`.
@@ -109,7 +117,10 @@ def sandbox_path_globs(regexes: Iterable[str], roots: Iterable[Path]) -> tuple[s
         if regex.startswith("^") and fixture_suffix is not None:
             escaped_root = regex[1 : -len(fixture_suffix)]
             root = re.sub(r"\\(.)", r"\1", escaped_root)
-            direct.append(f"{root}/pytest-of-*/**")
+            # SRT on macOS reapplies file-specific denies after directory allows.
+            # Match only fixture names under this session's private pytest root.
+            fixture = f"{root}/pytest-of-*/**"
+            direct.extend((fixture, f"{fixture}/.env", f"{fixture}/auth.json"))
             continue
         raise ValueError(f"Sandbox Runtime cannot translate read policy regex: {regex}")
     return tuple(
@@ -162,6 +173,7 @@ API_KEY_PATTERN = re.compile(
     r"|AIza[0-9A-Za-z_-]{35}"  # Google
     r"|gsk_[A-Za-z0-9]{20,}"  # Groq
     r"|xai-[A-Za-z0-9]{20,}"  # xAI
+    r"|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"  # GitHub
     r")"
 )
 
@@ -176,7 +188,12 @@ def known_secrets(extra: dict[str, str] | None = None) -> dict[str, str]:
 
 def mask_secrets(text: str, extra: dict[str, str] | None = None) -> str:
     """Replace every known credential value in `text` with `[REDACTED NAME]`."""
-    for name, value in known_secrets(extra).items():
+    return mask_values(text, known_secrets(extra))
+
+
+def mask_values(text: str, secrets: dict[str, str]) -> str:
+    """Apply a snapshot of known secrets to one string in a batch."""
+    for name, value in secrets.items():
         if value in text:
             text = text.replace(value, f"[REDACTED {name}]")
     return text
@@ -201,6 +218,18 @@ _SECRET_SETTING = re.compile(
 _BARE_SECRET_NAMES = ("API_KEY", "TOKEN", "SECRET", "PASSWORD", "PASSPHRASE")
 
 
+def is_credential_field(name: str) -> bool:
+    """Check a settings or payload field name for common credential names."""
+    name = name.upper().replace("-", "_")
+    return _is_secret_env_name(name) or name in (
+        *_BARE_SECRET_NAMES,
+        "AUTHORIZATION",
+        "PROXY_AUTHORIZATION",
+        "APIKEY",
+        "PRIVATE_KEY",
+    )
+
+
 def redact_settings(text: str) -> str:
     """Hide the values of secret-named settings and anything shaped like an API key, for
     files outside the project such as ~/.zshrc. Seen live: auto mode read a user's
@@ -208,11 +237,23 @@ def redact_settings(text: str) -> str:
     `mask_secrets` doesn't know them) would have reached the model."""
 
     def hide(match: re.Match[str]) -> str:
-        name = (match.group(2) or match.group(3)).upper()
-        secret = _is_secret_env_name(name) or name in _BARE_SECRET_NAMES
-        return f"{match.group(1)}[REDACTED]" if secret else match.group(0)
+        name = match.group(2) or match.group(3)
+        return f"{match.group(1)}[REDACTED]" if is_credential_field(name) else match.group(0)
 
     return API_KEY_PATTERN.sub("[REDACTED API KEY]", _SECRET_SETTING.sub(hide, text))
+
+
+_AUTH_VALUE = re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9_./+~=-]{8,}")
+_PRIVATE_KEY_BLOCK = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.DOTALL
+)
+
+
+def redact_trace_patterns(text: str) -> str:
+    """Hide credential patterns after configured values have been masked."""
+    text = redact_settings(text)
+    text = _AUTH_VALUE.sub(r"\1 [REDACTED]", text)
+    return _PRIVATE_KEY_BLOCK.sub("[REDACTED PRIVATE KEY]", text)
 
 
 def find_api_key(text: str, extra: dict[str, str] | None = None) -> str | None:

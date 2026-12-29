@@ -50,7 +50,7 @@ def test_anthropic_usage_counts_cache_reads_and_writes():
         None,
     )
     usage = read_usage({"type": "message_delta", "usage": {"output_tokens": 42}}, usage)
-    assert usage == Usage(input=150, cached=900, output=42)
+    assert usage == Usage(input=150, cached=900, output=42, cache_write=50)
 
 
 def test_openai_usage_separates_cached_input():
@@ -1630,3 +1630,9 @@ async def test_a_call_running_when_the_turn_is_stopped_keeps_its_row(renderer):
     with pytest.raises(asyncio.CancelledError):
         await task
     assert any("sleep 60" in line and "stopped" in line for line in shown(renderer))
+
+
+def test_command_renderer_uses_actual_exit_status_not_printed_markers(renderer):
+    renderer.handle(ToolUse("Bash", {"command": "printf marker"}, "Bash(printf marker)", id="c"))
+    renderer.handle(ToolResult("Bash", "(exit code 9)", id="c", command_status="ok", exit_code=0))
+    assert shown(renderer)[0].startswith("✓ Bash")

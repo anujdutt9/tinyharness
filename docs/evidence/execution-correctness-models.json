@@ -1,0 +1,422 @@
+{
+  "summary": [
+    {
+      "model": "openai/gpt-6-luna",
+      "version": "before",
+      "runs": 8,
+      "task_done": 8,
+      "record_right": 0,
+      "seconds": {
+        "median": 19.98,
+        "min": 19.47,
+        "max": 22.57
+      },
+      "model_calls": {
+        "median": 11.0,
+        "min": 10,
+        "max": 11
+      },
+      "input_tokens": {
+        "median": 44746.5,
+        "min": 39143,
+        "max": 45804
+      },
+      "output_tokens": {
+        "median": 746.5,
+        "min": 698,
+        "max": 770
+      },
+      "cost": {
+        "median": 0.0013985,
+        "min": 0.001347,
+        "max": 0.001436
+      }
+    },
+    {
+      "model": "openai/gpt-6-luna",
+      "version": "after",
+      "runs": 8,
+      "task_done": 8,
+      "record_right": 8,
+      "seconds": {
+        "median": 18.74,
+        "min": 17.73,
+        "max": 24.01
+      },
+      "model_calls": {
+        "median": 10.5,
+        "min": 10,
+        "max": 12
+      },
+      "input_tokens": {
+        "median": 41404.0,
+        "min": 38427,
+        "max": 49641
+      },
+      "output_tokens": {
+        "median": 730.0,
+        "min": 673,
+        "max": 781
+      },
+      "cost": {
+        "median": 0.001369,
+        "min": 0.001275,
+        "max": 0.001493
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-5.6",
+      "version": "before",
+      "runs": 4,
+      "task_done": 4,
+      "record_right": 0,
+      "seconds": {
+        "median": 21.25,
+        "min": 20.69,
+        "max": 23.71
+      },
+      "model_calls": {
+        "median": 10.0,
+        "min": 10,
+        "max": 10
+      },
+      "input_tokens": {
+        "median": 64903.5,
+        "min": 64825,
+        "max": 64948
+      },
+      "output_tokens": {
+        "median": 1017.0,
+        "min": 978,
+        "max": 1041
+      },
+      "cost": {
+        "median": 0.0365215,
+        "min": 0.036048,
+        "max": 0.036696
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-5.6",
+      "version": "after",
+      "runs": 4,
+      "task_done": 4,
+      "record_right": 4,
+      "seconds": {
+        "median": 20.93,
+        "min": 20.47,
+        "max": 21.7
+      },
+      "model_calls": {
+        "median": 10.0,
+        "min": 10,
+        "max": 10
+      },
+      "input_tokens": {
+        "median": 64935.0,
+        "min": 64884,
+        "max": 64966
+      },
+      "output_tokens": {
+        "median": 1008.5,
+        "min": 951,
+        "max": 1037
+      },
+      "cost": {
+        "median": 0.036427,
+        "min": 0.03582,
+        "max": 0.036736
+      }
+    }
+  ],
+  "runs": [
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 24.01,
+      "model_calls": 12,
+      "input_tokens": 49641,
+      "output_tokens": 781,
+      "cost": 0.001493
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 19.89,
+      "model_calls": 11,
+      "input_tokens": 45030,
+      "output_tokens": 766,
+      "cost": 0.001436
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 19.95,
+      "model_calls": 11,
+      "input_tokens": 45116,
+      "output_tokens": 737,
+      "cost": 0.001424
+    },
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 20.74,
+      "model_calls": 10,
+      "input_tokens": 39120,
+      "output_tokens": 768,
+      "cost": 0.001346
+    },
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 18.74,
+      "model_calls": 11,
+      "input_tokens": 45167,
+      "output_tokens": 716,
+      "cost": 0.001411
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 20.48,
+      "model_calls": 11,
+      "input_tokens": 44866,
+      "output_tokens": 707,
+      "cost": 0.001402
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 20.53,
+      "model_calls": 11,
+      "input_tokens": 44627,
+      "output_tokens": 706,
+      "cost": 0.001395
+    },
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 18.37,
+      "model_calls": 10,
+      "input_tokens": 38427,
+      "output_tokens": 673,
+      "cost": 0.001275
+    },
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 18.74,
+      "model_calls": 11,
+      "input_tokens": 45570,
+      "output_tokens": 722,
+      "cost": 0.001419
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 19.56,
+      "model_calls": 11,
+      "input_tokens": 45804,
+      "output_tokens": 698,
+      "cost": 0.001423
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 22.57,
+      "model_calls": 11,
+      "input_tokens": 43365,
+      "output_tokens": 756,
+      "cost": 0.001386
+    },
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 17.73,
+      "model_calls": 10,
+      "input_tokens": 38531,
+      "output_tokens": 682,
+      "cost": 0.001285
+    },
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 23.65,
+      "model_calls": 11,
+      "input_tokens": 43468,
+      "output_tokens": 759,
+      "cost": 0.001392
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 19.47,
+      "model_calls": 10,
+      "input_tokens": 39143,
+      "output_tokens": 770,
+      "cost": 0.001347
+    },
+    {
+      "version": "before",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 20.01,
+      "model_calls": 11,
+      "input_tokens": 43465,
+      "output_tokens": 766,
+      "cost": 0.001393
+    },
+    {
+      "version": "after",
+      "model": "openai/gpt-6-luna",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 17.91,
+      "model_calls": 10,
+      "input_tokens": 39340,
+      "output_tokens": 738,
+      "cost": 0.001336
+    },
+    {
+      "version": "after",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 20.47,
+      "model_calls": 10,
+      "input_tokens": 64884,
+      "output_tokens": 994,
+      "cost": 0.036259
+    },
+    {
+      "version": "before",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 23.71,
+      "model_calls": 10,
+      "input_tokens": 64938,
+      "output_tokens": 1013,
+      "cost": 0.036481
+    },
+    {
+      "version": "before",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 21.6,
+      "model_calls": 10,
+      "input_tokens": 64869,
+      "output_tokens": 1041,
+      "cost": 0.036696
+    },
+    {
+      "version": "after",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 20.5,
+      "model_calls": 10,
+      "input_tokens": 64966,
+      "output_tokens": 1037,
+      "cost": 0.036736
+    },
+    {
+      "version": "after",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 21.7,
+      "model_calls": 10,
+      "input_tokens": 64960,
+      "output_tokens": 1023,
+      "cost": 0.036595
+    },
+    {
+      "version": "before",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 20.9,
+      "model_calls": 10,
+      "input_tokens": 64948,
+      "output_tokens": 1021,
+      "cost": 0.036562
+    },
+    {
+      "version": "before",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": false,
+      "seconds": 20.69,
+      "model_calls": 10,
+      "input_tokens": 64825,
+      "output_tokens": 978,
+      "cost": 0.036048
+    },
+    {
+      "version": "after",
+      "model": "anthropic/claude-sonnet-5.6",
+      "exit": 0,
+      "task_done": true,
+      "record_right": true,
+      "seconds": 21.36,
+      "model_calls": 10,
+      "input_tokens": 64910,
+      "output_tokens": 951,
+      "cost": 0.03582
+    }
+  ]
+}

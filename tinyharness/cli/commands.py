@@ -258,10 +258,27 @@ def cost(repl: Repl, arg: str) -> None:
     rows.add_row(
         "largest context", f"{meter.largest_context():,} tokens [muted](the most any one call sent)[/]"
     )
-    rows.add_row("output", f"{total.output:,} tokens [muted](what the model wrote, reasoning included)[/]")
-    cached = f" [muted]· {total.cached / sent:.0%} of it cache reads, billed at a fraction[/]" if sent else ""
-    rows.add_row("input, all calls", f"{sent:,} tokens{cached}")
-    if (last := meter.last) is not None and (last_in := last.input + last.cached):
+    rows.add_row(
+        "output",
+        f"{total.output:,} tokens [muted](what the model wrote, reasoning included)[/]"
+        if total.known("output")
+        else "unknown (incomplete usage)",
+    )
+    cached = (
+        f" [muted]· {total.cached / sent:.0%} of it cache reads, billed at a fraction[/]"
+        if sent and total.known("cached")
+        else ""
+    )
+    rows.add_row(
+        "input, all calls",
+        f"{sent:,} tokens{cached}" if total.known("input") else "unknown (incomplete usage)",
+    )
+    if (
+        (last := meter.last) is not None
+        and last.known("cached")
+        and last.known("input")
+        and (last_in := last.input + last.cached)
+    ):
         rows.add_row(
             "latest call", f"{last.cached / last_in:.0%} of its {last_in:,} input tokens read from the cache"
         )
@@ -277,7 +294,7 @@ def cost(repl: Repl, arg: str) -> None:
         )
         rows.add_row("cost", f"{dollars(meter.cost)}{note}")
     else:
-        rows.add_row("cost", "[muted]unknown: no price for this model (set one under \\[pricing])[/]")
+        rows.add_row("cost", "[muted]unknown: missing usage or price (set prices under \\[pricing])[/]")
     if (since := meter.since_clear()) is not None:
         spent, calls = since
         line = f"{calls:,} call{'s' if calls != 1 else ''} · {tokens(spent.output)} out"

@@ -1,0 +1,16 @@
+{
+  "model": "openai/gpt-6-luna",
+  "passed": true,
+  "with text": {
+    "the turn shows the question": true,
+    "the turn shows the answer": true,
+    "every model call has input and output": true,
+    "every tool has input and output": true,
+    "the Read result is the file's text": true,
+    "the failed command's output is there": true,
+    "only the two tools count as tools": true
+  },
+  "without": {
+    "nothing of the run's text is stored": true
+  }
+}

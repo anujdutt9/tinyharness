@@ -1,0 +1,190 @@
+{
+  "jaeger_version": "2.23.0",
+  "model": "ollama:qwen3.5:9b",
+  "session": "1798577118-dafd1ce3",
+  "rows": [
+    {
+      "turn": 1,
+      "trace": "49baf16c39b08f0500d518f0a6bf4349",
+      "tools": [],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 2,
+      "trace": "22354014e8d33fb8e0a092907f404ef9",
+      "tools": [
+        {
+          "name": "Glob",
+          "exit": null
+        }
+      ],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 3,
+      "trace": "6b873e07ab4f7bf29b9d1c4f017e6525",
+      "tools": [
+        {
+          "name": "Read",
+          "exit": null
+        }
+      ],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 4,
+      "trace": "75f396f35dbfe66bab611d5aac0d3b87",
+      "tools": [
+        {
+          "name": "Read",
+          "exit": null
+        }
+      ],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 5,
+      "trace": "ce399f30987d235bfd50050520ebb387",
+      "tools": [],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 6,
+      "trace": "8c5de6078cee5fab56227afb533463e6",
+      "tools": [],
+      "expected_words_present": false,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 7,
+      "trace": "73d39490c221e35d98b9f68c2848b273",
+      "tools": [
+        {
+          "name": "Bash",
+          "exit": 0
+        }
+      ],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 8,
+      "trace": "0d4e14ecd22f0d48897e11ab552bdb71",
+      "tools": [],
+      "expected_words_present": false,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 9,
+      "trace": "2457148a6a7fb685253d2278c4a919f8",
+      "tools": [],
+      "expected_words_present": false,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 10,
+      "trace": "c252ff24cef66fc263dfa10e3353dfab",
+      "tools": [
+        {
+          "name": "Read",
+          "exit": null
+        }
+      ],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 11,
+      "trace": "2368cb85c77a607c0777dc83320666f1",
+      "tools": [],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 12,
+      "trace": "267e7c1c607da91e46a685ffb060a863",
+      "tools": [
+        {
+          "name": "Glob",
+          "exit": null
+        }
+      ],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 13,
+      "trace": "84ed1e83c7a4503a996ab23e6812dd3b",
+      "tools": [],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    },
+    {
+      "turn": 14,
+      "trace": "0dd5aa47a9659fc1a72c8699bd7e877a",
+      "tools": [],
+      "expected_words_present": true,
+      "suggestion_returned": true
+    }
+  ],
+  "suggestions": [
+    "264cc437a5495e984fcfc584c8b81e2e",
+    "61b1fe8bf04c916ad680efbce129572a",
+    "85d110ffbae14e2f95ef952424c1be4b",
+    "c648f47212da995e987b6628e1b15402",
+    "e3c3ccb911fe17de1a34ed1df420d26e",
+    "daa8b303c4d10dfb5280094215335e1a",
+    "70f5c700a5c6db736a8030920c6378b6",
+    "7fd12a2bb87eef1f81a3864f0269103c",
+    "b6b54d7dcc625d05df92b5b45e916b6c",
+    "69a3f920997e14c23e80d2744c76f52e",
+    "79ef4569a689e2aea9ea41aa4ac7d962",
+    "c945e653a63c5868b482fdd730859780",
+    "76b4509495aca71b2ef70eb69e36a045",
+    "127412578b0a3f8df9bef1afffcd74e7"
+  ],
+  "counts": {
+    "user_turns": 14,
+    "suggestions": 14,
+    "suggestions_with_tokens": 14,
+    "tools": {
+      "execute_tool Glob": 2,
+      "execute_tool Read": 3,
+      "execute_tool Bash": 1
+    },
+    "bash_exit_codes": [
+      "0"
+    ]
+  },
+  "checks_failed": [],
+  "final_recall_correct": true,
+  "follow_up": [
+    {
+      "scenario": "read",
+      "trace": "8bd72f4cd7d5915f1579134c49c310e6",
+      "tools": [
+        {
+          "tool": "Read",
+          "exit": null,
+          "error": false
+        }
+      ]
+    },
+    {
+      "scenario": "bash",
+      "trace": "4db047d402d2669e4cddbd64af761f6b",
+      "tools": [
+        {
+          "tool": "Bash",
+          "exit": 17,
+          "error": false
+        }
+      ]
+    }
+  ]
+}

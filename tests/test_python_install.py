@@ -103,4 +103,4 @@ async def test_install_actually_creates_the_platform_environment(tmp_path, monke
         BashInput(command="pip install --no-index package-that-does-not-exist"), make_ctx(tmp_path)
     )
     assert environment_python(tmp_path / ".venv").is_file()
-    assert "No matching distribution" in output and "exit code" in output
+    assert "No matching distribution" in output.text and output.exit_code

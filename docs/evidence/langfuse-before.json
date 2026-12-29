@@ -1,0 +1,40 @@
+{
+  "model": "openai/gpt-6-luna",
+  "runs": [
+    {
+      "mode": "before",
+      "trace_id": "ccabfc12607cf071064c796fb51894e7",
+      "names": [
+        "tinyharness.attempt 1",
+        "chat openai/gpt-6-luna",
+        "Glob",
+        "tinyharness.permission Glob: allowed",
+        "tinyharness.attempt 1",
+        "tinyharness.attempt 1",
+        "chat openai/gpt-6-luna",
+        "chat openai/gpt-6-luna",
+        "invoke_agent tinyharness"
+      ],
+      "root_io": 0,
+      "model_io": 0,
+      "tool_io": 0,
+      "tokens": 7524,
+      "usd": 0.00053741,
+      "duration_ms": 2599,
+      "checks": {
+        "correct answer": true,
+        "one Glob": true,
+        "permission separate": true,
+        "attempts numbered": true,
+        "parentage": true,
+        "root input": true,
+        "root output": true,
+        "model io": true,
+        "tool io": true,
+        "input marker": true,
+        "file names": true,
+        "masked": true
+      }
+    }
+  ]
+}
