@@ -1,0 +1,867 @@
+{
+  "suite": "phase1-compare-v1",
+  "runner_sha256": "72373dbf3d5e2a1811f90b2fe6fd567efd18101b4b5996215406de1e5de7928c",
+  "models": {
+    "gemma4:12b-it-qat": "38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3"
+  },
+  "harnesses": {
+    "tinyharness": "d096f50681946ade97f9a44510f5e07ae68b1d0acc2065769dae5563604b6148",
+    "pi": "1.12.0",
+    "opencode": "1.19.6",
+    "dsh": "0.4.0-rc.2"
+  },
+  "tasks": [
+    "lookup",
+    "recover",
+    "edit"
+  ],
+  "repeats": 1,
+  "seed": 42,
+  "ollama": "0.40.26",
+  "max_calls": 10,
+  "max_tokens": 1024,
+  "temperature": 0,
+  "think": false,
+  "timeout": 180,
+  "expected_runs": 12,
+  "runs": [
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 67.105,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            2839,
+            108
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2926,
+            16
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3049,
+            7
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        8814,
+        131
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 44.618,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1084,
+            337
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1497,
+            36
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1555,
+            322
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4136,
+        695
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 41.021,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            172,
+            294
+          ],
+          "tools": []
+        },
+        {
+          "status": 200,
+          "usage": [
+            1314,
+            163
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1551,
+            38
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1698,
+            58
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        4735,
+        553
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 49.724,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            108,
+            63
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2043,
+            258
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2329,
+            214
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2614,
+            36
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2674,
+            53
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        9768,
+        624
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 21.021,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1086,
+            72
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1182,
+            69
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1280,
+            96
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1402,
+            3
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4950,
+        240
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 61.889,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1310,
+            74
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            171,
+            378
+          ],
+          "tools": []
+        },
+        {
+          "status": 200,
+          "usage": [
+            1411,
+            27
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1462,
+            93
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1579,
+            29
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1634,
+            44
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1702,
+            34
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1760,
+            49
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1826,
+            34
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1979,
+            124
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        14834,
+        886
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 28.85,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            108,
+            63
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2043,
+            67
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2148,
+            68
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2323,
+            17
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        6622,
+        215
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 87.366,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            2836,
+            76
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2941,
+            16
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3073,
+            38
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3124,
+            3
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        11974,
+        133
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 45.563,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1301,
+            108
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            161,
+            360
+          ],
+          "tools": []
+        },
+        {
+          "status": 200,
+          "usage": [
+            1436,
+            30
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1490,
+            78
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1684,
+            52
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        6072,
+        628
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 26.126,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            108,
+            63
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2032,
+            79
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2144,
+            53
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4284,
+        195
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 72.318,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            2824,
+            106
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2955,
+            6
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5779,
+        112
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 14.11,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1075,
+            70
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1173,
+            48
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2248,
+        118
+      ]
+    }
+  ],
+  "fixture_sha256": "2495b751f801cdbdac8559d1c4170fe098d5dbbb9181b4b2e675c031733eb2fc",
+  "summary": [
+    {
+      "model": "gemma4:12b-it-qat",
+      "harness": "dsh",
+      "attempts": 3,
+      "passed": 2,
+      "errors": 1,
+      "median_seconds": 45.563,
+      "calls": 19,
+      "usage_complete": 3,
+      "tokens": [
+        25641,
+        2067
+      ]
+    },
+    {
+      "model": "gemma4:12b-it-qat",
+      "harness": "opencode",
+      "attempts": 3,
+      "passed": 3,
+      "errors": 0,
+      "median_seconds": 72.318,
+      "calls": 9,
+      "usage_complete": 3,
+      "tokens": [
+        26567,
+        376
+      ]
+    },
+    {
+      "model": "gemma4:12b-it-qat",
+      "harness": "pi",
+      "attempts": 3,
+      "passed": 3,
+      "errors": 0,
+      "median_seconds": 21.021,
+      "calls": 9,
+      "usage_complete": 3,
+      "tokens": [
+        11334,
+        1053
+      ]
+    },
+    {
+      "model": "gemma4:12b-it-qat",
+      "harness": "tinyharness",
+      "attempts": 3,
+      "passed": 3,
+      "errors": 0,
+      "median_seconds": 28.85,
+      "calls": 12,
+      "usage_complete": 3,
+      "tokens": [
+        20674,
+        1034
+      ]
+    }
+  ]
+}

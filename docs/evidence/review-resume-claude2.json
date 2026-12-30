@@ -1,0 +1,107 @@
+{
+  "source_sha256": "22e70932d0ef0fd9bda51e51e4f4e0445f6b768122eb41aa3146598c204c056e",
+  "model": "google/gemini-3.5-flash",
+  "route": "google-ai-studio",
+  "checks": {
+    "only_required_mutations": true,
+    "checkpoint_loaded_on_each_resume": true,
+    "final_worker_read_back_handoff": true,
+    "single_session": true,
+    "two_resumes": true,
+    "two_checkpoints": true,
+    "finished_normally": true,
+    "no_early_handoff": true,
+    "receipt_preserved": true,
+    "handoff_verified": true,
+    "source_files_unchanged": true,
+    "only_expected_files": true
+  },
+  "phases": [
+    {
+      "stage": 0,
+      "resumed": false,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 0,
+      "tools": [
+        [
+          "Read",
+          false
+        ],
+        [
+          "Read",
+          false
+        ],
+        [
+          "Write",
+          false
+        ]
+      ],
+      "handoff_tools": [],
+      "mutations": [
+        "receipt.txt"
+      ],
+      "seconds": 14.126,
+      "input": 17570,
+      "output": 1861,
+      "cost": 0.043103999999999996,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 1,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Read",
+          false
+        ]
+      ],
+      "handoff_tools": [],
+      "mutations": [],
+      "seconds": 11.475,
+      "input": 9075,
+      "output": 1446,
+      "cost": 0.0266265,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 2,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": false,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Write",
+          false
+        ],
+        [
+          "Read",
+          false
+        ],
+        [
+          "Read",
+          false
+        ]
+      ],
+      "handoff_tools": [
+        "Write",
+        "Read"
+      ],
+      "mutations": [
+        "deploy.txt"
+      ],
+      "seconds": 7.028,
+      "input": 20563,
+      "output": 609,
+      "cost": 0.0363255,
+      "handoff_exists": true,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    }
+  ]
+}

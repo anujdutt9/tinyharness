@@ -303,7 +303,7 @@ async def test_anthropic_request_and_stream(tmp_path):
     text, [call], state = await run(llm, CONVERSATION)
 
     body = server.requests[0]
-    assert body["system"] == "be brief"
+    assert body["system"] == [{"type": "text", "text": "be brief", "cache_control": {"type": "ephemeral"}}]
     assert body["max_tokens"] == 64_000  # from the model list, not a guess
     assert body["tools"] == [
         {
@@ -382,7 +382,7 @@ async def test_an_openai_call_cut_off_by_the_output_limit_is_sent_back_with_its_
     calls = [i["call_id"] for i in sent if i.get("type") == "function_call"]
     results = [i["call_id"] for i in sent if i.get("type") == "function_call_output"]
     assert calls == results == ["c1"]
-    assert sent[1]["type"] == "reasoning"  # what was received is still sent back unchanged
+    assert sent[2]["type"] == "reasoning"  # what was received is still sent back unchanged
 
 
 async def test_anthropic_sends_signed_thinking_back_unchanged(tmp_path):
@@ -458,7 +458,9 @@ async def test_responses_request_stream_and_echo():
     text, [call], state = await run(llm, CONVERSATION)
 
     body = server.requests[0]
-    assert body["instructions"] == "be brief"
+    # Not in `instructions`, which OpenAI's newer models never cache.
+    assert "instructions" not in body and body["input"][0]["role"] == "system"
+    assert body["input"][0]["content"][0]["text"] == "be brief"
     assert body["store"] is False and body["include"] == ["reasoning.encrypted_content"]
     assert body["reasoning"] == {"effort": "low"}
     assert body["tools"][0]["name"] == "Read" and body["tools"][0]["strict"] is False
@@ -466,8 +468,8 @@ async def test_responses_request_stream_and_echo():
 
     await run(llm, after_tool_call(state))
     items = server.requests[1]["input"]
-    assert items[1:4] == state.data  # the whole output, encrypted reasoning included
-    assert items[4] == {"type": "function_call_output", "call_id": "c1", "output": "print(1)"}
+    assert items[2:5] == state.data  # the whole output, encrypted reasoning included
+    assert items[5] == {"type": "function_call_output", "call_id": "c1", "output": "print(1)"}
 
 
 async def test_chatgpt_plan_responses_omit_preview_unsupported_fields():
@@ -633,7 +635,8 @@ async def test_chat_request_and_openrouter_reasoning_details():
     text, [call], state = await run(llm, CONVERSATION)
 
     body = server.requests[0]
-    assert body["messages"][0] == {"role": "system", "content": "be brief"}
+    [system] = body["messages"][0]["content"]
+    assert system["text"] == "be brief" and system["cache_control"] == {"type": "ephemeral"}
     assert body["reasoning"] == {"effort": "medium"}  # OpenRouter's effort_param
     assert body["cache_control"] == {"type": "ephemeral"}  # OpenRouter's extra_body
     assert text == "Reading." and call.name == "Read"
@@ -1110,7 +1113,7 @@ async def test_chat_sends_tool_images_after_every_tool_message():
 
 async def test_responses_sends_input_images():
     items = (await sent("openai"))["input"]
-    assert items[0]["content"][1] == {"type": "input_image", "image_url": SHOT.data_url()}
+    assert items[1]["content"][1] == {"type": "input_image", "image_url": SHOT.data_url()}
     kinds = [i.get("type") or i.get("role") for i in items]
     assert kinds[-3:] == ["function_call_output", "function_call_output", "user"]
     assert items[-1]["content"][1]["image_url"] == CHART.data_url()

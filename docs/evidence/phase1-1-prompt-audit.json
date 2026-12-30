@@ -1,0 +1,114 @@
+{
+  "openai/gpt-6-luna": {
+    "wire_bytes": {
+      "tinyharness": {
+        "system": 6405,
+        "tools": 1661,
+        "user": 146,
+        "assistant": 0,
+        "tool": 0,
+        "other": 0
+      },
+      "pi": {
+        "system": 2248,
+        "tools": 1866,
+        "user": 171,
+        "assistant": 0,
+        "tool": 0,
+        "other": 0
+      }
+    },
+    "system_sections_bytes": {
+      "tinyharness": {
+        "Introduction": 229,
+        "How to work": 2074,
+        "Safety": 527,
+        "Artifacts and external capabilities": 1336,
+        "Harness notes": 630,
+        "Answering": 367,
+        "Environment": 383,
+        "This session": 743
+      },
+      "pi": {
+        "tools": 186,
+        "rules": 403,
+        "docs": 1275,
+        "model": 86,
+        "cwd": 99,
+        "preamble and separators": 136
+      }
+    },
+    "tool_schema_bytes": {
+      "tinyharness": {
+        "Read": 757,
+        "Edit": 901
+      },
+      "pi": {
+        "read": 684,
+        "edit": 1179
+      }
+    },
+    "controlled_provider_input_tokens": {
+      "tinyharness system + tinyharness tools": 1843,
+      "tinyharness system + pi tools": 1842,
+      "pi system + tinyharness tools": 869,
+      "pi system + pi tools": 868
+    }
+  },
+  "anthropic/claude-sonnet-5.6-20261221": {
+    "wire_bytes": {
+      "tinyharness": {
+        "system": 6443,
+        "tools": 1661,
+        "user": 146,
+        "assistant": 0,
+        "tool": 0,
+        "other": 0
+      },
+      "pi": {
+        "system": 2267,
+        "tools": 1866,
+        "user": 171,
+        "assistant": 0,
+        "tool": 0,
+        "other": 0
+      }
+    },
+    "system_sections_bytes": {
+      "tinyharness": {
+        "Introduction": 267,
+        "How to work": 2074,
+        "Safety": 527,
+        "Artifacts and external capabilities": 1336,
+        "Harness notes": 630,
+        "Answering": 367,
+        "Environment": 383,
+        "This session": 743
+      },
+      "pi": {
+        "tools": 186,
+        "rules": 403,
+        "docs": 1275,
+        "model": 105,
+        "cwd": 99,
+        "preamble and separators": 136
+      }
+    },
+    "tool_schema_bytes": {
+      "tinyharness": {
+        "Read": 757,
+        "Edit": 901
+      },
+      "pi": {
+        "read": 684,
+        "edit": 1179
+      }
+    },
+    "controlled_provider_input_tokens": {
+      "tinyharness system + tinyharness tools": 3082,
+      "tinyharness system + pi tools": 3104,
+      "pi system + tinyharness tools": 1787,
+      "pi system + pi tools": 1809
+    }
+  }
+}

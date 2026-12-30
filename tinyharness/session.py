@@ -334,6 +334,7 @@ class SessionOptions:
     allowed_tools: list[str] | None = None
     agents: list[AgentSpec] = field(default_factory=list)  # more subagents; same name replaces one
     extra_system: str = ""
+    scope_system_prompt: bool | None = None
     max_steps: int = 200
 
     enable_skills: bool = True
@@ -343,6 +344,8 @@ class SessionOptions:
 
     def resolve_config(self) -> Config:
         cfg = load_config(self.config_path, use_last_model=self.use_last_model)
+        if self.scope_system_prompt is not None:
+            cfg.scope_system_prompt = self.scope_system_prompt
         if self.working_dir is not None:
             cfg.working_dir = Path(self.working_dir)
             cfg.working_dir.mkdir(parents=True, exist_ok=True)
@@ -799,6 +802,16 @@ class Session:
         # on: the same every time, so the cached prefix holds (docs/extension-api.md).
         sections = [self.ctx.skills_prompt] if self.ctx.skills_prompt else []
         sections += [f"# {name}\n\n{text}" for ext in self.extensions for name, text in ext.sections]
+        enabled_tools = None
+        if self.config.scope_system_prompt:
+            allowed = set(self.options.allowed_tools) if self.options.allowed_tools else None
+            # Plan mode is temporary. Keep guidance for tools that come back when it ends.
+            enabled_tools = {
+                tool.name
+                for tool in self.tools.available(
+                    PermissionMode.DEFAULT, allowed, self.gate.rules.hidden_tools()
+                )
+            }
         return build_system_prompt(
             self.workspace.root,
             self.scratch.dir,
@@ -806,6 +819,7 @@ class Session:
             model_id=self.config.model,
             provider=self.config.provider_info.label,
             extra="\n\n".join(filter(None, [*sections, self.options.extra_system])),
+            enabled_tools=enabled_tools,
         )
 
     # ------------------------------------------------------------------ extensions
@@ -1110,9 +1124,11 @@ class Session:
     def context_window(self) -> int:
         """The configured window, else what the provider reports for the model, else a default."""
         info = self.llm.model_info()
-        return self.config.context_window_tokens or (
+        window = self.config.context_window_tokens or (
             info.context if info and info.context else DEFAULT_CONTEXT
         )
+        # The server's own word, from a "too long" error, beats a larger setting.
+        return min(window, self.llm.limits.get(self.config.model, window))
 
     def client_for(self, provider: str) -> LLMClient:
         """A client for another provider (e.g. to list its models), sharing the model cache."""

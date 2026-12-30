@@ -15,16 +15,31 @@ sent back only when a reply had nothing else, so the same reasoning never goes t
 
 from __future__ import annotations
 
-from typing import Any
+import dataclasses
+import json
+from typing import Any, ClassVar
 
 from tinyharness.agent.history import Image
-from tinyharness.llm.adapters.base import Adapter, StreamParser
+from tinyharness.llm.adapters.base import Adapter, StreamParser, json_arguments
 from tinyharness.llm.types import LLMError, Request, StreamChunk
 
 
 class ChatAdapter(Adapter):
     name = "chat"
     request_path = "/chat/completions"
+    optional = (
+        "stream_options",
+        "max_tokens",
+        "max_completion_tokens",
+        "reasoning_effort",
+        "reasoning.effort",
+        "cache_control",
+        "messages[].content[].cache_control",
+        "messages[].content[].prompt_cache_breakpoint",
+        "prompt_cache_key",
+        "usage",
+    )
+    renamed: ClassVar = {"max_tokens": "max_completion_tokens"}  # OpenAI's reasoning models
 
     def payload(self, request: Request) -> dict[str, Any]:
         messages: list[dict[str, Any]] = (
@@ -40,7 +55,10 @@ class ChatAdapter(Adapter):
             if m.role == "assistant":
                 msg: dict[str, Any] = {"role": "assistant", "content": m.content or ""}
                 if m.tool_calls:
-                    msg["tool_calls"] = [c.to_dict() for c in m.tool_calls]
+                    msg["tool_calls"] = [
+                        dataclasses.replace(c, arguments=json_arguments(c.arguments)).to_dict()
+                        for c in m.tool_calls
+                    ]
                 msg.update(request.echo(m) or {})
                 messages.append(msg)
             elif m.images:
@@ -49,6 +67,8 @@ class ChatAdapter(Adapter):
             else:
                 messages.append({"role": "user", "content": m.content or ""})
         _flush_images(messages, pending)
+        if request.mark_cache:
+            _mark_cache(messages, request.system_parts)
 
         payload: dict[str, Any] = {
             "model": request.model,
@@ -68,6 +88,8 @@ class ChatAdapter(Adapter):
             payload["max_tokens"] = request.max_tokens
         if request.effort:
             _set_path(payload, self.provider.effort_param, request.effort)
+        if self.provider.prompt_caching == "on":
+            payload["prompt_cache_key"] = request.cache_key
         if request.web_search:
             self.add_web_search(payload)
         return payload
@@ -82,6 +104,20 @@ class ChatAdapter(Adapter):
 
     def ping_payload(self, model: str) -> dict[str, Any]:
         return {"model": model, "messages": [{"role": "user", "content": "ping"}], "max_tokens": 1}
+
+
+def _mark_cache(messages: list[dict[str, Any]], system: list[str]) -> None:
+    """Cache breakpoints after each part of the system prompt and at the conversation's end."""
+    mark = {"cache_control": {"type": "ephemeral"}}
+    if system:  # OpenAI's newer models have a field of their own; each kind ignores the other's
+        both = {**mark, "prompt_cache_breakpoint": {"mode": "explicit"}}
+        messages[0]["content"] = [{"type": "text", "text": part, **both} for part in system]
+    last = messages[-1]
+    if last["role"] in ("user", "tool") and last["content"]:
+        if isinstance(last["content"], str):
+            last["content"] = [{"type": "text", "text": last["content"], **mark}]
+        else:
+            last["content"][-1].update(mark)
 
 
 def _image_part(image: Image) -> dict[str, Any]:
@@ -106,6 +142,9 @@ def _set_path(payload: dict[str, Any], dotted: str, value: Any) -> None:
     payload[leaf] = value
 
 
+THINK, END_THINK = "<think>", "</think>"
+
+
 class _ChatParser(StreamParser):
     def __init__(self) -> None:
         self.text: list[str] = []
@@ -114,6 +153,8 @@ class _ChatParser(StreamParser):
         self.reasoning_details: dict[int, dict[str, Any]] = {}
         self.thinking_chunks: list[str] = []  # Mistral
         self.reasoning_seen = False
+        self.held = ""  # the start of the reply while it could still be "<think>"
+        self.thinking: bool | None = None  # inside <think>; None: the reply hasn't begun
 
     def feed(self, event: dict[str, Any]) -> list[StreamChunk]:
         if error := event.get("error"):  # OpenRouter reports mid-stream errors this way
@@ -134,8 +175,8 @@ class _ChatParser(StreamParser):
                     self.thinking_chunks.extend(t.get("text", "") for t in part.get("thinking") or [])
                 elif part.get("type") == "text" and part.get("text"):
                     chunks.append(self._text(part["text"]))
-        elif content:
-            chunks.append(self._text(content))
+        elif content or (finish and self.held):
+            chunks.extend(self._inline_thinking(content or "", last=bool(finish)))
 
         reasoning = bool(
             delta.get("reasoning")  # OpenRouter's readable reasoning text
@@ -154,9 +195,43 @@ class _ChatParser(StreamParser):
             self.reasoning.append(delta["reasoning"])
         for i, detail in enumerate(delta.get("reasoning_details") or []):
             self._merge_detail(detail.get("index", i), detail)
-        chunks.extend(StreamChunk(tool_call_delta=tc) for tc in delta.get("tool_calls") or [])
+        chunks.extend(
+            StreamChunk(tool_call_delta=_text_arguments(tc)) for tc in delta.get("tool_calls") or []
+        )
         if finish:
             chunks.append(StreamChunk(finish_reason=finish))
+        return chunks
+
+    def _inline_thinking(self, text: str, last: bool) -> list[StreamChunk]:
+        """Reasoning a server left in the reply (`<think>` at its very start: vLLM or llama.cpp
+        run without a reasoning parser), apart from the answer. As text it was shown as the
+        answer and sent back with every later request."""
+        if self.thinking is False:
+            return [self._text(text)]
+        self.held += text
+        chunks: list[StreamChunk] = []
+        if self.thinking is None:
+            start = self.held.lstrip()
+            if not last and (not start or THINK.startswith(start)):
+                return []  # not enough yet to tell
+            self.thinking = start.startswith(THINK)
+            if not self.thinking:
+                text, self.held = self.held, ""
+                return [self._text(text)]
+            self.held, self.reasoning_seen = start.removeprefix(THINK), True
+            chunks.append(StreamChunk(reasoning=True))
+        thought, closed, answer = self.held.partition(END_THINK)
+        if not closed and not last:  # keep back what may be the first half of the closing tag
+            keep = next((n for n in range(len(END_THINK) - 1, 0, -1) if thought.endswith(END_THINK[:n])), 0)
+            thought, self.held = thought[: len(thought) - keep], thought[len(thought) - keep :]
+        else:
+            self.held = ""
+        if thought:
+            chunks.append(StreamChunk(reasoning_text=thought))
+        if closed:
+            self.thinking = False
+            if answer := answer.lstrip():
+                chunks.append(self._text(answer))
         return chunks
 
     def _text(self, text: str) -> StreamChunk:
@@ -186,6 +261,15 @@ class _ChatParser(StreamParser):
         if self.reasoning and not state:  # only form of it (Groq, vLLM, Ollama); see the docstring
             state["reasoning"] = "".join(self.reasoning)
         return state or None
+
+
+def _text_arguments(delta: dict[str, Any]) -> dict[str, Any]:
+    """A tool-call delta with its arguments as JSON text: some servers send the object itself."""
+    function = delta.get("function") or {}
+    arguments = function.get("arguments")
+    if arguments is None or isinstance(arguments, str):
+        return delta
+    return {**delta, "function": {**function, "arguments": json.dumps(arguments, ensure_ascii=False)}}
 
 
 def _readable_reasoning(delta: dict[str, Any], content: Any) -> str:

@@ -186,7 +186,8 @@ Every prompt sent to the model is a Markdown file in [`tinyharness/prompts/`](ht
 
 ## Docs
 
-- [docs/positioning.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/positioning.md): who tinyharness is for, what sets it apart, and the roadmap
+- [Run matched local benchmarks](docs/evidence/phase1-1.md) against Pi, OpenCode and DeepSeek Harness
+- [Roadmap](docs/roadmap.md) and [comparison rubric](docs/roadmap-rubric.md) for proposed work and benchmarks
 - [docs/features.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/features.md): everything above, in detail
 - [docs/configuration.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/configuration.md): provider connections, gateways, self-hosted models, where files live
 - [Verified tracing backends](docs/verified-backends.md) (setup and evidence for Langfuse, Jaeger, and MLflow)

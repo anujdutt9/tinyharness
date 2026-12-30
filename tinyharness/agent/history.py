@@ -32,6 +32,17 @@ def typed_text(content: str) -> str:
     return HARNESS_NOTES.sub("", content)
 
 
+def valid_text(text: str) -> str:
+    """`text` with every character one that UTF-8 can carry. Half of an emoji's surrogate pair
+    (a model's `\\ud83d`, a file name that isn't UTF-8) becomes "\ufffd"; two halves side by
+    side become the emoji. One left in the history made every later request fail to encode."""
+    try:
+        text.encode()
+    except UnicodeEncodeError:
+        return text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    return text
+
+
 def new_id() -> str:
     return uuid.uuid4().hex[:12]
 
@@ -80,6 +91,10 @@ class Message:
     id: str = field(default_factory=new_id)  # stable identity in the session log
     meta: dict[str, Any] = field(default_factory=dict)  # harness-only (e.g. the file a result came from)
     images: list[Image] = field(default_factory=list)  # user and tool messages: pictures to look at
+
+    def __post_init__(self) -> None:
+        if self.content:
+            self.content = valid_text(self.content)
 
     def to_dict(self) -> dict[str, Any]:
         """A plain dict (for token counting and transcripts); not any provider's format."""

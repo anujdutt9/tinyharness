@@ -1,0 +1,2257 @@
+{
+  "suite": "phase1-compare-v1",
+  "fixture_suite": "scoped-prompt-ab",
+  "models": {
+    "google/gemini-3.5-flash": "google-ai-studio"
+  },
+  "harnesses": {
+    "full": "115e7caed8954e4ac262985b79c967aa96e2eaf0f900d39b5c0f44dc8dc4f0b9",
+    "scoped": "115e7caed8954e4ac262985b79c967aa96e2eaf0f900d39b5c0f44dc8dc4f0b9"
+  },
+  "system_template_sha256": "15b8ad102d1ff7e626d5b1fc15e7e27b7369796ef83d7664283a82c2b705faeb",
+  "repeats": 1,
+  "accept_equivalent_runtime_read": true,
+  "seed": 42,
+  "tasks": [
+    "code-duplicates",
+    "research-duplicate",
+    "ops-runbook",
+    "code-cross-file",
+    "code-boundary",
+    "code-order"
+  ],
+  "domains": {
+    "code-duplicates": "coding",
+    "research-duplicate": "research",
+    "ops-runbook": "operations",
+    "code-cross-file": "coding",
+    "code-boundary": "coding",
+    "code-order": "coding"
+  },
+  "recovery_tasks": [],
+  "expected_runs": 12,
+  "max_calls": 6,
+  "max_output_tokens_per_call": 768,
+  "timeout": 120,
+  "provider": "OpenRouter",
+  "thinking": "provider default",
+  "temperature": 0,
+  "max_concurrent_trials": 4,
+  "runs": [
+    {
+      "repeat": 1,
+      "harness": "scoped",
+      "task": "code-cross-file",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 16.404,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            56
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000645,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1518,
+            125
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.003402,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 1297,
+            "tool": 143,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1670,
+            59
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.003036,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 2204,
+            "tool": 339,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            1770,
+            764
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.009531,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 2204,
+            "tool": 339,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            1770,
+            764
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.009531,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 318,
+            "assistant": 8393,
+            "tool": 339,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2568,
+            122
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.00495,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        9390,
+        1890
+      ],
+      "tinyharness_final_answer_matches": null,
+      "tinyharness_meter_matches": null,
+      "tinyharness_trace_context_estimates": []
+    },
+    {
+      "repeat": 1,
+      "harness": "full",
+      "task": "code-cross-file",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 15.827,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            99
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.001032,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2052,
+            129
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.004239,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 1310,
+            "tool": 198,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2222,
+            111
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.004332,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 2484,
+            "tool": 368,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2398,
+            55
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.004092,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 3368,
+            "tool": 502,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2478,
+            337
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.00675,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 6137,
+            "tool": 1380,
+            "other": 0
+          },
+          "read_results": 6,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            3102,
+            764
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.011529,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        12346,
+        1495
+      ],
+      "tinyharness_final_answer_matches": null,
+      "tinyharness_meter_matches": null,
+      "tinyharness_trace_context_estimates": []
+    },
+    {
+      "repeat": 1,
+      "harness": "full",
+      "task": "code-boundary",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 11.791,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            107
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.001104,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2047,
+            95
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0039255,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 1133,
+            "tool": 106,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2167,
+            410
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0069405,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 4341,
+            "tool": 376,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2673,
+            39
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0043605,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 5102,
+            "tool": 483,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2737,
+            259
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0064365,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        9718,
+        910
+      ],
+      "tinyharness_final_answer_matches": false,
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 28,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 28,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 28,
+          "assistant": 44,
+          "tool_results": 65
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 28,
+          "assistant": 55,
+          "tool_results": 77
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "scoped",
+      "task": "code-boundary",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 11.64,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            86
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000915,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1515,
+            111
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0032715,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 1153,
+            "tool": 106,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1651,
+            345
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0055815,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 3978,
+            "tool": 377,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2091,
+            316
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0059805,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        5351,
+        858
+      ],
+      "tinyharness_final_answer_matches": false,
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 28,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 28,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 28,
+          "assistant": 44,
+          "tool_results": 65
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "scoped",
+      "task": "code-order",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 12.701,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            89
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000942,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1516,
+            142
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.003552,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 1657,
+            "tool": 142,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1691,
+            288
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0051285,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 4240,
+            "tool": 285,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2006,
+            483
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.007356,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 7963,
+            "tool": 477,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2560,
+            25
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.004065,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 8642,
+            "tool": 821,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2695,
+            221
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0060315,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        10562,
+        1248
+      ],
+      "tinyharness_final_answer_matches": null,
+      "tinyharness_meter_matches": null,
+      "tinyharness_trace_context_estimates": []
+    },
+    {
+      "repeat": 1,
+      "harness": "full",
+      "task": "code-order",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 11.986,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            94
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000987,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2052,
+            121
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.004167,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 1319,
+            "tool": 141,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2206,
+            266
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.005703,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 3688,
+            "tool": 311,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2538,
+            42
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.004185,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 4509,
+            "tool": 453,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2613,
+            437
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0078525,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 155,
+            "assistant": 7724,
+            "tool": 762,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3154,
+            32
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.005019,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        12657,
+        992
+      ],
+      "tinyharness_final_answer_matches": null,
+      "tinyharness_meter_matches": null,
+      "tinyharness_trace_context_estimates": []
+    },
+    {
+      "repeat": 1,
+      "harness": "full",
+      "task": "research-duplicate",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 16.557,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            77
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000834,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2069,
+            191
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0048225,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 1640,
+            "tool": 148,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2313,
+            451
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0075285,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 4716,
+            "tool": 295,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2817,
+            116
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0052695,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 6002,
+            "tool": 442,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 2,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            2986,
+            764
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.011355,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 412,
+            "assistant": 10759,
+            "tool": 442,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 2,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3783,
+            230
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0077445,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        14062,
+        1829
+      ],
+      "tinyharness_final_answer_matches": false,
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 58,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 58,
+          "assistant": 11,
+          "tool_results": 22
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 58,
+          "assistant": 28,
+          "tool_results": 44
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 58,
+          "assistant": 39,
+          "tool_results": 66
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 97,
+          "assistant": 64,
+          "tool_results": 66
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "scoped",
+      "task": "research-duplicate",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 18.003,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            91
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.00096,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1535,
+            116
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0033465,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 1228,
+            "tool": 148,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1704,
+            750
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.009306,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 6305,
+            "tool": 317,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            2519,
+            764
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0106545,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 412,
+            "assistant": 11410,
+            "tool": 317,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3317,
+            271
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0074145,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        9169,
+        1992
+      ],
+      "tinyharness_final_answer_matches": false,
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 58,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 58,
+          "assistant": 11,
+          "tool_results": 22
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 58,
+          "assistant": 20,
+          "tool_results": 50
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 97,
+          "assistant": 48,
+          "tool_results": 50
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "scoped",
+      "task": "ops-runbook",
+      "model": "google/gemini-3.5-flash",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 9.162,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            56
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000645,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1523,
+            122
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0033825,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 1255,
+            "tool": 218,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1689,
+            188
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0042255,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 3158,
+            "tool": 498,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1975,
+            32
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0032505,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 3882,
+            "tool": 616,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2033,
+            42
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0034275,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        7314,
+        440
+      ],
+      "tinyharness_final_answer_matches": true,
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 33,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 33,
+          "assistant": 17,
+          "tool_results": 26
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 33,
+          "assistant": 46,
+          "tool_results": 81
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 33,
+          "assistant": 57,
+          "tool_results": 96
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "full",
+      "task": "ops-runbook",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 8.065,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            58
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000663,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2053,
+            134
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0042855,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 1320,
+            "tool": 216,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2231,
+            132
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0045345,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 2482,
+            "tool": 497,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2461,
+            59
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0042225,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        6839,
+        383
+      ],
+      "tinyharness_final_answer_matches": false,
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 33,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 33,
+          "assistant": 17,
+          "tool_results": 26
+        },
+        {
+          "system": 1570,
+          "tools": 433,
+          "user": 33,
+          "assistant": 46,
+          "tool_results": 81
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "full",
+      "task": "code-duplicates",
+      "model": "google/gemini-3.5-flash",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 8.943,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            60
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000681,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2054,
+            92
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.003909,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 1105,
+            "tool": 110,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2170,
+            209
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.005136,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 3001,
+            "tool": 398,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2479,
+            32
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0040065,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 3746,
+            "tool": 523,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2540,
+            33
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.004107,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6405,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 4500,
+            "tool": 691,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2639,
+            29
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0042195,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        11976,
+        455
+      ],
+      "tinyharness_final_answer_matches": null,
+      "tinyharness_meter_matches": null,
+      "tinyharness_trace_context_estimates": []
+    },
+    {
+      "repeat": 1,
+      "harness": "scoped",
+      "task": "code-duplicates",
+      "model": "google/gemini-3.5-flash",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 8.174,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            94,
+            53
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 0.000618,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1525,
+            68
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0028995,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 963,
+            "tool": 109,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1617,
+            385
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0058905,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 3894,
+            "tool": 397,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2101,
+            30
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.0034215,
+          "provider": "Google AI Studio"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4197,
+            "tools": 1661,
+            "user": 168,
+            "assistant": 4613,
+            "tool": 521,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2160,
+            75
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.003915,
+          "provider": "Google AI Studio"
+        }
+      ],
+      "tokens": [
+        7497,
+        611
+      ],
+      "tinyharness_final_answer_matches": true,
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 39,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 39,
+          "assistant": 11,
+          "tool_results": 13
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 39,
+          "assistant": 50,
+          "tool_results": 70
+        },
+        {
+          "system": 1025,
+          "tools": 433,
+          "user": 39,
+          "assistant": 61,
+          "tool_results": 87
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "model": "google/gemini-3.5-flash",
+      "harness": "full",
+      "attempts": 6,
+      "passed": 0,
+      "errors": 3,
+      "median_seconds": 11.889,
+      "calls": 33,
+      "usage_complete": 6,
+      "tokens": [
+        67598,
+        6064
+      ]
+    },
+    {
+      "model": "google/gemini-3.5-flash",
+      "harness": "scoped",
+      "attempts": 6,
+      "passed": 2,
+      "errors": 2,
+      "median_seconds": 12.171,
+      "calls": 31,
+      "usage_complete": 6,
+      "tokens": [
+        49283,
+        7039
+      ]
+    }
+  ]
+}

@@ -39,6 +39,11 @@ class Workspace:
         except (OSError, RuntimeError):
             return None
 
+    def name(self, path: Path) -> str:
+        """How tools list a path: relative to the working directory when it is inside. Every tool
+        takes that form, and a long folder name repeated on every line is only tokens."""
+        return str(path.relative_to(self.root) if path.is_relative_to(self.root) else path)
+
     def contains(self, path: str | Path) -> bool:
         """True if the path is inside the working directory."""
         resolved = self.resolve(path)

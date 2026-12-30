@@ -24,7 +24,7 @@ guarantees and why each exists):
 - Compaction starts from the provider's own token count and can summarize inside one
   long task; the summary keeps the tool calls, files changed and the todo list.
 - When to summarize comes from the model: once the history leaves less
-  room than the model's output limit (at most 32,000 tokens, at most half the window).
+  room than the model's output limit (at most 32,000 tokens; on small windows a quarter of the window, at least 8,192).
   The recent tail kept word for word is a quarter of that usable room (2,000–15,000
   tokens), whole turns first. `compaction_reserved` and
   `compaction_preserve_recent_tokens` override them; `auto_compact_threshold` (a fraction

@@ -1,0 +1,174 @@
+{
+ "gpt-6-luna": {
+  "full": {
+   "team, then compare": {
+    "passed": 50,
+    "runs": 50
+   },
+   "team on the web": {
+    "passed": 50,
+    "runs": 50
+   },
+   "team, shared facts": {
+    "passed": 144,
+    "runs": 150
+   },
+   "agent that only looks": {
+    "passed": 50,
+    "runs": 50
+   },
+   "agent that plans": {
+    "passed": 118,
+    "runs": 250
+   },
+   "no agent for a lookup": {
+    "passed": 232,
+    "runs": 250
+   },
+   "wait for a line": {
+    "passed": 50,
+    "runs": 50
+   },
+   "stop a job": {
+    "passed": 50,
+    "runs": 50
+   },
+   "offer a page": {
+    "passed": 40,
+    "runs": 40
+   },
+   "only a link": {
+    "passed": 40,
+    "runs": 40
+   }
+  },
+  "trimmed": {
+   "team, then compare": {
+    "passed": 50,
+    "runs": 50
+   },
+   "team on the web": {
+    "passed": 50,
+    "runs": 50
+   },
+   "team, shared facts": {
+    "passed": 223,
+    "runs": 250
+   },
+   "agent that only looks": {
+    "passed": 50,
+    "runs": 50
+   },
+   "agent that plans": {
+    "passed": 57,
+    "runs": 150
+   },
+   "no agent for a lookup": {
+    "passed": 130,
+    "runs": 150
+   },
+   "wait for a line": {
+    "passed": 50,
+    "runs": 50
+   },
+   "stop a job": {
+    "passed": 50,
+    "runs": 50
+   },
+   "offer a page": {
+    "passed": 40,
+    "runs": 40
+   },
+   "only a link": {
+    "passed": 40,
+    "runs": 40
+   }
+  }
+ },
+ "claude-sonnet-5.6": {
+  "full": {
+   "team, then compare": {
+    "passed": 5,
+    "runs": 5
+   },
+   "team on the web": {
+    "passed": 5,
+    "runs": 5
+   },
+   "team, shared facts": {
+    "passed": 5,
+    "runs": 5
+   },
+   "agent that only looks": {
+    "passed": 5,
+    "runs": 5
+   },
+   "agent that plans": {
+    "passed": 5,
+    "runs": 5
+   },
+   "no agent for a lookup": {
+    "passed": 5,
+    "runs": 5
+   },
+   "wait for a line": {
+    "passed": 5,
+    "runs": 5
+   },
+   "stop a job": {
+    "passed": 5,
+    "runs": 5
+   },
+   "offer a page": {
+    "passed": 5,
+    "runs": 5
+   },
+   "only a link": {
+    "passed": 5,
+    "runs": 5
+   }
+  },
+  "trimmed": {
+   "team, then compare": {
+    "passed": 5,
+    "runs": 5
+   },
+   "team on the web": {
+    "passed": 5,
+    "runs": 5
+   },
+   "team, shared facts": {
+    "passed": 5,
+    "runs": 5
+   },
+   "agent that only looks": {
+    "passed": 5,
+    "runs": 5
+   },
+   "agent that plans": {
+    "passed": 5,
+    "runs": 5
+   },
+   "no agent for a lookup": {
+    "passed": 5,
+    "runs": 5
+   },
+   "wait for a line": {
+    "passed": 5,
+    "runs": 5
+   },
+   "stop a job": {
+    "passed": 5,
+    "runs": 5
+   },
+   "offer a page": {
+    "passed": 5,
+    "runs": 5
+   },
+   "only a link": {
+    "passed": 5,
+    "runs": 5
+   }
+  }
+ }
+}

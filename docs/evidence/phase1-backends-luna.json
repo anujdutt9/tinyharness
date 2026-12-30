@@ -1,0 +1,554 @@
+{
+  "model": "openai/gpt-6-luna",
+  "source_sha256": {
+    "before": "24fb33cb563b2502ecd978572781ac25004006ecb012ff4b42b50bc59db411c3",
+    "after": "d096f50681946ade97f9a44510f5e07ae68b1d0acc2065769dae5563604b6148"
+  },
+  "mlflow_experiment": "23",
+  "mlflow_version": "3.19.0",
+  "passed": true,
+  "trials": [
+    {
+      "variant": "before",
+      "task": "lookup",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 4.619,
+      "provider_counts": null,
+      "provider_cost_usd": null,
+      "provider_http_statuses": [
+        503,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        2,
+        3678,
+        26
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false,
+      "otel_spans": 0,
+      "telemetry": {
+        "local_call_lifecycle": false,
+        "local_attempt_lifecycle": false,
+        "valid_otlp": false,
+        "one_linked_trace": false,
+        "provider_attempts_and_retry": false,
+        "reply_ids_and_token_counts": false,
+        "usage_only_on_logical_calls": false,
+        "cost_matches_provider": false,
+        "tool_results_and_errors": false,
+        "permissions_and_evaluator": false,
+        "metadata_omits_fixture_content": false
+      },
+      "trace_id": null
+    },
+    {
+      "variant": "after",
+      "task": "lookup",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 4.079,
+      "provider_counts": [
+        3,
+        3777,
+        44
+      ],
+      "provider_cost_usd": 0.0002828,
+      "provider_http_statuses": [
+        503,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        3777,
+        44
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true,
+      "otel_spans": 11,
+      "telemetry": {
+        "local_call_lifecycle": true,
+        "local_attempt_lifecycle": true,
+        "valid_otlp": true,
+        "one_linked_trace": true,
+        "provider_attempts_and_retry": true,
+        "reply_ids_and_token_counts": true,
+        "usage_only_on_logical_calls": true,
+        "cost_matches_provider": true,
+        "tool_results_and_errors": true,
+        "permissions_and_evaluator": true,
+        "metadata_omits_fixture_content": true
+      },
+      "trace_id": "24a204b79ecb7398932928ac885e5d12",
+      "stored": {
+        "mlflow": {
+          "spans": 11,
+          "types": {
+            "AGENT": 1,
+            "CHAT_MODEL": 3,
+            "UNKNOWN": 6,
+            "TOOL": 1
+          },
+          "names": [
+            "invoke_agent tinyharness",
+            "chat openai/gpt-6-luna",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.attempt 2",
+            "tinyharness.attempt 1",
+            "tinyharness.permission Read: allowed",
+            "execute_tool Read",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.evaluation fixture_files_present"
+          ],
+          "errors": [
+            "tinyharness.attempt 1"
+          ],
+          "tokens": 3821,
+          "provider_cost_attribute_usd": 0.0002828,
+          "cost_rollup_usd": 0.00028279,
+          "checks": {
+            "same_span_ids_and_hierarchy": true,
+            "generation_and_tool_classification": true,
+            "retry_http_status_matches": true,
+            "usage_matches": true,
+            "provider_cost_attribute_matches": true,
+            "cost_rollup_matches": true,
+            "evaluator_result_matches": true,
+            "metadata_has_no_payloads": true
+          }
+        },
+        "langfuse": {
+          "spans": 11,
+          "types": {
+            "SPAN": 6,
+            "GENERATION": 3,
+            "TOOL": 1,
+            "AGENT": 1
+          },
+          "names": [
+            "tinyharness.evaluation fixture_files_present",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "Read",
+            "tinyharness.permission Read: allowed",
+            "tinyharness.attempt 1",
+            "tinyharness.attempt 2",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "chat openai/gpt-6-luna",
+            "invoke_agent tinyharness"
+          ],
+          "errors": [
+            "tinyharness.attempt 1"
+          ],
+          "tokens": 3821,
+          "provider_cost_attribute_usd": 0.0002828,
+          "cost_rollup_usd": 0.0002828,
+          "checks": {
+            "same_span_ids_and_hierarchy": true,
+            "generation_and_tool_classification": true,
+            "retry_http_status_matches": true,
+            "usage_matches": true,
+            "provider_cost_attribute_matches": true,
+            "cost_rollup_matches": true,
+            "evaluator_result_matches": true,
+            "metadata_has_no_payloads": true
+          }
+        }
+      }
+    },
+    {
+      "variant": "after",
+      "task": "recover",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 4.751,
+      "provider_counts": [
+        4,
+        5775,
+        62
+      ],
+      "provider_cost_usd": 0.00032113,
+      "provider_http_statuses": [
+        503,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        4,
+        5775,
+        62
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true,
+      "otel_spans": 15,
+      "telemetry": {
+        "local_call_lifecycle": true,
+        "local_attempt_lifecycle": true,
+        "valid_otlp": true,
+        "one_linked_trace": true,
+        "provider_attempts_and_retry": true,
+        "reply_ids_and_token_counts": true,
+        "usage_only_on_logical_calls": true,
+        "cost_matches_provider": true,
+        "tool_results_and_errors": true,
+        "permissions_and_evaluator": true,
+        "metadata_omits_fixture_content": true
+      },
+      "trace_id": "9892fd480ac43c0471c9908882ed3274",
+      "stored": {
+        "mlflow": {
+          "spans": 15,
+          "types": {
+            "AGENT": 1,
+            "CHAT_MODEL": 4,
+            "UNKNOWN": 8,
+            "TOOL": 2
+          },
+          "names": [
+            "invoke_agent tinyharness",
+            "chat openai/gpt-6-luna",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.attempt 2",
+            "tinyharness.attempt 1",
+            "tinyharness.permission Read: allowed",
+            "execute_tool Read",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.permission Read: allowed",
+            "execute_tool Read",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.evaluation fixture_files_present"
+          ],
+          "errors": [
+            "tinyharness.attempt 1",
+            "execute_tool Read"
+          ],
+          "tokens": 5837,
+          "provider_cost_attribute_usd": 0.00032113,
+          "cost_rollup_usd": 0.00032113,
+          "checks": {
+            "same_span_ids_and_hierarchy": true,
+            "generation_and_tool_classification": true,
+            "retry_http_status_matches": true,
+            "usage_matches": true,
+            "provider_cost_attribute_matches": true,
+            "cost_rollup_matches": true,
+            "evaluator_result_matches": true,
+            "metadata_has_no_payloads": true
+          }
+        },
+        "langfuse": {
+          "spans": 15,
+          "types": {
+            "SPAN": 8,
+            "GENERATION": 4,
+            "TOOL": 2,
+            "AGENT": 1
+          },
+          "names": [
+            "tinyharness.evaluation fixture_files_present",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "Read",
+            "tinyharness.permission Read: allowed",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "Read",
+            "tinyharness.permission Read: allowed",
+            "tinyharness.attempt 1",
+            "tinyharness.attempt 2",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "invoke_agent tinyharness"
+          ],
+          "errors": [
+            "Read",
+            "tinyharness.attempt 1"
+          ],
+          "tokens": 5837,
+          "provider_cost_attribute_usd": 0.00032113,
+          "cost_rollup_usd": 0.00032113,
+          "checks": {
+            "same_span_ids_and_hierarchy": true,
+            "generation_and_tool_classification": true,
+            "retry_http_status_matches": true,
+            "usage_matches": true,
+            "provider_cost_attribute_matches": true,
+            "cost_rollup_matches": true,
+            "evaluator_result_matches": true,
+            "metadata_has_no_payloads": true
+          }
+        }
+      }
+    },
+    {
+      "variant": "before",
+      "task": "recover",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 3.589,
+      "provider_counts": [
+        4,
+        5767,
+        62
+      ],
+      "provider_cost_usd": 0.00032071,
+      "provider_http_statuses": [
+        503,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        5678,
+        44
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false,
+      "otel_spans": 0,
+      "telemetry": {
+        "local_call_lifecycle": false,
+        "local_attempt_lifecycle": false,
+        "valid_otlp": false,
+        "one_linked_trace": false,
+        "provider_attempts_and_retry": false,
+        "reply_ids_and_token_counts": false,
+        "usage_only_on_logical_calls": false,
+        "cost_matches_provider": false,
+        "tool_results_and_errors": false,
+        "permissions_and_evaluator": false,
+        "metadata_omits_fixture_content": false
+      },
+      "trace_id": null
+    },
+    {
+      "variant": "before",
+      "task": "edit",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 3.693,
+      "provider_counts": null,
+      "provider_cost_usd": null,
+      "provider_http_statuses": [
+        503,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        5739,
+        81
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false,
+      "otel_spans": 0,
+      "telemetry": {
+        "local_call_lifecycle": false,
+        "local_attempt_lifecycle": false,
+        "valid_otlp": false,
+        "one_linked_trace": false,
+        "provider_attempts_and_retry": false,
+        "reply_ids_and_token_counts": false,
+        "usage_only_on_logical_calls": false,
+        "cost_matches_provider": false,
+        "tool_results_and_errors": false,
+        "permissions_and_evaluator": false,
+        "metadata_omits_fixture_content": false
+      },
+      "trace_id": null
+    },
+    {
+      "variant": "after",
+      "task": "edit",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 4.078,
+      "provider_counts": [
+        4,
+        5821,
+        101
+      ],
+      "provider_cost_usd": 0.00035064,
+      "provider_http_statuses": [
+        503,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        4,
+        5821,
+        101
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true,
+      "otel_spans": 15,
+      "telemetry": {
+        "local_call_lifecycle": true,
+        "local_attempt_lifecycle": true,
+        "valid_otlp": true,
+        "one_linked_trace": true,
+        "provider_attempts_and_retry": true,
+        "reply_ids_and_token_counts": true,
+        "usage_only_on_logical_calls": true,
+        "cost_matches_provider": true,
+        "tool_results_and_errors": true,
+        "permissions_and_evaluator": true,
+        "metadata_omits_fixture_content": true
+      },
+      "trace_id": "753e028579d0616ea35525d625906f00",
+      "stored": {
+        "mlflow": {
+          "spans": 15,
+          "types": {
+            "AGENT": 1,
+            "CHAT_MODEL": 4,
+            "UNKNOWN": 8,
+            "TOOL": 2
+          },
+          "names": [
+            "invoke_agent tinyharness",
+            "chat openai/gpt-6-luna",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.attempt 2",
+            "tinyharness.attempt 1",
+            "tinyharness.permission Read: allowed",
+            "execute_tool Read",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.permission Edit: allowed",
+            "execute_tool Edit",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "tinyharness.evaluation fixture_files_present"
+          ],
+          "errors": [
+            "tinyharness.attempt 1"
+          ],
+          "tokens": 5922,
+          "provider_cost_attribute_usd": 0.00035064,
+          "cost_rollup_usd": 0.00035063,
+          "checks": {
+            "same_span_ids_and_hierarchy": true,
+            "generation_and_tool_classification": true,
+            "retry_http_status_matches": true,
+            "usage_matches": true,
+            "provider_cost_attribute_matches": true,
+            "cost_rollup_matches": true,
+            "evaluator_result_matches": true,
+            "metadata_has_no_payloads": true
+          }
+        },
+        "langfuse": {
+          "spans": 15,
+          "types": {
+            "SPAN": 8,
+            "GENERATION": 4,
+            "TOOL": 2,
+            "AGENT": 1
+          },
+          "names": [
+            "tinyharness.evaluation fixture_files_present",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "Edit",
+            "tinyharness.permission Edit: allowed",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "Read",
+            "tinyharness.permission Read: allowed",
+            "tinyharness.attempt 1",
+            "tinyharness.attempt 2",
+            "chat openai/gpt-6-luna",
+            "tinyharness.attempt 1",
+            "chat openai/gpt-6-luna",
+            "invoke_agent tinyharness"
+          ],
+          "errors": [
+            "tinyharness.attempt 1"
+          ],
+          "tokens": 5922,
+          "provider_cost_attribute_usd": 0.00035064,
+          "cost_rollup_usd": 0.00035064,
+          "checks": {
+            "same_span_ids_and_hierarchy": true,
+            "generation_and_tool_classification": true,
+            "retry_http_status_matches": true,
+            "usage_matches": true,
+            "provider_cost_attribute_matches": true,
+            "cost_rollup_matches": true,
+            "evaluator_result_matches": true,
+            "metadata_has_no_payloads": true
+          }
+        }
+      }
+    }
+  ]
+}

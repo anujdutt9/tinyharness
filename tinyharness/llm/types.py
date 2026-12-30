@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -21,7 +22,17 @@ class LLMError(RuntimeError):
 
 
 class ContextOverflowError(LLMError):
-    """The request didn't fit in the model's context window."""
+    """The request didn't fit in the model's context window. `limit`: the window in tokens,
+    when the error says what it is."""
+
+    def __init__(self, message: str, *, limit: int | None = None) -> None:
+        super().__init__(message)
+        self.limit = limit
+
+
+class ToolsUnsupportedError(LLMError):
+    """The server doesn't take tool definitions for this model (a vLLM server started without
+    a tool-call parser, an Ollama model with no tool template)."""
 
 
 class RunawayOutputError(LLMError):
@@ -130,6 +141,9 @@ class ModelInfo:
         return self.label or self.id
 
 
+SESSION_FACTS = "# This session"  # the system prompt's last section (agent/prompts.py)
+
+
 @dataclass
 class Request:
     """A provider-neutral model request; each adapter turns it into its own API's format."""
@@ -144,6 +158,24 @@ class Request:
     web_search: bool = False  # let the model search the web with the provider's own search tool
     show_reasoning: bool = False  # ask for readable reasoning where that's opt-in (OpenAI summaries)
     max_tokens: int | None = None  # the reply's output limit; None: the API's default
+    mark_cache: bool = False  # chat API: say which parts to cache, block by block
+
+    @property
+    def system_parts(self) -> list[str]:
+        """The system prompt in up to two parts: what other sessions send too, then this
+        session's own facts (its scratch folder, the date). A cache breakpoint after each
+        lets a new session read the first part, and a teammate read both."""
+        at = self.system.rfind(f"\n\n{SESSION_FACTS}\n")
+        return [self.system[:at], self.system[at:]] if at > 0 else [self.system] if self.system else []
+
+    @property
+    def cache_key(self) -> str:
+        """Sends requests that begin alike to the server that has the beginning cached. OpenAI
+        keeps the caches of different keys apart, so it covers only what sessions share (a key
+        per conversation left every new session and teammate with nothing to read). Made from
+        what the request says anyway: no session or user id."""
+        shared = "\0".join([self.model, *self.system_parts[:1]])
+        return hashlib.sha256(shared.encode(errors="replace")).hexdigest()[:32]
 
     def echo(self, message: Message) -> Any:
         """The saved provider data for `message`, if it came from this same model."""

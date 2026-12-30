@@ -8,7 +8,17 @@ the SDK, and every break is listed here.
 ## Unreleased
 
 ### Added
+- Compare tinyharness, Pi and OpenCode yourself: [the same tasks on Claude Sonnet 5.6 and GPT-6 Luna, the
+  same faults, and the same attempts at harm](docs/evidence/reliability.md), with the scripts that produced the numbers.
+- `prompt_caching = "auto" | "on" | "off"` on a provider. Caching now works through OpenRouter and other
+  gateways too, for models that need cache marks. [Measurements](docs/evidence/reliability.md#prompt-caching).
+- Keep checkpoint reminders separate from user requests, bound prior summaries, and keep credential-file results out of compaction scratch files and summary inputs. [Cross-model review](docs/evidence/worktree-review.md).
+- Keep the original goal, latest steering, and tool evidence when compacting long conversations. [Compaction comparison](docs/evidence/autonomous-compaction.md).
+- Read suggests the workspace-relative path when a missing absolute workspace path arrives without its leading slash. [Qwen recovery comparison](docs/evidence/qwen-read-path.md).
+- Opt in to capability-scoped system guidance with `scope_system_prompt = true`. [Sonnet and Luna comparison](docs/evidence/scoped-prompt.md).
 - Try the [interrupted CI repair demo](docs/evidence/interrupted-ci.md) with a local model. Kill a Python SDK worker after a real edit, verify the file, and finish the checks on restart, including a multi-step run that crosses compaction.
+- Run a [30-task matched benchmark](docs/evidence/phase1-1.md) with three repetitions per model and inspect where each harness spends input tokens.
+- Compare TinyHarness, Pi, OpenCode and DeepSeek Harness on the same local Ollama models with [shared tasks and independent checks](docs/evidence/phase1-compare.md).
 - `Done` carries the `turn_id`, so an app can link each answer to its trace, and
   `tinyharness trace show SESSION --call TURN_ID` opens the report there.
   [How it was tested](docs/evidence/tracing.md#from-an-answer-to-its-trace).
@@ -60,6 +70,13 @@ the SDK, and every break is listed here.
   roots are refused.
 
 ### Changed
+- New sessions and subagents reuse the tools and instructions that earlier ones already put in the provider's
+  cache, and agents started together write them once instead of once each.
+- Summaries are asked for at the end of the conversation the provider has cached, so compaction costs less and
+  the model sees everything it is summing up.
+- On windows under 128k tokens, a quarter is held back for the reply instead of up to half.
+- Read shows lines of up to 10,000 characters (it was 2,000) and says how to see the rest of a longer one.
+- Glob and Grep print paths relative to the working directory.
 - Settings and state that tools write inside the sandbox no longer carry over between
   sessions; download caches (uv, pip, npm, Hugging Face, torch, Playwright) still do.
 - Pythons that uv downloads inside the sandbox are kept per project, no longer in the cache
@@ -72,6 +89,16 @@ the SDK, and every break is listed here.
   command was blocked. Other xcrun cache errors remain failures.
 
 ### Fixed
+- Servers without tool support or a tool-call parser (vLLM's default) work: tools are described in the prompt.
+- A context window that is unknown or declared wrong is learned from the server's error, whatever its wording,
+  and the turn goes on. A single step that reads more than fits shows the first results and says what to read again.
+- Long jobs on small windows no longer go round in circles: results the model hasn't read yet are never cleared,
+  and a conversation with next to nothing in it is no longer summarized.
+- A gateway that refuses an optional field gets the request again without it.
+- Dropped connections, streams that just stop, empty replies, endless repetition, half-sent tool calls, unreadable
+  events and calls with odd numbering or IDs no longer end a turn, for the main agent or its subagents.
+- Text that isn't valid Unicode no longer makes every later request fail.
+- Reasoning that a server leaves in the reply as `<think>` is shown as reasoning, not as the answer.
 - Resuming a conversation reports an unfinished tool call even when an earlier call used the same ID.
 - Background prompt suggestions have their own trace label and a background filter.
   Session views keep their latency, tokens and cost visible alongside user turns.

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import re
 import uuid
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
@@ -367,7 +368,7 @@ async def run_team(
                     running[asyncio.create_task(work(task))] = task
                 else:
                     task.status, task.result = "failed", f"failed: {type(error).__name__}: {error}"
-    except asyncio.CancelledError:
+    except BaseException:  # cancelled, or a bug here: no teammate is left running on its own
         for job in running:
             job.cancel()
         await asyncio.gather(*running, return_exceptions=True)
@@ -447,9 +448,10 @@ def _keep_whole(task: TaskState, ctx: ToolContext) -> None:
     fourth file, guessed its name, and ran that task again."""
     if ctx.scratch is None:
         return
-    path = ctx.scratch.dir / f"team-{uuid.uuid4().hex[:6]}-{task.id}.md"
+    name = re.sub(r"[^\w.-]", "_", task.id)  # an id is the model's own words: "api/users"
+    path = ctx.scratch.dir / f"team-{uuid.uuid4().hex[:6]}-{name}.md"
     try:
-        path.write_text(task.result, encoding="utf-8")
+        path.write_text(task.result, encoding="utf-8", errors="replace")
     except OSError:
         return
     task.result_file = str(path)

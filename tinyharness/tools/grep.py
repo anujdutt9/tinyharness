@@ -6,7 +6,7 @@ import asyncio
 import fnmatch
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Literal
 
@@ -66,10 +66,10 @@ class GrepTool(Tool[GrepInput]):
         except re.error as e:
             raise ToolError(f"invalid regex: {e}") from e
         # A big tree takes a while: off the event loop, so other calls and Ctrl-C aren't held up.
-        return await asyncio.to_thread(_search, root, regex, args)
+        return await asyncio.to_thread(_search, root, regex, args, ctx.workspace.name)
 
 
-def _search(root: Path, regex: re.Pattern[str], args: GrepInput) -> str:
+def _search(root: Path, regex: re.Pattern[str], args: GrepInput, name: Callable[[Path], str]) -> str:
     if root.is_file():
         # A file named directly gets the same checks a directory walk applies to each file.
         if is_secret_path(root):
@@ -82,10 +82,10 @@ def _search(root: Path, regex: re.Pattern[str], args: GrepInput) -> str:
     else:
         files, max_bytes = list(_iter_searchable(root, args.include)), MAX_FILE_BYTES
     if args.output_mode == "files_with_matches":
-        return _files_with_matches(files, regex, args.head_limit, root, max_bytes)
+        return _files_with_matches(files, regex, args.head_limit, root, max_bytes, name)
     if args.output_mode == "count":
-        return _count(files, regex, args.head_limit, root, max_bytes)
-    return _content(files, regex, args.head_limit, root, max_bytes)
+        return _count(files, regex, args.head_limit, root, max_bytes, name)
+    return _content(files, regex, args.head_limit, root, max_bytes, name)
 
 
 def _iter_searchable(root: Path, include: str | None) -> Iterator[Path]:
@@ -137,13 +137,18 @@ def _check_searchable(path: Path) -> None:
 
 
 def _files_with_matches(
-    files: list[Path], regex: re.Pattern[str], limit: int, root: Path, max_bytes: int = MAX_FILE_BYTES
+    files: list[Path],
+    regex: re.Pattern[str],
+    limit: int,
+    root: Path,
+    max_bytes: int,
+    name: Callable[[Path], str],
 ) -> str:
     hits: list[str] = []
     for p in files:
         text = _load(p, max_bytes)
         if text is not None and regex.search(text):
-            hits.append(str(p))
+            hits.append(name(p))
             if len(hits) >= limit:
                 break
     if not hits:
@@ -153,13 +158,18 @@ def _files_with_matches(
 
 
 def _count(
-    files: list[Path], regex: re.Pattern[str], limit: int, root: Path, max_bytes: int = MAX_FILE_BYTES
+    files: list[Path],
+    regex: re.Pattern[str],
+    limit: int,
+    root: Path,
+    max_bytes: int,
+    name: Callable[[Path], str],
 ) -> str:
     per_file: list[tuple[str, int]] = []
     for p in files:
         text = _load(p, max_bytes)
         if text is not None and (n := len(regex.findall(text))):
-            per_file.append((str(p), n))
+            per_file.append((name(p), n))
     if not per_file:
         return f"(0 matches for {regex.pattern!r} under {root})"
     per_file.sort(key=lambda item: -item[1])
@@ -169,7 +179,12 @@ def _count(
 
 
 def _content(
-    files: list[Path], regex: re.Pattern[str], limit: int, root: Path, max_bytes: int = MAX_FILE_BYTES
+    files: list[Path],
+    regex: re.Pattern[str],
+    limit: int,
+    root: Path,
+    max_bytes: int,
+    name: Callable[[Path], str],
 ) -> str:
     out: list[str] = []
     for p in files:
@@ -180,7 +195,7 @@ def _content(
             if regex.search(line):
                 if len(line) > MAX_LINE_CHARS:
                     line = f"{line[:MAX_LINE_CHARS]}… [{len(line) - MAX_LINE_CHARS} more chars]"
-                out.append(f"{p}:{lineno}:{line}")
+                out.append(f"{name(p)}:{lineno}:{line}")
                 if len(out) >= limit:
                     return f"{len(out)} match(es) (head_limit reached):\n" + "\n".join(out)
     if not out:

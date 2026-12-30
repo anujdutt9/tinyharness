@@ -1,0 +1,1188 @@
+{
+  "suite": "phase1-compare-v1",
+  "fixture_suite": "scoped-prompt-ab",
+  "models": {
+    "openai/gpt-6-luna": "openai"
+  },
+  "harnesses": {
+    "full": "e17d04e28054c13855b46d2c7f2ad513e17391f037096c3ae3652cac6357ec06",
+    "scoped": "e17d04e28054c13855b46d2c7f2ad513e17391f037096c3ae3652cac6357ec06"
+  },
+  "repeats": 3,
+  "seed": 42,
+  "tasks": [
+    "code-cross-file"
+  ],
+  "domains": {
+    "code-cross-file": "coding"
+  },
+  "recovery_tasks": [],
+  "expected_runs": 6,
+  "max_calls": 6,
+  "max_output_tokens_per_call": 768,
+  "timeout": 120,
+  "provider": "OpenRouter",
+  "thinking": "provider default",
+  "temperature": 0,
+  "max_concurrent_trials": 4,
+  "runs": [
+    {
+      "repeat": 3,
+      "harness": "scoped",
+      "task": "code-cross-file",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 5.588,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            89,
+            18
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 1.79e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1333,
+            34
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.00018355,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 3761,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1330,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1387,
+            59
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 4.985e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 7314,
+            "tool": 343,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 1384,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1482,
+            61
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 5.6515e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 11297,
+            "tool": 626,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 1479,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1623,
+            5
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 3.5215e-05,
+          "provider": "OpenAI"
+        }
+      ],
+      "tokens": [
+        5914,
+        177
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 29,
+          "tool_results": 33
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 62,
+          "tool_results": 86
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "full",
+      "task": "code-cross-file",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 5.267,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            89,
+            18
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 1.79e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1849,
+            29
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.00024555,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 3207,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1846,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1898,
+            32
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 4.0885e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 6644,
+            "tool": 224,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1895,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1948,
+            67
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 5.9e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 11074,
+            "tool": 507,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1945,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2096,
+            5
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 4.075e-05,
+          "provider": "OpenAI"
+        }
+      ],
+      "tokens": [
+        7880,
+        151
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 22,
+          "tool_results": 21
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 55,
+          "tool_results": 74
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "full",
+      "task": "code-cross-file",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 7.917,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            89,
+            18
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 1.79e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1846,
+            33
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.000247175,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 3271,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1843,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1899,
+            65
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 5.7855e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 7662,
+            "tool": 224,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1896,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1982,
+            184
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.000121635,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 13181,
+            "tool": 507,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1979,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2247,
+            5
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 5.5715e-05,
+          "provider": "OpenAI"
+        }
+      ],
+      "tokens": [
+        8063,
+        305
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 22,
+          "tool_results": 21
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 55,
+          "tool_results": 74
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "scoped",
+      "task": "code-cross-file",
+      "model": "openai/gpt-6-luna",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 7.201,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            89,
+            18
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 1.79e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1338,
+            28
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.000181175,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 3183,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1335,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1386,
+            59
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 4.915e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 6736,
+            "tool": 343,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 1383,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1481,
+            233
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.000142505,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 13347,
+            "tool": 736,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 1478,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1823,
+            33
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 7.433e-05,
+          "provider": "OpenAI"
+        }
+      ],
+      "tokens": [
+        6117,
+        371
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 29,
+          "tool_results": 33
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 86,
+          "tool_results": 111
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "scoped",
+      "task": "code-cross-file",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 7.057,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            89,
+            18
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 1.79e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1334,
+            30
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.000181675,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 3207,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1331,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1384,
+            59
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 4.936e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 6760,
+            "tool": 343,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 1381,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1479,
+            54
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 5.2985e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 4096,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 10659,
+            "tool": 626,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 1476,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1612,
+            5
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 3.4185e-05,
+          "provider": "OpenAI"
+        }
+      ],
+      "tokens": [
+        5898,
+        166
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 29,
+          "tool_results": 33
+        },
+        {
+          "system": 1000,
+          "tools": 433,
+          "user": 34,
+          "assistant": 62,
+          "tool_results": 86
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "full",
+      "task": "code-cross-file",
+      "model": "openai/gpt-6-luna",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 6.103,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            89,
+            18
+          ],
+          "tools": [
+            "get_time"
+          ],
+          "cost_usd": 1.79e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1845,
+            29
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 0.00024505,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 3207,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1842,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1894,
+            29
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 3.9345e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 6624,
+            "tool": 224,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1891,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1941,
+            84
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 6.7085e-05,
+          "provider": "OpenAI"
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6393,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 11271,
+            "tool": 507,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1938,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2104,
+            5
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ],
+          "cost_usd": 4.2555e-05,
+          "provider": "OpenAI"
+        }
+      ],
+      "tokens": [
+        7873,
+        165
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 11,
+          "tool_results": 12
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 22,
+          "tool_results": 21
+        },
+        {
+          "system": 1567,
+          "tools": 433,
+          "user": 34,
+          "assistant": 55,
+          "tool_results": 74
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "model": "openai/gpt-6-luna",
+      "harness": "full",
+      "attempts": 3,
+      "passed": 3,
+      "errors": 0,
+      "median_seconds": 6.103,
+      "calls": 15,
+      "usage_complete": 3,
+      "tokens": [
+        23816,
+        621
+      ]
+    },
+    {
+      "model": "openai/gpt-6-luna",
+      "harness": "scoped",
+      "attempts": 3,
+      "passed": 2,
+      "errors": 0,
+      "median_seconds": 7.057,
+      "calls": 15,
+      "usage_complete": 3,
+      "tokens": [
+        17929,
+        714
+      ]
+    }
+  ]
+}

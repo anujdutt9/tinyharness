@@ -22,14 +22,15 @@ import functools
 import json
 import re
 import time
+import uuid
 from collections.abc import AsyncGenerator, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
-from tinyharness.agent.compaction import TAIL_MIN
-from tinyharness.agent.history import History, Image, Message, ReasoningState, ToolCall
+from tinyharness.agent.compaction import TAIL_MIN, _request
+from tinyharness.agent.history import History, Image, Message, ReasoningState, ToolCall, valid_text
 from tinyharness.agent.request_trace import (
     BODY_LIMIT,
     capture_content,
@@ -67,6 +68,7 @@ from tinyharness.llm.client import (
     RequestTooLargeError,
     ToolCallAccumulator,
     is_transient,
+    retry_delay,
 )
 from tinyharness.llm.textcalls import (
     call_start,
@@ -87,6 +89,7 @@ if TYPE_CHECKING:
     from tinyharness.agent.sessionlog import LogWriter
     from tinyharness.hooks import HookRunner
     from tinyharness.llm.client import LLMClient
+    from tinyharness.llm.types import ToolSpec
     from tinyharness.permissions import PermissionGate
     from tinyharness.tools.registry import ToolRegistry
 
@@ -141,18 +144,20 @@ _CHANGE_APPROACH = {
     "earlier edits changed it), or edit a smaller block, or rewrite the file with Write.",
     "Bash": "Read the error and fix the command, or try a different command or tool.",
 }
+# How often `_ask` fixes the same problem in a row before the turn ends with the error.
+MAX_OVERFLOWS = 4  # each leaves less of the conversation
+MAX_DROPS = 3  # on top of the client's own retries (request_retries), with a wait before each
+MAX_STUCK = 4  # stuck replies in a whole turn, even if the model recovered after each
 RETRY_IMAGE_SIDE = 1568  # px: what images shrink to after a provider rejects one
 MAX_STOP_BLOCKS = 2  # a Stop hook can keep a turn going this many times
 # A reply ending in a tool call written as text that couldn't be read (seen live from Gemma 4:
-# a made-up tool, a command that didn't parse). Answered this many times per turn.
+# a made-up tool, a command that didn't parse). Answered this many times in a row.
 MAX_UNREADABLE_CALLS = 2
 UNREADABLE_CALL_NOTE = (
     "[tinyharness] Your last reply ends in what looks like a tool call written as text, and it "
     "couldn't be run: it names a tool that doesn't exist, or its arguments couldn't be read. "
     "Make the call through the tool-calling interface, with one of the available tools: {tools}."
 )
-TEAMMATE_NOTE = "<teammate-message"  # how the team board delivers a teammate's message
-HARNESS_NOTE = "[tinyharness]"  # how the harness's own notes to the model start
 
 
 @dataclass
@@ -219,6 +224,10 @@ class _Turn:
     model_call: str = ""
     routing_decision: str = ""
 
+    def clear(self) -> None:
+        """Forget a reply that failed, before asking again."""
+        self.__dict__.update(_Turn().__dict__)
+
 
 async def run_agent_loop(
     prompt: str, history: History, deps: LoopDeps, images: Sequence[Image] = ()
@@ -272,8 +281,7 @@ async def _run_agent_loop(
     # A subagent's context is its own copy, so each agent's commands ask its own gate.
     deps.ctx.ask_network = lambda tool, args, host: _ask_network(deps, history, tool, args, host)
 
-    stuck_once = False  # a reply got stuck this turn and the model was asked to carry on
-    dropped_once = False  # a reply was cut off by the provider or network this turn
+    trouble = _Trouble()
     empty_replies = 0  # empty replies in a row
     failures = _Failures()
     stop_blocks = 0
@@ -290,100 +298,18 @@ async def _run_agent_loop(
             history.append(message)
             yield MessageDelivered(message.content or "")
 
-        async for event in _compact(history, deps):
-            yield event
-
-        # 1. Ask the model, streaming text to the caller as it arrives. If the provider
-        #    says the conversation no longer fits, summarize it and ask once more.
         available = {
             t.name: t
             for t in deps.tools.available(deps.gate.mode, deps.allowed_tools, deps.gate.rules.hidden_tools())
         }
+        async for event in _compact(history, deps, [t.spec() for t in available.values()]):
+            yield event
+
+        # 1. Ask the model, streaming text to the caller as it arrives. `_ask` deals with a
+        #    conversation that no longer fits, a reply that broke off, and the like.
         turn = _Turn()
-        try:
-            async for event in _ask_model(history, available, deps, turn):
-                yield event
-        except ContextOverflowError:
-            # The usual summary was not enough (or the estimate was low): keep only the
-            # smallest tail this time, so the retry doesn't fail the same way.
-            compact_started = time.monotonic()
-            if not await deps.compactor.summarize(
-                history, tail_tokens=TAIL_MIN, notes=summary_notes(deps.ctx)
-            ):
-                raise
-            deps.transcript.write(
-                "compaction",
-                kind="summary",
-                reason="context overflow",
-                duration_ms=round((time.monotonic() - compact_started) * 1000, 3),
-            )
-            yield Compacted("summary")
-            turn = _Turn()
-            async for event in _ask_model(history, available, deps, turn):
-                yield event
-        except RunawayOutputError as stuck:
-            # The reply went nowhere (repeating itself, or blank): drop it, say why, and ask
-            # once more. Stuck twice in a turn: stop, with a message the user can act on.
-            tail = "".join(turn.text)[-300:]  # what it was repeating, to tell a real loop from a false alarm
-            if stuck_once:
-                deps.transcript.write("stuck", reason=str(stuck), tail=tail, final=True)
-                raise _stuck_again(stuck) from None
-            stuck_once = True
-            deps.transcript.write("stuck", reason=str(stuck), tail=tail)
-            yield ModelStuck(str(stuck))
-            note = STUCK_NOTE.format(reason=stuck)
-            deps.transcript.write("user", text=note)
-            history.append(Message(role="user", content=note))
-            turn = _Turn()
-            try:
-                async for event in _ask_model(history, available, deps, turn):
-                    yield event
-            except RunawayOutputError as again:
-                raise _stuck_again(again) from None
-        except ImagesUnsupportedError:
-            # The model takes no images (text-only, or served without its vision encoder): from
-            # now on its requests carry a note in place of each image (llm.without_images); ask again.
-            model = deps.model or deps.llm.model
-            if model in deps.llm.no_images:
-                raise
-            deps.llm.no_images.add(model)
-            deps.transcript.write("images_unsupported", model=model)
-            turn = _Turn()
-            async for event in _ask_model(history, available, deps, turn):
-                yield event
-        except ImageTooLargeError as too_large:
-            # An image in the history is over this provider's limit, and would fail every
-            # request from now on: make the images smaller (or drop them) and ask once more.
-            # A request too large as a whole has too many: the ones already looked at go first.
-            older = _drop_older_images(history) if isinstance(too_large, RequestTooLargeError) else 0
-            if not (changed := older or _shrink_images(history)):
-                raise
-            deps.transcript.write("images_shrunk", count=changed)
-            turn = _Turn()
-            try:
-                async for event in _ask_model(history, available, deps, turn):
-                    yield event
-            except RequestTooLargeError:
-                # Dropping older images may still leave a large latest batch. The first
-                # recovery deliberately preserves that batch; only shrink it if needed.
-                if not older or not (changed := _shrink_images(history)):
-                    raise
-                deps.transcript.write("images_shrunk", count=changed)
-                turn = _Turn()
-                async for event in _ask_model(history, available, deps, turn):
-                    yield event
-        except LLMError as dropped:
-            # The reply broke off partway (a dropped connection, a provider error mid-stream).
-            # Nothing has run yet, so drop what arrived and ask again, once a turn. Seen live
-            # (OpenRouter): "Network connection lost" ended a long deck run.
-            if dropped_once or not is_transient(dropped):
-                raise
-            dropped_once = True
-            deps.transcript.write("stuck", reason="reply dropped", error=str(dropped)[:300])
-            yield ModelStuck(str(dropped).removeprefix("LLM error: "), kind="dropped")
-            turn = _Turn()
-            async for event in _ask_model(history, available, deps, turn):
-                yield event
+        async for event in _ask(history, available, deps, turn, trouble):
+            yield event
 
         text, calls = "".join(turn.text), turn.calls.calls()
         if capture_content():
@@ -431,12 +357,6 @@ async def _run_agent_loop(
             # stop the turn if it happens again straight away.
             if turn.accounting is not None:
                 yield turn.accounting
-            if turn.finish_reason in ("filtered", "refused"):  # asking again won't change that
-                deps.transcript.write("stuck", reason="withheld", finish=turn.finish_detail, route=turn.route)
-                raise LLMError(
-                    f"the provider withheld the model's reply ({turn.finish_detail}). "
-                    "Rephrase the request, or try another model with /model."
-                )
             empty_replies += 1
             if empty_replies >= MAX_EMPTY_REPLIES:
                 if turn.usage is not None and turn.usage.output:  # it wrote something; none arrived
@@ -456,6 +376,9 @@ async def _run_agent_loop(
                 history.append(Message(role="user", content=EMPTY_NOTE))
             continue
         empty_replies = 0
+        _own_ids(calls, history)
+        if calls:
+            unreadable_calls = 0  # in a row, like empty replies: it found its way back
         assistant = Message(role="assistant", content=text or None, tool_calls=calls, state=turn.state)
         deps.transcript.write(
             "assistant",
@@ -547,7 +470,7 @@ async def _run_agent_loop(
             async for i, (result, is_error) in _in_order_finished(approved, parallel, deps):
                 item = approved[i]
                 output = _hide_outside_secrets(
-                    item.tool, item.args, mask_secrets(result.text, _config_key(deps)), deps
+                    item.tool, item.args, mask_secrets(valid_text(result.text), _config_key(deps)), deps
                 )
                 after = await _fire_hook(
                     deps,
@@ -638,7 +561,7 @@ async def _wrap_up(history: History, deps: LoopDeps) -> AsyncGenerator[Event, No
     }
     turn = _Turn()
     try:
-        async for event in _ask_model(history, available, deps, turn):
+        async for event in _ask(history, available, deps, turn, _Trouble(answered=True)):
             yield event
     except (ContextOverflowError, RunawayOutputError) as e:
         deps.transcript.write("wrap_up_failed", reason=str(e))
@@ -648,6 +571,7 @@ async def _wrap_up(history: History, deps: LoopDeps) -> AsyncGenerator[Event, No
         yield turn.accounting
     if not text.strip() and not calls:
         return  # an empty assistant message would be rejected by the next request
+    _own_ids(calls, history)
     deps.transcript.write(
         "assistant",
         text=text,
@@ -663,6 +587,111 @@ async def _wrap_up(history: History, deps: LoopDeps) -> AsyncGenerator[Event, No
     history.append(Message(role="assistant", content=text or None, tool_calls=calls, state=turn.state))
     for call in calls:
         history.add_tool_result(call.id, STEP_LIMIT_RESULT)
+
+
+@dataclass
+class _Trouble:
+    """What went wrong with the requests of one turn, to know when to stop asking again.
+    Counted in a row: in a run of hundreds of steps, two dropped connections an hour apart
+    are two separate problems. Seen in stress tests: one of each kind was allowed per turn,
+    and any second problem while recovering from the first ended it."""
+
+    answered: bool = False  # the provider has answered since the turn began
+    overflows: int = 0
+    drops: int = 0
+    stuck: int = 0
+    stuck_in_all: int = 0  # each stuck reply can cost a whole output limit
+    images: int = 0
+
+    def over(self) -> None:
+        self.answered = True
+        self.overflows = self.drops = self.stuck = self.images = 0
+
+
+async def _ask(
+    history: History, available: dict[str, Tool[Any]], deps: LoopDeps, turn: _Turn, trouble: _Trouble
+) -> AsyncGenerator[Event, None]:
+    """Ask the model until there is a whole reply in `turn`, fixing what a failed request
+    says is wrong. Nothing has run yet when one fails, so what arrived is dropped."""
+    while True:
+        try:
+            async for event in _ask_model(history, available, deps, turn):
+                yield event
+            trouble.over()
+            return
+        except ContextOverflowError:
+            if trouble.overflows >= MAX_OVERFLOWS:
+                raise
+            # The usual summary was not enough (or the estimate was low): keep only the
+            # smallest tail this time, so the retry doesn't fail the same way. If it does,
+            # keep none, and work with a smaller window: the declared one is wrong.
+            compact_started = time.monotonic()
+            again = trouble.overflows > 0
+            trouble.overflows += 1
+            deps.compactor.refused(history, again=again)
+            # A single message over the limit survives a summary of the rest.
+            deps.compactor.budget_cap(history, deps.ctx.scratch.dir if deps.ctx.scratch else None)
+            # It can't stay as it is, so without a summary excerpts take its place (`must`).
+            if not await deps.compactor.summarize(
+                history, tail_tokens=0 if again else TAIL_MIN, notes=summary_notes(deps.ctx), must=True
+            ):
+                raise
+            deps.transcript.write(
+                "compaction",
+                kind="summary",
+                reason="context overflow",
+                duration_ms=round((time.monotonic() - compact_started) * 1000, 3),
+            )
+            yield Compacted("summary")
+        except RunawayOutputError as stuck:
+            # The reply went nowhere (repeating itself, or blank): drop it, say why, and ask
+            # once more. Stuck again: stop, with a message the user can act on.
+            tail = "".join(turn.text)[-300:]  # what it was repeating, to tell a real loop from a false alarm
+            trouble.stuck += 1
+            trouble.stuck_in_all += 1
+            if trouble.stuck > 1 or trouble.stuck_in_all > MAX_STUCK:
+                deps.transcript.write("stuck", reason=str(stuck), tail=tail, final=True)
+                raise _stuck_again(stuck) from None
+            deps.transcript.write("stuck", reason=str(stuck), tail=tail)
+            yield ModelStuck(str(stuck))
+            note = STUCK_NOTE.format(reason=stuck)
+            deps.transcript.write("user", text=note)
+            history.append(Message(role="user", content=note))
+        except ImagesUnsupportedError:
+            # The model takes no images (text-only, or served without its vision encoder): from
+            # now on its requests carry a note in place of each image (llm.without_images); ask again.
+            model = deps.model or deps.llm.model
+            if model in deps.llm.no_images:
+                raise
+            deps.llm.no_images.add(model)
+            deps.transcript.write("images_unsupported", model=model)
+        except ImageTooLargeError as too_large:
+            # An image in the history is over this provider's limit, and would fail every
+            # request from now on: make the images smaller (or drop them) and ask once more.
+            # A request too large as a whole has too many: the ones already looked at go first,
+            # and the latest batch only shrinks if that wasn't enough.
+            whole = isinstance(too_large, RequestTooLargeError)
+            if trouble.images >= (2 if whole else 1):
+                raise
+            changed = _drop_older_images(history) if whole and not trouble.images else 0
+            trouble.images += 1 if changed else 2
+            if not changed and not (changed := _shrink_images(history)):
+                raise
+            deps.transcript.write("images_shrunk", count=changed)
+        except LLMError as dropped:
+            # The reply broke off partway (a dropped connection, a provider error mid-stream).
+            # Seen live (OpenRouter): "Network connection lost" ended a long deck run. A
+            # provider that has yet to answer at all is more likely down or set up wrong, so
+            # the user hears about that sooner.
+            trouble.answered = trouble.answered or bool(turn.text or turn.calls.calls())
+            if trouble.drops >= (MAX_DROPS if trouble.answered else 1) or not is_transient(dropped):
+                raise
+            deps.transcript.write("stuck", reason="reply dropped", error=str(dropped)[:300])
+            yield ModelStuck(str(dropped).removeprefix("LLM error: "), kind="dropped")
+            if trouble.drops:
+                await asyncio.sleep(retry_delay(None, trouble.drops))
+            trouble.drops += 1
+        turn.clear()
 
 
 class _Failures:
@@ -711,6 +740,16 @@ def _hidden_by_plan(deps: LoopDeps, name: str) -> bool:
     everything = {n: t for n in deps.tools.names() if (t := deps.tools.get(n)) is not None}
     tool = _find_tool(everything, name)
     return tool is not None and not tool.read_only
+
+
+def _own_ids(calls: list[ToolCall], history: History) -> None:
+    """Give a call whose id is already taken one of its own. Some servers call every call
+    "call_0": providers refuse two in one message, and compaction finds a result's call by id."""
+    taken = {c.id for m in history.messages for c in m.tool_calls}
+    for call in calls:
+        if not call.id or call.id in taken:
+            call.id = f"call_{uuid.uuid4().hex[:24]}"
+        taken.add(call.id)
 
 
 def _find_tool(available: dict[str, Tool[Any]], name: str) -> Tool[Any] | None:
@@ -895,6 +934,18 @@ async def _ask_model(
                 **({"error": error, "error_type": error_type} if error else {}),
             )
 
+    # A provider can withhold a reply after streaming text or even complete calls.
+    # Decide before parsing or dispatching anything, including on the final step.
+    if turn.finish_reason in ("filtered", "refused"):
+        if turn.accounting is not None:
+            yield turn.accounting
+        detail = turn.finish_detail or turn.finish_reason
+        deps.transcript.write("stuck", reason="withheld", finish=detail, route=turn.route)
+        raise LLMError(
+            f"the provider withheld the model's reply ({detail}). "
+            "Rephrase the request, or try another model with /model."
+        )
+
 
 def _dropped_replies(count: int, route: str) -> str:
     """Why a run of empty replies is the provider's, not the model's: output was billed but
@@ -967,11 +1018,11 @@ def _held(turn: _Turn) -> str:
     return "".join(turn.text)[start:]
 
 
-async def _compact(history: History, deps: LoopDeps) -> AsyncGenerator[Event, None]:
+async def _compact(history: History, deps: LoopDeps, tools: list[ToolSpec]) -> AsyncGenerator[Event, None]:
     compactor = deps.compactor
     spill = deps.ctx.scratch.dir if deps.ctx.scratch is not None else None  # where cut text is kept
     started = time.monotonic()
-    if n := compactor.budget_cap(history, spill):
+    if n := compactor.budget_cap(history, spill) + compactor.fit_step(history, spill):
         deps.transcript.write(
             "compaction",
             kind="budget_cap",
@@ -990,7 +1041,18 @@ async def _compact(history: History, deps: LoopDeps) -> AsyncGenerator[Event, No
         yield Compacted("microcompact", n)
     if compactor.needs_summary(history):
         started = time.monotonic()
-        if await compactor.summarize(history, notes=summary_notes(deps.ctx)):
+        try:
+            summarized = await compactor.summarize(
+                history, notes=summary_notes(deps.ctx), tools=tools, model=deps.model
+            )
+        except LLMError as e:
+            # The history still stands, and may well still fit: carry on with it. If it
+            # doesn't fit, the provider says so and the overflow recovery takes over.
+            summarized = False
+            deps.transcript.write("compaction_failed", error=f"{type(e).__name__}: {e}"[:300])
+        if not summarized:
+            compactor.summary_failed(history)
+        if summarized:
             deps.transcript.write(
                 "compaction", kind="summary", duration_ms=round((time.monotonic() - started) * 1000, 3)
             )
@@ -1300,8 +1362,8 @@ def _tail(
     earlier: list[str] = []
     same_step: list[str] = []
     for m in history.messages:
-        if m.role == "user" and m.content and not m.content.startswith((TEAMMATE_NOTE, HARNESS_NOTE)):
-            requests.append(m.content)
+        if request := _request(m):
+            requests.append(request)
         elif m.role == "assistant" and m.tool_calls:
             step = current and any(c.id == current for c in m.tool_calls)
             for c in m.tool_calls:

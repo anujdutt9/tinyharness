@@ -6,8 +6,10 @@ import datetime
 import platform
 import shutil
 import subprocess
+from collections.abc import Collection
 from pathlib import Path
 
+from tinyharness.llm.types import SESSION_FACTS
 from tinyharness.paths import home_dir, project_dir
 from tinyharness.prompts import load_prompt
 
@@ -60,23 +62,25 @@ def load_instructions(working_dir: Path) -> str:
     return "\n\n---\n\n".join(chunks)
 
 
-def environment(working_dir: Path) -> str:
+def environment(working_dir: Path, *, shell_hints: bool = True) -> str:
     """Facts about the machine a model otherwise guesses wrong: which userland its commands
     meet (BSD on macOS: `sed -i ''`, no `timeout`), which Python command exists, and whether
     this is a git repository. Worked out once per session, so the prompt stays cacheable."""
     lines = ["# Environment"]
     system = platform.system()
-    if system == "Darwin":
+    if system == "Darwin" and shell_hints:
         lines.append(
             f"- OS: macOS {platform.mac_ver()[0]}. Commands are the BSD versions: `sed -i ''` takes "
             "a suffix argument, and there is no GNU `timeout` (the Bash tool's timeout limits a command)."
         )
     else:
-        lines.append(f"- OS: {system} {platform.release()}")
-    shell = shutil.which("bash") or shutil.which("sh") or "/bin/sh"
-    lines.append(f"- Shell for Bash: {shell}")
-    if shutil.which("python3") and not shutil.which("python"):
-        lines.append("- Python: run `python3` (there is no `python` command)")
+        version = platform.mac_ver()[0] if system == "Darwin" else platform.release()
+        lines.append(f"- OS: {system} {version}")
+    if shell_hints:
+        shell = shutil.which("bash") or shutil.which("sh") or "/bin/sh"
+        lines.append(f"- Shell for Bash: {shell}")
+        if shutil.which("python3") and not shutil.which("python"):
+            lines.append("- Python: run `python3` (there is no `python` command)")
     branch = _git(working_dir, "branch", "--show-current")
     if branch is not None:
         lines.append(f"- Git: the working directory is a repository, on branch `{branch or '(detached)'}`")
@@ -104,11 +108,17 @@ def build_system_prompt(
     model_id: str,
     provider: str,
     extra: str = "",
+    enabled_tools: Collection[str] | None = None,
 ) -> str:
     # What stays the same comes first and what changes per session (the scratch folder,
     # the date) last, so a new session reuses the provider's cached prefix of the old one.
-    parts = [load_prompt("system", model_name=model_name, model_id=model_id, provider=provider)]
-    parts.append(environment(working_dir))
+    shell_hints = enabled_tools is None or "Bash" in enabled_tools
+    parts = [
+        load_prompt(
+            "system", enabled_tools=enabled_tools, model_name=model_name, model_id=model_id, provider=provider
+        )
+    ]
+    parts.append(environment(working_dir, shell_hints=shell_hints))
     if context := load_instructions(working_dir):
         parts.append(f"# Instructions (AGENTS.md)\n\n{context}")
     else:  # say so, or the model goes looking for one
@@ -116,13 +126,18 @@ def build_system_prompt(
     if extra:
         parts.append(extra)
     parts.append(
-        "# This session\n"
+        f"{SESSION_FACTS}\n"
         f"Working directory: {working_dir} (files you create go here unless the user says otherwise, "
         "and so do the scripts and sources that produce them, such as a notebook's generator or a "
         "page's build script, so the user can rerun or change them)\n"
         f"Scratch directory, deleted when the session ends: {scratch_dir} (only for throwaway "
-        "files: downloads to inspect, logs, screenshots, quick experiments. Tools such as pip, npm "
-        "and Playwright already keep their downloads in a persistent cache: don't point them here)\n"
-        f"Today's date: {datetime.date.today().isoformat()}"
+        "files: downloads to inspect, logs, screenshots, quick experiments."
+        + (
+            " Tools such as pip, npm and Playwright already keep their downloads in a persistent cache: "
+            "don't point them here"
+            if shell_hints
+            else ""
+        )
+        + f")\nToday's date: {datetime.date.today().isoformat()}"
     )
     return "\n\n".join(parts)

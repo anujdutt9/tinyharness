@@ -69,7 +69,7 @@ class GlobTool(Tool[GlobInput]):
         header = f"{len(matches)} match(es)"
         if len(matches) > args.limit:
             header += f" (showing first {args.limit})"
-        return header + ":\n" + "\n".join(_format_entry(p) for p in shown)
+        return header + ":\n" + "\n".join(_format_entry(p, ctx.workspace.name(p)) for p in shown)
 
 
 def _glob(root: Path, pattern: str) -> list[Path]:
@@ -91,10 +91,10 @@ def _mtime(p: Path) -> float:
         return 0.0
 
 
-def _format_entry(p: Path) -> str:
+def _format_entry(p: Path, name: str) -> str:
     if p.is_dir():
-        return f"{p}/"
+        return f"{name}/"
     try:
-        return f"{p}    ({p.stat().st_size:,} bytes)"
+        return f"{name}    ({p.stat().st_size:,} bytes)"
     except OSError:
-        return str(p)
+        return name

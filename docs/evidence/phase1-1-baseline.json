@@ -1,0 +1,8452 @@
+{
+  "suite": "phase1-compare-v1",
+  "runner_sha256": "3e13eeba94c07ba018dd5623fb79e1f2f575715222cbb09e7a9f411886657102",
+  "models": {
+    "qwen3.5:9b": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "gemma4:12b-it-qat": "38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3"
+  },
+  "harnesses": {
+    "tinyharness": "d096f50681946ade97f9a44510f5e07ae68b1d0acc2065769dae5563604b6148",
+    "pi": "1.12.0",
+    "opencode": "1.19.6",
+    "dsh": "0.4.0-rc.2"
+  },
+  "tasks": [
+    "code-boundary",
+    "code-default",
+    "code-units",
+    "code-empty",
+    "code-order",
+    "code-duplicates",
+    "code-round",
+    "code-parser",
+    "code-cross-file",
+    "code-preserve",
+    "ops-missing",
+    "ops-runbook",
+    "ops-deploy",
+    "ops-duplicates",
+    "ops-inventory",
+    "ops-approval",
+    "ops-rollout",
+    "ops-exception",
+    "ops-rollback",
+    "ops-handoff",
+    "research-dates",
+    "research-guidance",
+    "research-attribution",
+    "research-missing",
+    "research-tables",
+    "research-denominator",
+    "research-duplicate",
+    "research-range",
+    "research-synthesis",
+    "research-correction"
+  ],
+  "repeats": 3,
+  "seed": 42,
+  "ollama": "0.40.26",
+  "max_calls": 10,
+  "max_tokens": 1024,
+  "temperature": 0,
+  "think": false,
+  "timeout": 180,
+  "expected_runs": 720,
+  "runs": [
+    {
+      "repeat": 3,
+      "harness": "opencode",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 69.487,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 132,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3154,
+            122
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 132,
+            "assistant": 486,
+            "tool": 168,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3292,
+            69
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 132,
+            "assistant": 728,
+            "tool": 435,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 3287,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3468,
+            7
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9914,
+        198
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "pi",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 11.162,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 153,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1235,
+            71
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 153,
+            "assistant": 364,
+            "tool": 196,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1306,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1381,
+            44
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 153,
+            "assistant": 610,
+            "tool": 280,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1425,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1449,
+            31
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4065,
+        146
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 50.354,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1101,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1500,
+            70
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 248,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            171,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1101,
+            "assistant": 358,
+            "tool": 186,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1570,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1642,
+            42
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1101,
+            "assistant": 597,
+            "tool": 453,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1684,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1791,
+            38
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5104,
+        1174
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": false
+      },
+      "error": null,
+      "seconds": 22.764,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2244,
+            127
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 488,
+            "tool": 256,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2371,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2485,
+            92
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 835,
+            "tool": 593,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 2577,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2687,
+            45
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 1081,
+            "tool": 683,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 2732,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2758,
+            39
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        10487,
+        360
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 88,
+          "tool_results": 53
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 142,
+          "tool_results": 126
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 171,
+          "tool_results": 137
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "pi",
+      "task": "research-correction",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 11.328,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 259,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1253,
+            94
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 259,
+            "assistant": 463,
+            "tool": 168,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1347,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1384,
+            110
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2637,
+        204
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "dsh",
+      "task": "research-correction",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 45.018,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1207,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1516,
+            91
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 354,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            191,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1207,
+            "assistant": 461,
+            "tool": 532,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1607,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1807,
+            73
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3514,
+        1188
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "tinyharness",
+      "task": "research-correction",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 25.366,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 234,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2263,
+            189
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 234,
+            "assistant": 649,
+            "tool": 670,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 2452,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2710,
+            136
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 234,
+            "assistant": 1156,
+            "tool": 850,
+            "other": 0
+          },
+          "read_results": 4,
+          "repeated_reads": 2,
+          "cached_input": 2846,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2885,
+            81
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        8171,
+        463
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 55,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 55,
+          "assistant": 109,
+          "tool_results": 145
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 55,
+          "assistant": 182,
+          "tool_results": 167
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "opencode",
+      "task": "research-correction",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 62.563,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 238,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3176,
+            100
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 238,
+            "assistant": 491,
+            "tool": 1696,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 3171,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3661,
+            85
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 238,
+            "assistant": 903,
+            "tool": 1980,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 3656,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3778,
+            54
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 238,
+            "assistant": 1177,
+            "tool": 2512,
+            "other": 0
+          },
+          "read_results": 4,
+          "repeated_reads": 2,
+          "cached_input": 3773,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            4038,
+            21
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        14653,
+        260
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 49.282,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 270,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            174,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1123,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1499,
+            71
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1123,
+            "assistant": 378,
+            "tool": 283,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1570,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1676,
+            135
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1123,
+            "assistant": 939,
+            "tool": 476,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1811,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1881,
+            26
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5230,
+        1256
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 20.21,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2249,
+            91
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 446,
+            "tool": 104,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2340,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2366,
+            130
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 987,
+            "tool": 387,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2496,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2595,
+            20
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7523,
+        298
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 34,
+          "assistant": 77,
+          "tool_results": 14
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 34,
+          "assistant": 172,
+          "tool_results": 72
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "opencode",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 59.153,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 154,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3156,
+            122
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 154,
+            "assistant": 490,
+            "tool": 283,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3151,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3331,
+            114
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 154,
+            "assistant": 872,
+            "tool": 368,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3326,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3467,
+            3
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9954,
+        239
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "pi",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 14.188,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 175,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1239,
+            78
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 175,
+            "assistant": 402,
+            "tool": 98,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1317,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1342,
+            141
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 175,
+            "assistant": 970,
+            "tool": 206,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1337,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1507,
+            19
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4088,
+        238
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "code-units",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 20.247,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 146,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2246,
+            71
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 146,
+            "assistant": 380,
+            "tool": 109,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2317,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2345,
+            110
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 146,
+            "assistant": 788,
+            "tool": 382,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2455,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2550,
+            30
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7454,
+        268
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 62,
+          "tool_results": 16
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 130,
+          "tool_results": 72
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "opencode",
+      "task": "code-units",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 71.028,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3156,
+            114
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 150,
+            "assistant": 461,
+            "tool": 288,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3339,
+            118
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 150,
+            "assistant": 826,
+            "tool": 373,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3334,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3477,
+            3
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9972,
+        235
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "pi",
+      "task": "code-units",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 13.253,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 171,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1236,
+            70
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 171,
+            "assistant": 373,
+            "tool": 103,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1306,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1333,
+            136
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 171,
+            "assistant": 901,
+            "tool": 211,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1328,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1493,
+            20
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4062,
+        226
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "code-units",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 51.954,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 266,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            171,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1119,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1496,
+            76
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1119,
+            "assistant": 407,
+            "tool": 288,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1572,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1680,
+            165
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1119,
+            "assistant": 936,
+            "tool": 481,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1845,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1915,
+            41
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5262,
+        1306
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "opencode",
+      "task": "code-empty",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 73.453,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 161,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3156,
+            116
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 161,
+            "assistant": 501,
+            "tool": 284,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3334,
+            124
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 161,
+            "assistant": 874,
+            "tool": 369,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3329,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3478,
+            6
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9968,
+        246
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "pi",
+      "task": "code-empty",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 12.489,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 182,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1238,
+            67
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 182,
+            "assistant": 388,
+            "tool": 99,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1305,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1333,
+            118
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 182,
+            "assistant": 866,
+            "tool": 207,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1328,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1475,
+            20
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4046,
+        205
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "dsh",
+      "task": "code-empty",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 67.565,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 277,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            174,
+            658
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1130,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1497,
+            82
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1130,
+            "assistant": 441,
+            "tool": 284,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1687,
+            180
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1130,
+            "assistant": 1143,
+            "tool": 477,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1936,
+            26
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5294,
+        946
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "tinyharness",
+      "task": "code-empty",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 165.596,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 157,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2250,
+            116
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 157,
+            "assistant": 476,
+            "tool": 144,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2404,
+            49
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 157,
+            "assistant": 760,
+            "tool": 249,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2482,
+            196
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 157,
+            "assistant": 1533,
+            "tool": 536,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2781,
+            69
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        10230,
+        487
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 36,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 36,
+          "assistant": 87,
+          "tool_results": 25
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 36,
+          "assistant": 125,
+          "tool_results": 40
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 36,
+          "assistant": 281,
+          "tool_results": 100
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "research-duplicate",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 34.326,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 269,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1253,
+            96
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 269,
+            "assistant": 460,
+            "tool": 114,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1397,
+            222
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2650,
+        318
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "research-duplicate",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 126.849,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 364,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            190,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1217,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1519,
+            83
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1217,
+            "assistant": 428,
+            "tool": 304,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1736,
+            516
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1217,
+            "assistant": 1929,
+            "tool": 426,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2280,
+            293
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5725,
+        1916
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "research-duplicate",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 69.564,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2265,
+            71
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 244,
+            "assistant": 368,
+            "tool": 136,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2391,
+            538
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4969,
+        666
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 58,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 58,
+          "assistant": 59,
+          "tool_results": 22
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "research-duplicate",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": "timeout",
+      "seconds": 180.096,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 248,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3174,
+            132
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 248,
+            "assistant": 524,
+            "tool": 304,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3378,
+            174
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        6552,
+        306
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 59.046,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 270,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            174,
+            756
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1123,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1495,
+            71
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1123,
+            "assistant": 378,
+            "tool": 283,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1566,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1670,
+            135
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1123,
+            "assistant": 937,
+            "tool": 476,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1805,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1873,
+            26
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5212,
+        988
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 20.624,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2245,
+            91
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 446,
+            "tool": 104,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2336,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2362,
+            130
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 150,
+            "assistant": 987,
+            "tool": 387,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2492,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2589,
+            45
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7509,
+        323
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 34,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 34,
+          "assistant": 77,
+          "tool_results": 14
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 34,
+          "assistant": 172,
+          "tool_results": 72
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 80.494,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 154,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3157,
+            120
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 154,
+            "assistant": 488,
+            "tool": 283,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3334,
+            117
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 154,
+            "assistant": 870,
+            "tool": 368,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3329,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3471,
+            3
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9962,
+        240
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "code-default",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 15.022,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 175,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1236,
+            78
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 175,
+            "assistant": 402,
+            "tool": 98,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1314,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1339,
+            155
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 175,
+            "assistant": 1026,
+            "tool": 206,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1334,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1518,
+            22
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4093,
+        255
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "code-parser",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 21.679,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 145,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2247,
+            111
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 145,
+            "assistant": 553,
+            "tool": 109,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2358,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2386,
+            152
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 145,
+            "assistant": 1144,
+            "tool": 383,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2538,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2633,
+            25
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7579,
+        345
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 105,
+          "tool_results": 15
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 213,
+          "tool_results": 71
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "opencode",
+      "task": "code-parser",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 102.285,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3156,
+            77
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 408,
+            "tool": 848,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3401,
+            337
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 1771,
+            "tool": 1696,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3396,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3685,
+            45
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 2036,
+            "tool": 2544,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3680,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3930,
+            107
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 2600,
+            "tool": 3392,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 2,
+          "cached_input": 3925,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            4175,
+            50
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 2886,
+            "tool": 4240,
+            "other": 0
+          },
+          "read_results": 4,
+          "repeated_reads": 3,
+          "cached_input": 4170,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            4420,
+            48
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 3146,
+            "tool": 5088,
+            "other": 0
+          },
+          "read_results": 5,
+          "repeated_reads": 4,
+          "cached_input": 4415,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            4665,
+            48
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 3406,
+            "tool": 5936,
+            "other": 0
+          },
+          "read_results": 6,
+          "repeated_reads": 5,
+          "cached_input": 4660,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            4910,
+            48
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 3666,
+            "tool": 6784,
+            "other": 0
+          },
+          "read_results": 7,
+          "repeated_reads": 6,
+          "cached_input": 4905,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            5155,
+            48
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 149,
+            "assistant": 3926,
+            "tool": 7632,
+            "other": 0
+          },
+          "read_results": 8,
+          "repeated_reads": 7,
+          "cached_input": 5150,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            5400,
+            48
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        42897,
+        856
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "pi",
+      "task": "code-parser",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 16.974,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 170,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1235,
+            82
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 170,
+            "assistant": 425,
+            "tool": 103,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1317,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1344,
+            214
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 170,
+            "assistant": 1247,
+            "tool": 211,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1339,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1582,
+            20
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4161,
+        316
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "code-parser",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": false,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 50.256,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1118,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1502,
+            83
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 265,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            173,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1118,
+            "assistant": 452,
+            "tool": 288,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1585,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1695,
+            140
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1118,
+            "assistant": 1001,
+            "tool": 481,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1835,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1907,
+            26
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5277,
+        1273
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "ops-approval",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 97.307,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 266,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3182,
+            101
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 266,
+            "assistant": 484,
+            "tool": 1696,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3658,
+            53
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 266,
+            "assistant": 780,
+            "tool": 1838,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 3653,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3720,
+            76
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 266,
+            "assistant": 1180,
+            "tool": 3534,
+            "other": 0
+          },
+          "read_results": 4,
+          "repeated_reads": 2,
+          "cached_input": 3715,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            4198,
+            217
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 266,
+            "assistant": 1884,
+            "tool": 4061,
+            "other": 0
+          },
+          "read_results": 6,
+          "repeated_reads": 4,
+          "cached_input": 4193,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            4532,
+            63
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        19290,
+        510
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "ops-approval",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 12.135,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 287,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1264,
+            101
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 287,
+            "assistant": 482,
+            "tool": 162,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1365,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1396,
+            82
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2660,
+        183
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "ops-approval",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 37.671,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 382,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            199,
+            730
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1235,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1522,
+            102
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1235,
+            "assistant": 487,
+            "tool": 527,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1624,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1815,
+            92
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3536,
+        924
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "ops-approval",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 25.493,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 262,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2269,
+            184
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 262,
+            "assistant": 613,
+            "tool": 671,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 2453,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2706,
+            127
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 262,
+            "assistant": 1096,
+            "tool": 845,
+            "other": 0
+          },
+          "read_results": 4,
+          "repeated_reads": 2,
+          "cached_input": 2833,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2866,
+            98
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        8154,
+        466
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 62,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 62,
+          "assistant": 100,
+          "tool_results": 145
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 62,
+          "assistant": 168,
+          "tool_results": 166
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "pi",
+      "task": "code-boundary",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 14.65,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 149,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1235,
+            103
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 149,
+            "assistant": 505,
+            "tool": 88,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1338,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1364,
+            127
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 149,
+            "assistant": 948,
+            "tool": 196,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1359,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1526,
+            25
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4125,
+        255
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "code-boundary",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 50.373,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1097,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1496,
+            64
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 244,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            171,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1097,
+            "assistant": 341,
+            "tool": 273,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1560,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1667,
+            160
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1097,
+            "assistant": 825,
+            "tool": 466,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1827,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1897,
+            27
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5231,
+        1275
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "code-boundary",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 21.071,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2244,
+            97
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 487,
+            "tool": 94,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2341,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2368,
+            119
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 124,
+            "assistant": 905,
+            "tool": 354,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2487,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2582,
+            59
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7507,
+        332
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 28,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 28,
+          "assistant": 88,
+          "tool_results": 12
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 28,
+          "assistant": 158,
+          "tool_results": 65
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "opencode",
+      "task": "code-boundary",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 104.626,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 128,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3153,
+            107
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 128,
+            "assistant": 536,
+            "tool": 848,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3396,
+            45
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 128,
+            "assistant": 797,
+            "tool": 1696,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3391,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3639,
+            205
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 128,
+            "assistant": 1544,
+            "tool": 1969,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 2,
+          "cached_input": 3634,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3815,
+            112
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 128,
+            "assistant": 1881,
+            "tool": 2054,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 2,
+          "cached_input": 3810,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3949,
+            3
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        17952,
+        472
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 44.96,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 348,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            200,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1201,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1523,
+            84
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1201,
+            "assistant": 400,
+            "tool": 280,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1607,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1733,
+            140
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3456,
+        1248
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 19.519,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 228,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2273,
+            86
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 228,
+            "assistant": 397,
+            "tool": 110,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2359,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2408,
+            138
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4994,
+        281
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 54,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 54,
+          "assistant": 65,
+          "tool_results": 16
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 80.658,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 232,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3183,
+            152
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 232,
+            "assistant": 585,
+            "tool": 280,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3382,
+            16
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        6565,
+        168
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 12.21,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 253,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1264,
+            98
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 253,
+            "assistant": 443,
+            "tool": 96,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1362,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1407,
+            115
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2671,
+        213
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": false
+      },
+      "error": null,
+      "seconds": 21.125,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2243,
+            127
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 488,
+            "tool": 256,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2370,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2484,
+            46
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 762,
+            "tool": 593,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 2530,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2640,
+            45
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 128,
+            "assistant": 1008,
+            "tool": 683,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 1,
+          "cached_input": 2685,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2711,
+            43
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        10391,
+        318
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 88,
+          "tool_results": 53
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 124,
+          "tool_results": 126
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 29,
+          "assistant": 153,
+          "tool_results": 137
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 56.478,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 132,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3152,
+            120
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 132,
+            "assistant": 486,
+            "tool": 168,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3147,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3286,
+            67
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 132,
+            "assistant": 728,
+            "tool": 435,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 3281,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3458,
+            7
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9896,
+        194
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 10.931,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 153,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1235,
+            74
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 153,
+            "assistant": 375,
+            "tool": 196,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1309,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1384,
+            44
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 153,
+            "assistant": 621,
+            "tool": 280,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1428,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1452,
+            40
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4071,
+        158
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "ops-missing",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 54.017,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 248,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            171,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1101,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1496,
+            70
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1101,
+            "assistant": 358,
+            "tool": 186,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1567,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1636,
+            42
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1101,
+            "assistant": 597,
+            "tool": 453,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1679,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1783,
+            38
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5086,
+        1174
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "opencode",
+      "task": "research-attribution",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 71.819,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 209,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3167,
+            70
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 209,
+            "assistant": 393,
+            "tool": 848,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3412,
+            86
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 209,
+            "assistant": 731,
+            "tool": 1157,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3407,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3597,
+            14
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        10176,
+        170
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "pi",
+      "task": "research-attribution",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 10.525,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 230,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1248,
+            82
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 230,
+            "assistant": 425,
+            "tool": 127,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1331,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1363,
+            34
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2611,
+        116
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "dsh",
+      "task": "research-attribution",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 41.909,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1178,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1509,
+            68
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 325,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            184,
+            577
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1178,
+            "assistant": 360,
+            "tool": 309,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1691,
+            47
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3384,
+        692
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "tinyharness",
+      "task": "research-attribution",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 17.668,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 205,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2253,
+            75
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 205,
+            "assistant": 384,
+            "tool": 133,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2328,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2362,
+            35
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4928,
+        167
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 48,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 48,
+          "assistant": 63,
+          "tool_results": 22
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "pi",
+      "task": "ops-duplicates",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 13.533,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 264,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1256,
+            70
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 264,
+            "assistant": 373,
+            "tool": 104,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1327,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1362,
+            122
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2618,
+        192
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "ops-duplicates",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 82.168,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 359,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            193,
+            840
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1516,
+            72
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 381,
+            "tool": 293,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1588,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1707,
+            408
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 1689,
+            "tool": 483,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2115,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2185,
+            64
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 2026,
+            "tool": 776,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 2249,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2368,
+            153
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 2577,
+            "tool": 966,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 2521,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2591,
+            73
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 2933,
+            "tool": 1259,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 2,
+          "cached_input": 2664,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2783,
+            243
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 3809,
+            "tool": 1449,
+            "other": 0
+          },
+          "read_results": 3,
+          "repeated_reads": 2,
+          "cached_input": 3026,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3096,
+            159
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 4520,
+            "tool": 1742,
+            "other": 0
+          },
+          "read_results": 4,
+          "repeated_reads": 3,
+          "cached_input": 3255,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3374,
+            107
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 4967,
+            "tool": 1932,
+            "other": 0
+          },
+          "read_results": 4,
+          "repeated_reads": 3,
+          "cached_input": 3481,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3551,
+            125
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        23364,
+        2244
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "ops-duplicates",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 23.614,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 239,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2267,
+            71
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 239,
+            "assistant": 371,
+            "tool": 126,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2338,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2381,
+            219
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 239,
+            "assistant": 1038,
+            "tool": 231,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2600,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2625,
+            92
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7586,
+        439
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 56,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 56,
+          "assistant": 60,
+          "tool_results": 19
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 56,
+          "assistant": 187,
+          "tool_results": 34
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "opencode",
+      "task": "ops-duplicates",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 88.311,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3175,
+            113
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 465,
+            "tool": 293,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3363,
+            236
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 1144,
+            "tool": 411,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3358,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3559,
+            208
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 1741,
+            "tool": 529,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 3554,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3755,
+            50
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        13852,
+        607
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "dsh",
+      "task": "research-guidance",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 48.577,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 359,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            191,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1514,
+            63
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1212,
+            "assistant": 338,
+            "tool": 316,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1577,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1713,
+            117
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3418,
+        1204
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "tinyharness",
+      "task": "research-guidance",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 18.992,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 239,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2261,
+            88
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 239,
+            "assistant": 422,
+            "tool": 142,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2349,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2406,
+            104
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4980,
+        249
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 56,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 56,
+          "assistant": 72,
+          "tool_results": 24
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "opencode",
+      "task": "research-guidance",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": false,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": "call_limit",
+      "seconds": 86.523,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3175,
+            82
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 409,
+            "tool": 848,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3422,
+            40
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 643,
+            "tool": 1696,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3417,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3669,
+            63
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 980,
+            "tool": 1838,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3664,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3734,
+            45
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 1240,
+            "tool": 1980,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3729,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3797,
+            48
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 1499,
+            "tool": 2122,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3792,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3860,
+            49
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 1763,
+            "tool": 2264,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3855,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3923,
+            49
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 2027,
+            "tool": 2406,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3918,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3986,
+            49
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 2291,
+            "tool": 2548,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 3981,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            4049,
+            49
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 243,
+            "assistant": 2555,
+            "tool": 2690,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 1,
+          "cached_input": 4044,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            4112,
+            49
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        37727,
+        523
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "pi",
+      "task": "research-guidance",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 11.587,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 264,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1254,
+            88
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 264,
+            "assistant": 445,
+            "tool": 128,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1342,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1395,
+            112
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2649,
+        200
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "research-range",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 20.231,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 228,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2267,
+            99
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 228,
+            "assistant": 479,
+            "tool": 149,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2366,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2447,
+            188
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        5027,
+        344
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 54,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 54,
+          "assistant": 87,
+          "tool_results": 24
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "opencode",
+      "task": "research-range",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 72.292,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 232,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3176,
+            140
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 232,
+            "assistant": 567,
+            "tool": 310,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3403,
+            161
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        6579,
+        301
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "pi",
+      "task": "research-range",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 14.596,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 253,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1257,
+            96
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 253,
+            "assistant": 475,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1353,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1424,
+            194
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2681,
+        290
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "research-range",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 49.92,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 348,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            193,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1201,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 31,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1514,
+            86
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1201,
+            "assistant": 436,
+            "tool": 310,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1755,
+            186
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3462,
+        1296
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "opencode",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 72.672,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 232,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3183,
+            138
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 232,
+            "assistant": 515,
+            "tool": 280,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3382,
+            16
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        6565,
+        154
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "pi",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 13.839,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 253,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1265,
+            98
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 253,
+            "assistant": 443,
+            "tool": 96,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1363,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1408,
+            207
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2673,
+        305
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "dsh",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 47.536,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1201,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1525,
+            84
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 348,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            200,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1201,
+            "assistant": 400,
+            "tool": 280,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1609,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1736,
+            140
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3461,
+        1248
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "tinyharness",
+      "task": "ops-handoff",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 19.122,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 228,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2267,
+            90
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 228,
+            "assistant": 411,
+            "tool": 110,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2357,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2406,
+            138
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4986,
+        285
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 54,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 54,
+          "assistant": 69,
+          "tool_results": 16
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "pi",
+      "task": "ops-runbook",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 12.584,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 169,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1237,
+            97
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 169,
+            "assistant": 491,
+            "tool": 176,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1334,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1370,
+            110
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2236,
+            "tools": 1866,
+            "user": 169,
+            "assistant": 934,
+            "tool": 283,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1365,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1505,
+            20
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4112,
+        227
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "dsh",
+      "task": "ops-runbook",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 36.548,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 264,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            173,
+            520
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1117,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1498,
+            103
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1117,
+            "assistant": 519,
+            "tool": 548,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1601,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1802,
+            130
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1117,
+            "assistant": 1045,
+            "tool": 740,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 1932,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2002,
+            20
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5475,
+        773
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "tinyharness",
+      "task": "ops-runbook",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 26.53,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2246,
+            141
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 650,
+            "tool": 196,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 2387,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2430,
+            110
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 144,
+            "assistant": 1086,
+            "tool": 515,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 2540,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2649,
+            39
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7638,
+        347
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 106,
+          "tool_results": 26
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 33,
+          "assistant": 180,
+          "tool_results": 93
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "harness": "opencode",
+      "task": "ops-runbook",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 71.115,
+      "calls": [
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 148,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3157,
+            178
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 148,
+            "assistant": 615,
+            "tool": 548,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            3504,
+            104
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 9062,
+            "tools": 3695,
+            "user": 148,
+            "assistant": 934,
+            "tool": 633,
+            "other": 0
+          },
+          "read_results": 2,
+          "repeated_reads": 0,
+          "cached_input": 3499,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            3630,
+            3
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        10291,
+        285
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "dsh",
+      "task": "ops-rollout",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 46.989,
+      "calls": [
+        {
+          "purpose": "auxiliary",
+          "component_bytes": {
+            "system": 515,
+            "tools": 0,
+            "user": 362,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "length",
+          "status": 200,
+          "usage": [
+            190,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1215,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 2,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            1517,
+            83
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 2965,
+            "tools": 1656,
+            "user": 1215,
+            "assistant": 438,
+            "tool": 287,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 1600,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            1714,
+            105
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3421,
+        1212
+      ]
+    },
+    {
+      "repeat": 3,
+      "harness": "tinyharness",
+      "task": "ops-rollout",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 17.783,
+      "calls": [
+        {
+          "purpose": "calibration",
+          "component_bytes": {
+            "system": 99,
+            "tools": 243,
+            "user": 87,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 308,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "purpose": "first_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 242,
+            "assistant": 0,
+            "tool": 0,
+            "other": 0
+          },
+          "read_results": 0,
+          "repeated_reads": 0,
+          "cached_input": 0,
+          "finish": "tool_calls",
+          "status": 200,
+          "usage": [
+            2261,
+            71
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "purpose": "later_task",
+          "component_bytes": {
+            "system": 6381,
+            "tools": 1661,
+            "user": 242,
+            "assistant": 351,
+            "tool": 119,
+            "other": 0
+          },
+          "read_results": 1,
+          "repeated_reads": 0,
+          "cached_input": 2332,
+          "finish": "stop",
+          "status": 200,
+          "usage": [
+            2369,
+            80
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4943,
+        208
+      ],
+      "tinyharness_meter_matches": true,
+      "tinyharness_trace_context_estimates": [
+        {
+          "system": 17,
+          "tools": 65,
+          "user": 18,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 57,
+          "assistant": 0,
+          "tool_results": 0
+        },
+        {
+          "system": 1564,
+          "tools": 433,
+          "user": 57,
+          "assistant": 54,
+          "tool_results": 17
+        }
+      ]
+    }
+  ],
+  "fixture_sha256": "0182a71cc8f0eeb4cbd8bd8d2341417788e5d79a418b8c7ac90e0f404bb5d449",
+  "fixture_suite": "expanded",
+  "domains": {
+    "code-boundary": "coding",
+    "code-default": "coding",
+    "code-units": "coding",
+    "code-empty": "coding",
+    "code-order": "coding",
+    "code-duplicates": "coding",
+    "code-round": "coding",
+    "code-parser": "coding",
+    "code-cross-file": "coding",
+    "code-preserve": "coding",
+    "ops-missing": "operations",
+    "ops-runbook": "operations",
+    "ops-deploy": "operations",
+    "ops-duplicates": "operations",
+    "ops-inventory": "operations",
+    "ops-approval": "operations",
+    "ops-rollout": "operations",
+    "ops-exception": "operations",
+    "ops-rollback": "operations",
+    "ops-handoff": "operations",
+    "research-dates": "research",
+    "research-guidance": "research",
+    "research-attribution": "research",
+    "research-missing": "research",
+    "research-tables": "research",
+    "research-denominator": "research",
+    "research-duplicate": "research",
+    "research-range": "research",
+    "research-synthesis": "research",
+    "research-correction": "research"
+  },
+  "summary": [
+    {
+      "model": "qwen3.5:9b",
+      "harness": "dsh",
+      "attempts": 19,
+      "passed": 16,
+      "errors": 1,
+      "median_seconds": 49.92,
+      "calls": 74,
+      "usage_complete": 19,
+      "tokens": [
+        103912,
+        23337
+      ]
+    },
+    {
+      "model": "qwen3.5:9b",
+      "harness": "opencode",
+      "attempts": 18,
+      "passed": 12,
+      "errors": 3,
+      "median_seconds": 73.062,
+      "calls": 70,
+      "usage_complete": 18,
+      "tokens": [
+        252765,
+        5964
+      ]
+    },
+    {
+      "model": "qwen3.5:9b",
+      "harness": "pi",
+      "attempts": 18,
+      "passed": 15,
+      "errors": 0,
+      "median_seconds": 12.918,
+      "calls": 45,
+      "usage_complete": 18,
+      "tokens": [
+        60673,
+        4047
+      ]
+    },
+    {
+      "model": "qwen3.5:9b",
+      "harness": "tinyharness",
+      "attempts": 19,
+      "passed": 13,
+      "errors": 0,
+      "median_seconds": 21.071,
+      "calls": 72,
+      "usage_complete": 19,
+      "tokens": [
+        135056,
+        6646
+      ]
+    }
+  ]
+}

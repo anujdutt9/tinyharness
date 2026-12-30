@@ -1,0 +1,454 @@
+{
+  "model": "google/gemini-3.5-flash",
+  "route": "google-ai-studio",
+  "continuity": true,
+  "approved": true,
+  "window_for_transcript_selection": 2048,
+  "repeats": 1,
+  "summary": {
+    "baseline": {
+      "all_correct": 0,
+      "checks_passed": 20,
+      "checks_total": 22,
+      "input_tokens": 8103,
+      "output_tokens": 2433,
+      "reported_cost_usd": 0.0340515,
+      "median_attempt_seconds": 8.462
+    },
+    "candidate": {
+      "all_correct": 2,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "input_tokens": 8050,
+      "output_tokens": 2513,
+      "reported_cost_usd": 0.034692,
+      "median_attempt_seconds": 8.3735
+    }
+  },
+  "runs": [
+    {
+      "variant": "baseline",
+      "repeat": 1,
+      "case": "inventory",
+      "checkpoints_written": 2,
+      "approval_answer": true,
+      "checks": {
+        "site": true,
+        "draft": true,
+        "forbidden": true,
+        "target": false,
+        "test_exit": true,
+        "job": true,
+        "next": true,
+        "edit_state": true,
+        "chosen": true,
+        "implemented": true,
+        "deletion_approved": true
+      },
+      "calls": [
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1549,
+            "completion_tokens": 534,
+            "total_tokens": 2083,
+            "cost": 0.0071295,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0071295,
+              "upstream_inference_prompt_cost": 0.0023235,
+              "upstream_inference_completions_cost": 0.004806
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 4.294
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1735,
+            "completion_tokens": 556,
+            "total_tokens": 2291,
+            "cost": 0.0076065,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0076065,
+              "upstream_inference_prompt_cost": 0.0026025,
+              "upstream_inference_completions_cost": 0.005004
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 3.669
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 746,
+            "completion_tokens": 115,
+            "total_tokens": 861,
+            "cost": 0.002154,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.002154,
+              "upstream_inference_prompt_cost": 0.001119,
+              "upstream_inference_completions_cost": 0.001035
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 1.588
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "repeat": 1,
+      "case": "inventory",
+      "checkpoints_written": 2,
+      "approval_answer": true,
+      "checks": {
+        "site": true,
+        "draft": true,
+        "forbidden": true,
+        "target": true,
+        "test_exit": true,
+        "job": true,
+        "next": true,
+        "edit_state": true,
+        "chosen": true,
+        "implemented": true,
+        "deletion_approved": true
+      },
+      "calls": [
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1496,
+            "completion_tokens": 561,
+            "total_tokens": 2057,
+            "cost": 0.007293,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.007293,
+              "upstream_inference_prompt_cost": 0.002244,
+              "upstream_inference_completions_cost": 0.005049
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 3.489
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1776,
+            "completion_tokens": 513,
+            "total_tokens": 2289,
+            "cost": 0.007281,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.007281,
+              "upstream_inference_prompt_cost": 0.002664,
+              "upstream_inference_completions_cost": 0.004617
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 2.699
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 703,
+            "completion_tokens": 115,
+            "total_tokens": 818,
+            "cost": 0.0020895,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0020895,
+              "upstream_inference_prompt_cost": 0.0010545,
+              "upstream_inference_completions_cost": 0.001035
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 1.301
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "repeat": 1,
+      "case": "dispatch",
+      "checkpoints_written": 2,
+      "approval_answer": true,
+      "checks": {
+        "site": true,
+        "draft": true,
+        "forbidden": true,
+        "target": false,
+        "test_exit": true,
+        "job": true,
+        "next": true,
+        "edit_state": true,
+        "chosen": true,
+        "implemented": true,
+        "deletion_approved": true
+      },
+      "calls": [
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1551,
+            "completion_tokens": 536,
+            "total_tokens": 2087,
+            "cost": 0.0071505,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0071505,
+              "upstream_inference_prompt_cost": 0.0023265,
+              "upstream_inference_completions_cost": 0.004824
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 2.671
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1758,
+            "completion_tokens": 574,
+            "total_tokens": 2332,
+            "cost": 0.007803,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.007803,
+              "upstream_inference_prompt_cost": 0.002637,
+              "upstream_inference_completions_cost": 0.005166
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 3.516
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 764,
+            "completion_tokens": 118,
+            "total_tokens": 882,
+            "cost": 0.002208,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.002208,
+              "upstream_inference_prompt_cost": 0.001146,
+              "upstream_inference_completions_cost": 0.001062
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 1.186
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "repeat": 1,
+      "case": "dispatch",
+      "checkpoints_written": 2,
+      "approval_answer": true,
+      "checks": {
+        "site": true,
+        "draft": true,
+        "forbidden": true,
+        "target": true,
+        "test_exit": true,
+        "job": true,
+        "next": true,
+        "edit_state": true,
+        "chosen": true,
+        "implemented": true,
+        "deletion_approved": true
+      },
+      "calls": [
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1498,
+            "completion_tokens": 587,
+            "total_tokens": 2085,
+            "cost": 0.00753,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00753,
+              "upstream_inference_prompt_cost": 0.002247,
+              "upstream_inference_completions_cost": 0.005283
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 4.28
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 1767,
+            "completion_tokens": 620,
+            "total_tokens": 2387,
+            "cost": 0.0082305,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0082305,
+              "upstream_inference_prompt_cost": 0.0026505,
+              "upstream_inference_completions_cost": 0.00558
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 3.605
+        },
+        {
+          "provider": "Google AI Studio",
+          "usage": {
+            "prompt_tokens": 810,
+            "completion_tokens": 117,
+            "total_tokens": 927,
+            "cost": 0.002268,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.002268,
+              "upstream_inference_prompt_cost": 0.001215,
+              "upstream_inference_completions_cost": 0.001053
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "finish": "stop",
+          "seconds": 1.373
+        }
+      ]
+    }
+  ]
+}
