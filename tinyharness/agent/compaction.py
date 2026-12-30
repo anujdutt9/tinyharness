@@ -367,26 +367,35 @@ class Compactor:
     def budget_cap(self, history: History, spill: Path | None = None) -> int:
         """Truncate messages larger than `max_message_tokens`, keeping the start and the end
         (a test run's or a build's verdict is in its last lines). The whole text goes to a
-        file in `spill`, named in the message. Returns how many were capped."""
+        file in `spill`, named in the message. Returns how many were capped.
+
+        One cut before is cut again once the limit is less than half of what it was (the window
+        turned out to be smaller), under the same note: the file still has the whole text."""
         capped = 0
         limit = self.max_message_tokens
         count = (self._counter() if self._counter else None) or count_tokens
         for m in history.messages:
             content = m.content or ""
-            if not content or _already_compacted(content):
+            if not content or content.startswith(STUB_MARK):
                 continue
             tokens = count(content)
+            note = ""
+            if content.startswith(TRUNCATED_MARK):
+                note, _, content = content.partition("]\n\n")
+                if not content or tokens <= 2 * limit:
+                    continue
             if tokens <= limit:
                 continue
             # Use the observed density. Fixed-width slices can overlap and
             # duplicate most of a message on multilingual or symbol-heavy input.
             half = max(1, len(content) * limit // (2 * tokens))
-            where = _spilled(spill, m, content)
-            cut = len(content) - 2 * half
-            m.content = (
-                f"{TRUNCATED_MARK} kept ~{limit} of {tokens} tokens, the start and the end{where}]\n\n"
-                f"{content[:half]}\n\n…[{cut} chars cut]…\n\n{content[-half:]}"
+            note = (
+                re.sub(r"(?<=kept ~)\d+", str(limit), note, count=1)
+                or f"{TRUNCATED_MARK} kept ~{limit} of {tokens} tokens, the start and the end"
+                f"{_spilled(spill, m, content)}"
             )
+            cut = len(content) - 2 * half
+            m.content = f"{note}]\n\n{content[:half]}\n\n…[{cut} chars cut]…\n\n{content[-half:]}"
             m.state = None  # the provider's saved copy would bring the full text back
             capped += 1
         if capped:

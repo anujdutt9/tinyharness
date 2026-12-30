@@ -89,6 +89,12 @@ the SDK, and every break is listed here.
   command was blocked. Other xcrun cache errors remain failures.
 
 ### Fixed
+- A tool call never runs from a reply that arrived damaged. When part of a streamed reply can't be read, how
+  the reply ended still counts (cut off, or withheld by the provider), and a call that may be missing a piece
+  is asked for again instead of run.
+- A model that writes nothing but blanks is stopped, on servers without a reasoning parser too.
+- A first message too long for the model's window is shortened and sent again; the turn used to end.
+- Models with saved reasoning (Claude, Gemini, OpenAI) keep working on servers that give several tool calls the same ID.
 - Servers without tool support or a tool-call parser (vLLM's default) work: tools are described in the prompt.
 - A context window that is unknown or declared wrong is learned from the server's error, whatever its wording,
   and the turn goes on. A single step that reads more than fits shows the first results and says what to read again.

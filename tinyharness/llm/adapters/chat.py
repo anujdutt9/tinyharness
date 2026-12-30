@@ -143,6 +143,7 @@ def _set_path(payload: dict[str, Any], dotted: str, value: Any) -> None:
 
 
 THINK, END_THINK = "<think>", "</think>"
+MAX_BLANKS = 32  # whitespace that can come before <think>
 
 
 class _ChatParser(StreamParser):
@@ -162,7 +163,7 @@ class _ChatParser(StreamParser):
         if event.get("object") == "error":  # ...and vLLM this way
             raise LLMError(f"LLM error: {event.get('message', event)}")
         choices = event.get("choices") or []
-        if not choices:
+        if not choices or not isinstance(choices[0], dict):
             return []
         delta = choices[0].get("delta") or {}
         finish = choices[0].get("finish_reason")
@@ -196,11 +197,18 @@ class _ChatParser(StreamParser):
         for i, detail in enumerate(delta.get("reasoning_details") or []):
             self._merge_detail(detail.get("index", i), detail)
         chunks.extend(
-            StreamChunk(tool_call_delta=_text_arguments(tc)) for tc in delta.get("tool_calls") or []
+            StreamChunk(tool_call_delta=_text_arguments(tc)) for tc in delta.get("tool_calls") or [] if tc
         )
         if finish:
             chunks.append(StreamChunk(finish_reason=finish))
         return chunks
+
+    def outcome(self, event: dict[str, Any]) -> str | None:
+        try:
+            reason = event["choices"][0]["finish_reason"]
+        except (IndexError, KeyError, TypeError):
+            return None
+        return reason if isinstance(reason, str) else None
 
     def _inline_thinking(self, text: str, last: bool) -> list[StreamChunk]:
         """Reasoning a server left in the reply (`<think>` at its very start: vLLM or llama.cpp
@@ -212,8 +220,10 @@ class _ChatParser(StreamParser):
         chunks: list[StreamChunk] = []
         if self.thinking is None:
             start = self.held.lstrip()
-            if not last and (not start or THINK.startswith(start)):
-                return []  # not enough yet to tell
+            # Not enough yet to tell. Blanks are held only so long: a model that writes nothing
+            # else has to be seen doing it (agent/runaway.py).
+            if not last and THINK.startswith(start) and len(self.held) - len(start) <= MAX_BLANKS:
+                return []
             self.thinking = start.startswith(THINK)
             if not self.thinking:
                 text, self.held = self.held, ""

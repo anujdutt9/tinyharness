@@ -229,6 +229,73 @@ async def test_events_of_no_known_shape_are_skipped(caplog):
     assert "were skipped" in caplog.text
 
 
+def writing(tmp_path, *events, content="one two") -> str:
+    """The stream of a reply that calls Write in two pieces, then sends `events`."""
+    arguments = json.dumps({"path": str(tmp_path / "out.txt"), "content": content})
+    pieces = [
+        {"tool_calls": [call(0, "c1", "Write", arguments[:-8])]},
+        {"tool_calls": [{"index": 0, "function": {"arguments": arguments[-8:]}}]},
+    ]
+    return sse(*map(chat_chunk, pieces), *events) + "data: [DONE]\n\n"
+
+
+async def run_replies(tmp_path, *replies) -> Server:
+    """One turn with every tool allowed, against a server that sends `replies` in order."""
+    server = Server(*replies)
+    history = History([Message(role="system", content="s")])
+    with Transcript(tmp_path, "test") as transcript:
+        deps = deps_for(client("openrouter", server), tmp_path, transcript)
+        deps.tools = default_registry()
+        [e async for e in run_agent_loop("go", history, deps)]
+    return server
+
+
+BAD_CALL = {"tool_calls": [{"index": 0, "function": "?"}]}
+
+
+async def test_a_reply_cut_off_in_a_malformed_event_runs_nothing(tmp_path):
+    """The event was skipped, its finish reason with it, and `[DONE]` made the reply look whole."""
+    cut = writing(tmp_path, chat_chunk(BAD_CALL, finish="length"))
+    await run_replies(tmp_path, cut, sse(chat_chunk({"content": "ok"}, finish="stop")))
+    assert not (tmp_path / "out.txt").exists()
+
+
+async def test_a_reply_withheld_in_a_malformed_event_runs_nothing(tmp_path):
+    with pytest.raises(LLMError, match="withheld"):
+        await run_replies(tmp_path, writing(tmp_path, chat_chunk(BAD_CALL, finish="content_filter")))
+    assert not (tmp_path / "out.txt").exists()
+
+
+@pytest.mark.parametrize("finish", ["tool_calls", None])
+@pytest.mark.parametrize("lost", [json.dumps(chat_chunk(BAD_CALL)), '{"choices": [{"delta": {"tool_c'])
+async def test_a_call_with_a_lost_piece_is_asked_for_again(tmp_path, lost, finish):
+    """What is left of its arguments can still be valid JSON, with a hole in the file it writes."""
+    end = [chat_chunk(finish=finish)] if finish else []
+    broken = f"data: {lost}\n\n" + writing(tmp_path, *end)
+    whole = writing(tmp_path, chat_chunk(finish="tool_calls"), content="whole")
+    server = await run_replies(tmp_path, broken, whole, sse(chat_chunk({"content": "ok"}, finish="stop")))
+    assert (tmp_path / "out.txt").read_text() == "whole" and len(server.requests) == 3
+
+
+@pytest.mark.parametrize(
+    "noise", ["ping", "null", '{"choices": [null]}', json.dumps(chat_chunk({"tool_calls": [None]}))]
+)
+async def test_an_event_with_nothing_in_it_does_not_cost_a_reply(tmp_path, noise):
+    """A server that sends them in every reply would otherwise never get a call through."""
+    reply = f"data: {noise}\n\n" + writing(tmp_path, chat_chunk(finish="tool_calls"))
+    server = await run_replies(tmp_path, reply, sse(chat_chunk({"content": "ok"}, finish="stop")))
+    assert (tmp_path / "out.txt").read_text() == "one two" and len(server.requests) == 2
+
+
+async def test_a_reply_of_only_blanks_is_seen_as_it_streams():
+    """Held back while it could still be `<think>`, it never reached the runaway check."""
+    stream = sse(*[chat_chunk({"content": " " * 64})] * 1024, chat_chunk(finish="length"))
+    chunks = [c async for c in client("openrouter", Server(stream)).stream(CONVERSATION)]
+    assert sum(bool(c.text) for c in chunks) > 1000
+    with pytest.raises(RunawayOutputError):
+        await client("openrouter", Server(stream)).one_shot("Summarize.")
+
+
 async def test_an_emoji_split_between_two_events_is_joined():
     stream = sse(chat_chunk({"content": "a \ud83d"}), chat_chunk({"content": "\ude00 b"}, finish="stop"))
     assert (await client("openrouter", Server(stream)).collect(CONVERSATION)).text == "a \U0001f600 b"
@@ -346,6 +413,20 @@ async def test_an_overflow_recovers_when_the_window_is_much_smaller_than_believe
     assert deps.compactor.context_window < 128_000  # so the next one is caught before it fails
 
 
+@pytest.mark.parametrize("limit", [12_000, 5_000])
+async def test_a_first_request_too_long_for_the_window_is_cut_and_sent_again(tmp_path, limit):
+    """It was cut to fit, but with nothing before it to summarize the turn ended all the same."""
+    llm = Overflowing(limit)
+    history = History([Message(role="system", content="s")])
+    with Transcript(tmp_path, "test") as transcript:
+        deps = deps_for(llm, tmp_path, transcript, context_window=128_000)
+        events = [e async for e in run_agent_loop("start " + "word " * 5_000 + "end", history, deps)]
+    sent = llm.requests[-1][-1].content
+    assert type(events[-1]).__name__ == "Done" and llm.summaries == 0
+    assert "\n\nstart word" in sent and sent.endswith("word end") and sent.count("[truncated:") == 1
+    assert Compacted("budget_cap", 1) in events
+
+
 async def test_an_overflow_without_a_summary_goes_on_with_excerpts(tmp_path):
     llm = Overflowing(30_000, summary=LLMError("LLM error 400: summary model is gone"))
     await run(llm, tmp_path, long_history(), context_window=128_000)
@@ -428,6 +509,44 @@ async def test_a_server_that_gives_every_call_the_same_id(tmp_path):
     ids = [c.id for m in history.messages for c in m.tool_calls]
     assert len(ids) == len(set(ids)) == 3
     assert [m.tool_call_id for m in history.messages if m.role == "tool"] == ids
+
+
+def anthropic_reply(*ids) -> str:
+    events = [
+        {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": ""}},
+        {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "sig"}},
+    ]
+    for i, call_id in enumerate(ids, 1):
+        block = {"type": "tool_use", "id": call_id, "name": "Glob"}
+        events += [
+            {"type": "content_block_start", "index": i, "content_block": block},
+            {"type": "content_block_delta", "index": i,
+             "delta": {"type": "input_json_delta", "partial_json": json.dumps({"pattern": f"*.{i}"})}},
+            {"type": "content_block_stop", "index": i},
+        ]  # fmt: skip
+    reason = "tool_use" if ids else "end_turn"
+    if not ids:
+        events.append(
+            {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "ok"}}
+        )
+    return sse(*events, {"type": "message_delta", "delta": {"stop_reason": reason}}, {"type": "message_stop"})
+
+
+async def test_saved_reasoning_names_the_calls_as_their_results_do(tmp_path):
+    """The calls got ids of their own, but the provider's saved copy went back with the old ones."""
+    server = Server(
+        anthropic_reply("call_0", "call_0"), anthropic_reply("call_0"), anthropic_reply(""), anthropic_reply()
+    )
+    history = History([Message(role="system", content="s")])
+    with Transcript(tmp_path, "test") as transcript:
+        deps = deps_for(client("anthropic", server), tmp_path, transcript)
+        deps.tools = default_registry()
+        [e async for e in run_agent_loop("go", history, deps)]
+    blocks = [b for m in server.requests[-1]["messages"] for b in m["content"]]
+    used = [b["id"] for b in blocks if b["type"] == "tool_use"]
+    assert used == [b["tool_use_id"] for b in blocks if b["type"] == "tool_result"]
+    assert len(set(used)) == 4 and all(used)
+    assert [b["signature"] for b in blocks if b["type"] == "thinking"] == ["sig"] * 3  # still there
 
 
 # ---- caching and its price

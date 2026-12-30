@@ -64,6 +64,7 @@ from tinyharness.llm.models import (
     parse_github_copilot_models,
 )
 from tinyharness.llm.prefix import PrefixGate
+from tinyharness.llm.textcalls import call_start
 from tinyharness.llm.types import (
     DEFAULT_OPT_IN_EFFORT,
     ContextOverflowError,
@@ -737,6 +738,10 @@ class LLMClient:
             usage: Usage | None = None
             route = ""
             half = ""  # the first half of a character split between two events
+            lost = False  # an event that couldn't be read carried a piece of the reply
+            calling = False  # the reply calls a tool
+            reason: str | None = None  # why it ended, when the provider said
+            written = ""  # its text, to find calls written there
             parser = adapter.parser(payload)
             recorded = (
                 Attempt(trace_log, self.provider.name, model, input_trace, dropped, payload, context)
@@ -819,6 +824,7 @@ class LLMClient:
                             event = json.loads(data)
                         except json.JSONDecodeError:
                             unreadable += 1
+                            lost = lost or data.lstrip().startswith("{")  # not a keep-alive like `ping`
                             log.debug("unreadable stream event from %s: %.120s", endpoint, data)
                             continue
                         if not isinstance(event, dict):  # `null`, a list: nothing in it for us
@@ -863,16 +869,19 @@ class LLMClient:
                             busy = e
                             break
                         except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
-                            # An event of a shape no API documents (`"choices": [null]`): one of
-                            # these used to end the turn. Skipped and reported, like bad JSON.
+                            # An event of a shape no API documents: one of these used to end the
+                            # turn. Skipped and reported, like bad JSON, except how the reply ended.
                             unreadable += 1
+                            lost = True
                             log.debug("unexpected stream event from %s (%s): %.120s", endpoint, e, data)
-                            continue
+                            if (ended := parser.outcome(event)) is None:
+                                continue
+                            chunks = [StreamChunk(finish_reason=ended)]
                         for chunk in chunks:
                             if chunk.finish_reason is not None:
                                 chunk.finish_detail = chunk.finish_reason
                                 chunk.finish_reason = normalize_finish(chunk.finish_reason)
-                                finished = True
+                                finished, reason = True, chunk.finish_reason
                                 if recorded:
                                     recorded.finish = chunk.finish_reason
                             if recorded and (
@@ -890,6 +899,8 @@ class LLMClient:
                                 if chunk.finish_reason is None and "\ud800" <= text[-1] <= "\udbff":
                                     text, half = text[:-1], text[-1]
                                 chunk.text = valid_text(text)
+                                written += chunk.text
+                            calling = calling or chunk.tool_call_delta is not None
                             if chunk.reasoning_text:
                                 chunk.reasoning_text = valid_text(chunk.reasoning_text)
                             started = True
@@ -955,6 +966,19 @@ class LLMClient:
                 f"incomplete response from {endpoint}: the stream ended without a finish event, "
                 "so the reply was not added to the conversation. Try again; if it keeps happening, "
                 "a proxy or network timeout may be cutting the connection."
+            )
+        # A call with a piece missing can still be valid JSON, and would write a file with a hole
+        # in it; without a reason, the reply may have been cut off. (One that was cut off or
+        # withheld says so, and the loop runs nothing from it.)
+        if (
+            lost
+            and reason not in ("length", "filtered", "refused")
+            and (calling or reason is None or call_start(written) >= 0)
+        ):
+            raise LLMError(
+                f"damaged response from {endpoint}: part of it could not be read, so the reply was "
+                "not added to the conversation and nothing in it was run. Try again; if it keeps "
+                "happening, the server or a proxy in front of it is sending broken events."
             )
         if (state := parser.state()) is not None:
             yield StreamChunk(state=ReasoningState(request.owner, state))

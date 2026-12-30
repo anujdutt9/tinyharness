@@ -25,7 +25,7 @@ import time
 import uuid
 from collections.abc import AsyncGenerator, Callable, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import ValidationError
 
@@ -376,7 +376,7 @@ async def _run_agent_loop(
                 history.append(Message(role="user", content=EMPTY_NOTE))
             continue
         empty_replies = 0
-        _own_ids(calls, history)
+        turn.state = _own_ids(calls, history, turn.state)
         if calls:
             unreadable_calls = 0  # in a row, like empty replies: it found its way back
         assistant = Message(role="assistant", content=text or None, tool_calls=calls, state=turn.state)
@@ -571,7 +571,7 @@ async def _wrap_up(history: History, deps: LoopDeps) -> AsyncGenerator[Event, No
         yield turn.accounting
     if not text.strip() and not calls:
         return  # an empty assistant message would be rejected by the next request
-    _own_ids(calls, history)
+    turn.state = _own_ids(calls, history, turn.state)
     deps.transcript.write(
         "assistant",
         text=text,
@@ -630,19 +630,22 @@ async def _ask(
             trouble.overflows += 1
             deps.compactor.refused(history, again=again)
             # A single message over the limit survives a summary of the rest.
-            deps.compactor.budget_cap(history, deps.ctx.scratch.dir if deps.ctx.scratch else None)
+            capped = deps.compactor.budget_cap(history, deps.ctx.scratch.dir if deps.ctx.scratch else None)
+            kind: Literal["budget_cap", "summary"] = "summary"
             # It can't stay as it is, so without a summary excerpts take its place (`must`).
             if not await deps.compactor.summarize(
                 history, tail_tokens=0 if again else TAIL_MIN, notes=summary_notes(deps.ctx), must=True
             ):
-                raise
+                if not capped:
+                    raise
+                kind = "budget_cap"  # nothing before it to summarize, but it is shorter now
             deps.transcript.write(
                 "compaction",
-                kind="summary",
+                kind=kind,
                 reason="context overflow",
                 duration_ms=round((time.monotonic() - compact_started) * 1000, 3),
             )
-            yield Compacted("summary")
+            yield Compacted(kind, capped if kind == "budget_cap" else 0)
         except RunawayOutputError as stuck:
             # The reply went nowhere (repeating itself, or blank): drop it, say why, and ask
             # once more. Stuck again: stop, with a message the user can act on.
@@ -742,14 +745,18 @@ def _hidden_by_plan(deps: LoopDeps, name: str) -> bool:
     return tool is not None and not tool.read_only
 
 
-def _own_ids(calls: list[ToolCall], history: History) -> None:
+def _own_ids(calls: list[ToolCall], history: History, state: ReasoningState | None) -> ReasoningState | None:
     """Give a call whose id is already taken one of its own. Some servers call every call
-    "call_0": providers refuse two in one message, and compaction finds a result's call by id."""
+    "call_0": providers refuse two in one message, and compaction finds a result's call by id.
+    Returns the reply's saved provider data, which has to name the calls the same way."""
     taken = {c.id for m in history.messages for c in m.tool_calls}
+    replaced = set()
     for call in calls:
         if not call.id or call.id in taken:
+            replaced.add(call.id)
             call.id = f"call_{uuid.uuid4().hex[:24]}"
         taken.add(call.id)
+    return state.naming(calls, replaced) if state is not None else None
 
 
 def _find_tool(available: dict[str, Tool[Any]], name: str) -> Tool[Any] | None:

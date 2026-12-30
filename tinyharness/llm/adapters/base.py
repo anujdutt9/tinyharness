@@ -25,6 +25,11 @@ class StreamParser(ABC):
     @abstractmethod
     def feed(self, event: dict[str, Any]) -> list[StreamChunk]: ...
 
+    def outcome(self, event: dict[str, Any]) -> str | None:
+        """The finish reason in an event that `feed` could not read, where an API sends it along
+        with content: how a reply ended matters even when a piece of it is lost."""
+        return None
+
     def state(self) -> Any:
         """Data the provider needs back on the next request (e.g. signed reasoning), or None."""
         return None

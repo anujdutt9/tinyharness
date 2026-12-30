@@ -80,6 +80,24 @@ class ReasoningState:
     owner: str  # "provider:model" that produced it
     data: Any
 
+    def naming(self, calls: list[ToolCall], replaced: set[str]) -> ReasoningState | None:
+        """This data with its tool calls under the ids that `calls`, the same ones in the same
+        order, have now; `replaced` are ids no longer used. The rest stays as it is: a signature
+        covers the reasoning, not the ids. None if the two can't be matched up."""
+        if isinstance(self.data, dict):  # chat: reasoning only, which may refer to a call
+            details = self.data.get("reasoning_details") or []
+            return None if any(d.get("id") in replaced for d in details) else self
+        items = self.data if isinstance(self.data, list) else []
+        saved = [i for i in items if isinstance(i, dict) and i.get("type") in ("tool_use", "function_call")]
+        keys = ["call_id" if "call_id" in item else "id" for item in saved]
+        ids = [item.get(key) for item, key in zip(saved, keys, strict=True)]
+        if len(set(ids)) == len(ids) and set(ids) <= {c.id for c in calls}:
+            return self
+        if [item.get("name") for item in saved] != [c.name for c in calls]:
+            return None
+        renamed = {id(item): {**item, key: c.id} for item, key, c in zip(saved, keys, calls, strict=True)}
+        return ReasoningState(self.owner, [renamed.get(id(item), item) for item in items])
+
 
 @dataclass
 class Message:
