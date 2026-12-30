@@ -3,6 +3,7 @@
 import base64
 import http.server
 import json
+import os
 import threading
 
 import pytest
@@ -58,7 +59,9 @@ def test_langfuse_needs_only_its_url_and_two_keys(monkeypatch, backend, capsys):
     assert telemetry.traces_endpoint() == f"{backend.url}/api/public/otel/v1/traces"
     assert backend.got[0][0]["x-langfuse-ingestion-version"] == "4"
     assert "sk-lf-good" not in capsys.readouterr().out
-    assert auth_path().stat().st_mode & 0o077 == 0
+    # Windows reports DOS read-only semantics through st_mode, rather than POSIX access bits.
+    if os.name != "nt":
+        assert auth_path().stat().st_mode & 0o077 == 0
     with pytest.raises(SystemExit):
         run_trace(["disconnect"])
     assert telemetry.traces_endpoint() == ""

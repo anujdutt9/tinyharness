@@ -28,6 +28,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "trace"
 
 
 def test_report_calculations_keep_attempts_windows_and_overlapping_work_separate():
+    """Seen in Windows CI: Node's stdin needs UTF-8 for the report's Unicode labels."""
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node is needed to verify the offline report's JavaScript calculations")
@@ -70,7 +71,7 @@ def test_report_calculations_keep_attempts_windows_and_overlapping_work_separate
       assert.equal(problemsOf([launched], []).length, 1);
     """
     stub = "const document = {getElementById: () => ({textContent: '{\"records\": []}'})};\n"
-    subprocess.run([node, "-"], input=stub + script + checks, text=True, check=True)
+    subprocess.run([node, "-"], input=stub + script + checks, encoding="utf-8", check=True)
 
 
 def test_trace_list_indexes_sessions_across_projects_without_reading_content(tmp_path, monkeypatch, capsys):
@@ -276,7 +277,7 @@ def _viewer_checks(checks):
     script = render_trace([], "x").split("<script>\n", 1)[1].split("const run = parseRun(records);", 1)[0]
     stub = "const document = {getElementById: () => ({textContent: '{\"records\": []}'})};\n"
     program = stub + script + 'const assert = require("node:assert/strict");\n' + checks
-    subprocess.run([node, "-"], input=program, text=True, check=True)
+    subprocess.run([node, "-"], input=program, encoding="utf-8", check=True)
 
 
 def test_report_puts_the_failure_that_mattered_before_the_one_the_run_got_past():
