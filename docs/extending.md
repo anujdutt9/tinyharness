@@ -129,11 +129,32 @@ def guard(event, payload):
 SessionOptions(hooks=[Hook(event="PreToolUse", type="python", callable=guard)])
 ```
 
+## Finding the trace of one answer
+
+A chat app can store two IDs with each reply it shows, then open the exact trace when someone
+reports a bad answer:
+
+```python
+async for event in session.run(message):
+    if isinstance(event, Done):
+        save(conversation=session.id, turn=event.turn_id, trace=event.trace_id)
+```
+
+`trace_id` is the one to look up in a tracing tool: they can all open a trace by its ID. It is
+empty when export is off. After a cancelled turn, read `session.trace_id`.
+
+`tinyharness trace show CONVERSATION --call TURN` opens the report at that turn. In a tracing
+backend they are `gen_ai.conversation.id` and `tinyharness.turn.id`. A turn that is cancelled or
+raises has no `Done`: read `session.ctx.turn_id` instead. Neither ID says who the user is; keep
+that link in your app.
+
 ## Post-turn evaluators
 
 SDK hosts can attach observational evaluators. They run after the agent loop has completed
 but before the final `Done` event reaches the SDK consumer. Each receives a deep-copied
 message snapshot and writes its return value to the session JSONL as an `evaluation` event.
+With trace export on, the numbers and booleans in it are exported too: `score` (or `passed`)
+as the evaluation's score, the rest under their own names.
 Each evaluator has a 30-second default timeout; a failure or timeout is logged and never
 changes the task's answer or history. Set a shorter bound with `evaluator_timeout`.
 

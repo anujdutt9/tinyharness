@@ -577,7 +577,7 @@ class Renderer:
             waiting := next((item for item in self._running if not item.started), None)
         ):
             waiting.started = time.monotonic()
-        glyph, right, under = self._outcome(tool, self._relative(result.output), result.is_error)
+        glyph, right, under = self._outcome(tool, self._relative(result.output), result.is_error, result)
         children = self._children(tool) if tool.name in ("Agent", "Team") else []
         if children:  # finished agents fold into their call's row: what they used, not a line each
             right = _agents_summary(children, single=tool.name == "Agent")
@@ -590,7 +590,9 @@ class Renderer:
             )
         lines: list[RenderableType] = [self._row(glyph, tool, right)]
         preview = (
-            [] if tool.summed_up else self._preview(tool, self._relative(result.output), result.is_error)
+            []
+            if tool.summed_up
+            else self._preview(tool, self._relative(result.output), result.is_error, result)
         )
         if preview:
             under = None  # the preview already shows the line that would go here
@@ -607,7 +609,9 @@ class Renderer:
             lines.append(self._agent_line(child, last=i == len(failed) - 1, glyph=Text(FAILED, style="err")))
         self._rows(Group(*lines))
 
-    def _preview(self, tool: _RunningTool, output: str, is_error: bool) -> list[Text]:
+    def _preview(
+        self, tool: _RunningTool, output: str, is_error: bool, result: ToolResult | None = None
+    ) -> list[Text]:
         """The first few lines of a command's or search's output (the last few, when a
         command failed: that's where the error is), then how many more there are."""
         if tool.name not in _PREVIEWED or output == _REJECTED or output.startswith("denied by"):
@@ -627,8 +631,13 @@ class Renderer:
             return []
         if _sandbox_block(tool, output):
             return []  # the row names what was blocked; the traceback is for the model
-        ended_nonzero = bool(_EXIT_CODE.search(output))
-        failed = is_error or bool(_TIMEOUT.search(output))
+        command = result.command_status if result else None
+        ended_nonzero = command == "failed" if command is not None else bool(_EXIT_CODE.search(output))
+        failed = is_error or (
+            command in ("timeout", "stopped_early", "unknown")
+            if command is not None
+            else bool(_TIMEOUT.search(output))
+        )
         failed = failed or bool(
             ended_nonzero
             and ((_is_test_command(tool) and not _tests_passed(output)) or _BUILD_FAILED.search(output))
@@ -656,7 +665,9 @@ class Renderer:
         self._finished_agents = [a for a in self._finished_agents if a not in mine]
         return mine
 
-    def _outcome(self, tool: _RunningTool, output: str, is_error: bool) -> tuple[Text, Text, Text | None]:
+    def _outcome(
+        self, tool: _RunningTool, output: str, is_error: bool, result: ToolResult | None = None
+    ) -> tuple[Text, Text, Text | None]:
         """(status glyph, what came of it, an optional line underneath)."""
         name, text = tool.name, output.strip()
         if output == _REJECTED:
@@ -698,30 +709,49 @@ class Renderer:
             self._count_edit(tool, int(m.group(1)), 0)
             return ok, _diff_stat(int(m.group(1)), 0), None
         if name == "Bash":
-            return self._bash_outcome(tool, text)
+            return self._bash_outcome(tool, text, result)
         if name == "Read":
             return ok, Text(f"{len(text.splitlines())} lines", style="muted"), None
         if name in ("Agent", "Team"):
             return ok, Text(), None
         return ok, Text(ellipsize(_brief(name, text), 50), style="muted"), None
 
-    def _bash_outcome(self, tool: _RunningTool, text: str) -> tuple[Text, Text, Text | None]:
+    def _bash_outcome(
+        self, tool: _RunningTool, text: str, result: ToolResult | None = None
+    ) -> tuple[Text, Text, Text | None]:
         lines = [line for line in text.splitlines() if line.strip() and not line.startswith("(")]
         last = lines[-1].strip() if lines else ""
         is_test = _is_test_command(tool)
-        if moved := _MOVED.search(text):
+        command = result.command_status if result else None
+        moved = _MOVED.search(text)
+        if command == "background" or (command is None and moved):
             # Seen in review: a command that hit its timeout and kept running as a job showed
             # "✓ Bash … 5s", as if it had finished.
             return (
                 Text("·", style="subtle"),
-                Text(f"running in the background as {moved.group(1)}", style="muted"),
+                Text(
+                    f"running in the background as {moved.group(1)}"
+                    if moved
+                    else "running in the background",
+                    style="muted",
+                ),
                 None,
             )
-        if _TIMEOUT.search(text):
+        if command == "timeout" or (command is None and _TIMEOUT.search(text)):
             if is_test:
                 self._turn.tests_passed = False
             return Text(FAILED, style="err"), Text("timed out", style="warn"), None
-        if m := _EXIT_CODE.search(text):
+        if command == "unknown":
+            if is_test:
+                self._turn.tests_passed = False
+            return Text(FAILED, style="err"), Text("exit code unknown", style="warn"), None
+        if command == "stopped_early":
+            if is_test:
+                self._turn.tests_passed = False
+            return Text(FAILED, style="err"), Text("stopped early", style="warn"), None
+        m = _EXIT_CODE.search(text) if command is None else None
+        if command == "failed" or m:
+            code = result.exit_code if command is not None and result else int(m.group(1)) if m else None
             if blocked := _sandbox_block(tool, text):
                 # The sandbox did its job; nothing crashed. The model has the full output.
                 protected = blocked.group(1) == "protected_path"
@@ -756,7 +786,7 @@ class Renderer:
             # The Bash tool completed normally and gave the model the exact subprocess
             # result. A nonzero child status is useful evidence, not a harness crash.
             under = Text(ellipsize(last, 200), style="muted") if last else None
-            return Text("·", style="subtle"), Text(f"exit {m.group(1)}", style="muted"), under
+            return Text("·", style="subtle"), Text(f"exit {code}", style="muted"), under
         if is_test and _RAN_TESTS.search(text) and not _tests_passed(text):
             # Seen live: Sonnet ran `pytest -q 2>&1 | tail -5`, which exits 0 after a failure,
             # and the row said "3 passed" in green over "1 failed, 3 passed".
@@ -1066,7 +1096,10 @@ class Renderer:
                 return f"Preparing {name}"
 
     def _usage(self) -> Usage:
-        return Usage() + self.meter.total if self.meter is not None else Usage()
+        if self.meter is None:
+            return Usage()
+        total = self.meter.total
+        return Usage(total.input, total.cached, total.output, total.cost, total.reported)
 
     def _done(self, reason: str) -> None:
         if reason == "max_steps":

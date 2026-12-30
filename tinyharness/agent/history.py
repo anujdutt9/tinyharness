@@ -92,19 +92,29 @@ class Message:
             d["tool_call_id"] = self.tool_call_id
         return d
 
+    @property
+    def saved_content(self) -> str | None:
+        """The text the session log keeps: `content`, unless the loop marked it as not to be
+        saved (a credential file's contents), which holds after compaction shortens it too."""
+        return self.meta.get("saved_as", self.content)
+
     def to_record(self) -> dict[str, Any]:
-        """Everything, losslessly, for the session log (see agent/sessionlog.py)."""
+        """Everything needed to resume, for the session log (see agent/sessionlog.py)."""
         return {
             "id": self.id,
             "role": self.role,
-            "content": self.content,
+            "content": self.saved_content,
             "tool_calls": [
                 {"id": tc.id, "name": tc.name, "arguments": tc.arguments} for tc in self.tool_calls
             ],
             "tool_call_id": self.tool_call_id,
             "state": {"owner": self.state.owner, "data": self.state.data} if self.state else None,
             "meta": self.meta,
-            "images": [{"media_type": i.media_type, "data": i.data, "name": i.name} for i in self.images],
+            "images": [
+                {"media_type": i.media_type, "data": i.data, "name": i.name}
+                for i in self.images
+                if "saved_as" not in self.meta
+            ],
         }
 
     @classmethod
@@ -150,10 +160,10 @@ class History:
     def to_dicts(self) -> list[dict[str, Any]]:
         return [m.to_dict() for m in self.messages]
 
-    def repair(self, placeholder: str = INTERRUPTED) -> int:
+    def repair(self, placeholder: str = INTERRUPTED, *, source: str = "interruption") -> int:
         """Make the stored history valid again after a turn was cut short (Ctrl-C mid tool
         call, a crash): see `well_formed`. Returns the number of placeholder results added."""
-        self.messages, added = well_formed(self.messages, placeholder=placeholder)
+        self.messages, added = well_formed(self.messages, placeholder=placeholder, source=source)
         return added
 
 
@@ -176,7 +186,14 @@ def without_images(messages: list[Message]) -> list[Message]:
             "Inform the user, or check another way.]"
             for image in m.images
         ]
-        out.append(dataclasses.replace(m, images=[], content="\n".join(filter(None, [m.content, *notes]))))
+        out.append(
+            dataclasses.replace(
+                m,
+                images=[],
+                content="\n".join(filter(None, [m.content, *notes])),
+                meta={**m.meta, "images_omitted": len(m.images)},
+            )
+        )
     return out
 
 
@@ -186,6 +203,7 @@ def well_formed(
     placeholder: str = MISSING_RESULT,
     valid_id: re.Pattern[str] | None = None,
     owner: str = "",
+    source: str = "request",
 ) -> tuple[list[Message], int]:
     """`messages` in the shape every provider accepts, without changing `messages` itself:
 
@@ -203,12 +221,27 @@ def well_formed(
     """
     out: list[Message] = []
     pending: list[ToolCall] = []  # the latest assistant message's calls, not yet answered
+    assistant_id = ""
     added = 0
 
     def answer_pending() -> None:
         nonlocal added
         for call in pending:
-            out.append(Message(role="tool", tool_call_id=call.id, content=placeholder))
+            out.append(
+                Message(
+                    role="tool",
+                    tool_call_id=call.id,
+                    content=placeholder,
+                    meta={
+                        "synthetic": {
+                            "reason": "missing_result",
+                            "source": source,
+                            "assistant_id": assistant_id,
+                            "original_tool_call_id": call.id,
+                        }
+                    },
+                )
+            )
             added += 1
         pending.clear()
 
@@ -225,6 +258,7 @@ def well_formed(
         out.append(m)
         if m.role == "assistant":
             pending = list(m.tool_calls)
+            assistant_id = m.id
     answer_pending()
     if valid_id is not None:
         echoed = {c.id for m in out if m.state is not None and m.state.owner == owner for c in m.tool_calls}
@@ -239,9 +273,13 @@ def _echoed(m: Message, ids: set[str]) -> bool:
 def _with_valid_ids(m: Message, valid: re.Pattern[str]) -> Message:
     if m.tool_calls and not all(valid.fullmatch(c.id) for c in m.tool_calls):
         calls = [ToolCall(_valid_id(c.id, valid), c.name, c.arguments) for c in m.tool_calls]
-        return dataclasses.replace(m, tool_calls=calls)
+        changes = {old.id: new.id for old, new in zip(m.tool_calls, calls, strict=True) if old.id != new.id}
+        return dataclasses.replace(m, tool_calls=calls, meta={**m.meta, "tool_id_changes": changes})
     if m.tool_call_id and not valid.fullmatch(m.tool_call_id):
-        return dataclasses.replace(m, tool_call_id=_valid_id(m.tool_call_id, valid))
+        call_id = _valid_id(m.tool_call_id, valid)
+        return dataclasses.replace(
+            m, tool_call_id=call_id, meta={**m.meta, "tool_id_changes": {m.tool_call_id: call_id}}
+        )
     return m
 
 

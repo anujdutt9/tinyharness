@@ -1,0 +1,122 @@
+[
+  {
+    "model": "anthropic/claude-sonnet-5.6",
+    "case": "failure",
+    "level": "full",
+    "turn": 1,
+    "trace": "6f8cce92194ad5d0595e001b47d094af",
+    "expected_spans": 7,
+    "elapsed_ms": 2379,
+    "after_done_ms": 245,
+    "tokens": 16416,
+    "cost_usd": 0.0219186,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true,
+      "exit": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "command failure": true
+    },
+    "observations": 7,
+    "session": "1798573910-0f27351e"
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.6",
+    "case": "retry",
+    "level": "full",
+    "turn": 1,
+    "trace": "2e7badbfb170ddd0f8f6956722a05a92",
+    "expected_spans": 4,
+    "elapsed_ms": 2661,
+    "after_done_ms": 225,
+    "tokens": 8135,
+    "cost_usd": 0.020358,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true,
+      "503 then success": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "recovery": true
+    },
+    "observations": 4,
+    "session": "1798573913-228224bd"
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.6",
+    "case": "nested",
+    "level": "full",
+    "turn": 1,
+    "trace": "e5c07dd01f91c19bd68b0fc2a26732db",
+    "expected_spans": 14,
+    "elapsed_ms": 5006,
+    "after_done_ms": 282,
+    "tokens": 19989,
+    "cost_usd": 0.0283362,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true,
+      "sidechain": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "agent tool parent": true
+    },
+    "observations": 14,
+    "session": "1798573915-00325294"
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.6",
+    "case": "cancel",
+    "level": "full",
+    "turn": 1,
+    "trace": "c0dab6f36c131d0aa100ad0db1efe7ad",
+    "expected_spans": 5,
+    "elapsed_ms": 1719,
+    "after_done_ms": null,
+    "tokens": 8223,
+    "cost_usd": 0.0212005,
+    "checks": {
+      "real reply": true,
+      "answer": true,
+      "local usage": true,
+      "interrupted": true
+    },
+    "stored_checks": {
+      "unique tree": true,
+      "usage": true,
+      "root input": true,
+      "root output": true,
+      "model content": true,
+      "attempts": true,
+      "duration": true,
+      "cancelled once": true
+    },
+    "observations": 5,
+    "session": "1798573920-d6fa3aff"
+  }
+]

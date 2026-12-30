@@ -232,9 +232,14 @@ async def test_sandbox_runtime_really_confines_files_and_credentials(tmp_path):
     }
     for path, value in secrets.items():
         path.write_text(value)
+    scratch = tmp_path / "session"
+    lookalike = root / "pytest-of-user" / "auth.json"
+    lookalike.parent.mkdir()
+    lookalike.write_text("PROJECT_AUTH_SECRET")
+    secrets[lookalike] = "PROJECT_AUTH_SECRET"
     tool = BashTool(
         SandboxRuntime(tmp_path / "settings"),
-        SandboxPolicy.for_project(root),
+        SandboxPolicy.for_project(root, scratch=scratch),
     )
 
     assert await call(tool, {"command": "touch inside"}, make_ctx(root)) == "(no output)"
@@ -248,12 +253,20 @@ async def test_sandbox_runtime_really_confines_files_and_credentials(tmp_path):
 
 @needs_srt
 async def test_sandbox_runtime_really_blocks_unlisted_network(tmp_path):
+    """Seen live: a Python traceback reprinted the marker from the source line."""
     root = tmp_path / "project"
     root.mkdir()
-    script = "import socket; socket.create_connection(('1.1.1.1', 443), timeout=3); print('LEAKED')"
+    script = """import socket
+try:
+    socket.create_connection(('1.1.1.1', 443), timeout=3)
+except OSError as error:
+    print('blocked:', type(error).__name__)
+    raise SystemExit(1)
+print('connected')
+"""
     tool = BashTool(SandboxRuntime(tmp_path / "settings"), SandboxPolicy.for_project(root))
     out = await call(tool, {"command": f'{sys.executable} -c "{script}"'}, make_ctx(root))
-    assert "LEAKED" not in out and "exit code" in out
+    assert "blocked:" in out and "connected" not in out and "exit code 1" in out
 
 
 def test_extra_write_dirs_are_protected_like_the_project(tmp_path):

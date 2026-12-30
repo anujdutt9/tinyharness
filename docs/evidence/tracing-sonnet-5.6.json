@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-29",
+  "tinyharness": "0.1.4",
+  "python": "3.13.2",
+  "platform": "Darwin arm64",
+  "model": "anthropic/claude-sonnet-5.6",
+  "server": "openrouter",
+  "mlflow": true,
+  "passed": true,
+  "test_prices_per_million_tokens": null,
+  "runs": [
+    {
+      "seconds": 15.5,
+      "task_solved": true,
+      "spans": 34,
+      "batches": 6,
+      "model_calls": 8,
+      "http_requests": 9,
+      "tools_run": 7,
+      "input_tokens": {
+        "server": 47870,
+        "trace": 47870
+      },
+      "output_tokens": {
+        "server": 1120,
+        "trace": 1120
+      },
+      "cost": {
+        "expected": 0.044264,
+        "trace": 0.044264,
+        "billed": 0.044264
+      },
+      "checks": {
+        "every batch is valid OTLP": true,
+        "every span sent once": true,
+        "no span is missing its parent": true,
+        "every model reply has its span": true,
+        "token counts match on every call": true,
+        "adding up the whole trace gives the real totals": true,
+        "cost matches": true,
+        "every HTTP request has its span": true,
+        "the refused request is marked 503": true,
+        "every tool that ran has its span": true,
+        "the failed read is marked as an error": true,
+        "the subagent sits under its Agent call": true,
+        "the evaluator's result is there": true,
+        "no file text, codename or task text was exported": true,
+        "cost matches the provider's billing record": true,
+        "the API key was not exported or logged": true,
+        "MLflow accepted every batch": true,
+        "MLflow stored every span": true,
+        "MLflow's own totals match": true
+      },
+      "invalid": []
+    },
+    {
+      "seconds": 14.0,
+      "task_solved": true,
+      "spans": 36,
+      "batches": 5,
+      "model_calls": 8,
+      "http_requests": 9,
+      "tools_run": 8,
+      "input_tokens": {
+        "server": 56271,
+        "trace": 56271
+      },
+      "output_tokens": {
+        "server": 1124,
+        "trace": 1124
+      },
+      "cost": {
+        "expected": 0.044613,
+        "trace": 0.044613,
+        "billed": 0.044613
+      },
+      "checks": {
+        "every batch is valid OTLP": true,
+        "every span sent once": true,
+        "no span is missing its parent": true,
+        "every model reply has its span": true,
+        "token counts match on every call": true,
+        "adding up the whole trace gives the real totals": true,
+        "cost matches": true,
+        "every HTTP request has its span": true,
+        "the refused request is marked 503": true,
+        "every tool that ran has its span": true,
+        "the failed read is marked as an error": true,
+        "the subagent sits under its Agent call": true,
+        "the evaluator's result is there": true,
+        "no file text, codename or task text was exported": true,
+        "cost matches the provider's billing record": true,
+        "the API key was not exported or logged": true,
+        "MLflow accepted every batch": true,
+        "MLflow stored every span": true,
+        "MLflow's own totals match": true
+      },
+      "invalid": []
+    },
+    {
+      "seconds": 12.3,
+      "task_solved": true,
+      "spans": 38,
+      "batches": 5,
+      "model_calls": 9,
+      "http_requests": 10,
+      "tools_run": 8,
+      "input_tokens": {
+        "server": 57907,
+        "trace": 57907
+      },
+      "output_tokens": {
+        "server": 932,
+        "trace": 932
+      },
+      "cost": {
+        "expected": 0.042196,
+        "trace": 0.042196,
+        "billed": 0.042196
+      },
+      "checks": {
+        "every batch is valid OTLP": true,
+        "every span sent once": true,
+        "no span is missing its parent": true,
+        "every model reply has its span": true,
+        "token counts match on every call": true,
+        "adding up the whole trace gives the real totals": true,
+        "cost matches": true,
+        "every HTTP request has its span": true,
+        "the refused request is marked 503": true,
+        "every tool that ran has its span": true,
+        "the failed read is marked as an error": true,
+        "the subagent sits under its Agent call": true,
+        "the evaluator's result is there": true,
+        "no file text, codename or task text was exported": true,
+        "cost matches the provider's billing record": true,
+        "the API key was not exported or logged": true,
+        "MLflow accepted every batch": true,
+        "MLflow stored every span": true,
+        "MLflow's own totals match": true
+      },
+      "invalid": []
+    }
+  ],
+  "killed_run": {
+    "tool_was_running": true,
+    "spans_received_before_kill": 3,
+    "names": [
+      "chat anthropic/claude-sonnet-5.6",
+      "tinyharness.attempt",
+      "tinyharness.permission"
+    ]
+  },
+  "overhead": null
+}

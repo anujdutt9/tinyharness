@@ -26,6 +26,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, Generic, Literal, TypeVar
 from pydantic import BaseModel, ConfigDict, PrivateAttr, model_validator
 
 from tinyharness.agent.history import Image
+from tinyharness.events import CommandStatus
+from tinyharness.jobs import JobStatus
 from tinyharness.llm.types import ToolSpec
 from tinyharness.llm.usage import UsageMeter
 
@@ -63,11 +65,19 @@ class ToolOutput:
         Images returned to the model.
     artifacts : list[ArtifactRef]
         Files or URLs presented to the user by the harness UI, not sent to the model.
+    command_status : CommandStatus | None
+        Actual process outcome for a command tool; independent of whether the tool raised.
+    exit_code : int | None
+        Process exit code, including zero; absent if no final exit was observed.
     """
 
     text: str
     images: list[Image] = field(default_factory=list)
     artifacts: list[ArtifactRef] = field(default_factory=list)
+    command_status: CommandStatus | None = None
+    exit_code: int | None = None
+    job_id: str | None = None
+    job_status: JobStatus | None = None
 
 
 class ToolError(Exception):
@@ -142,6 +152,7 @@ class ToolContext:
     # model to supply these: the session sets them itself.
     session_id: str = ""
     turn_id: str = ""
+    otel_trace_id: str = ""
     # This agent's background jobs (tinyharness/jobs.py). None: commands only run in the
     # foreground, and a timeout kills them.
     jobs: JobScope | None = None

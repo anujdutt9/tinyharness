@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-29",
+  "tinyharness": "0.1.4",
+  "python": "3.13.2",
+  "platform": "Darwin arm64",
+  "model": "qwen3.5:9b",
+  "server": "local",
+  "mlflow": true,
+  "passed": true,
+  "test_prices_per_million_tokens": {
+    "input": 2.0,
+    "output": 10.0,
+    "cached": 0.5
+  },
+  "runs": [
+    {
+      "seconds": 145.9,
+      "task_solved": true,
+      "spans": 38,
+      "batches": 10,
+      "model_calls": 10,
+      "meter": {
+        "calls": 10,
+        "input": 47760,
+        "output": 871,
+        "cost": 0.056959
+      },
+      "experiment": "2",
+      "trace_id": "tr-88db585df891ca9293156823a67de7df",
+      "http_requests": 11,
+      "tools_run": 7,
+      "input_tokens": {
+        "server": 47760,
+        "trace": 47760
+      },
+      "output_tokens": {
+        "server": 871,
+        "trace": 871
+      },
+      "cost": {
+        "expected": 0.056959,
+        "trace": 0.056959,
+        "billed": null
+      },
+      "checks": {
+        "one end per logical call": true,
+        "one end per attempt": true,
+        "one usage record per call": true,
+        "meter matches provider calls": true,
+        "meter matches provider tokens": true,
+        "meter matches expected cost": true,
+        "every batch is valid OTLP": true,
+        "every span sent once": true,
+        "no span is missing its parent": true,
+        "every model reply has its span": true,
+        "token counts match on every call": true,
+        "adding up the whole trace gives the real totals": true,
+        "cost matches": true,
+        "every HTTP request has its span": true,
+        "the refused request is marked 503": true,
+        "every tool that ran has its span": true,
+        "the failed read is marked as an error": true,
+        "the subagent sits under its Agent call": true,
+        "the evaluator's result is there": true,
+        "no file text, codename or task text was exported": true,
+        "MLflow accepted every batch": true,
+        "MLflow stored every span": true,
+        "MLflow's own totals match": true
+      },
+      "invalid": []
+    }
+  ],
+  "killed_run": {
+    "tool_was_running": true,
+    "spans_received_before_kill": 3,
+    "names": [
+      "chat qwen3.5:9b",
+      "tinyharness.attempt",
+      "tinyharness.permission"
+    ]
+  },
+  "overhead": null
+}

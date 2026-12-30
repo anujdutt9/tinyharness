@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import Field
 
 from tinyharness.jobs import Job, JobScope, duration
-from tinyharness.tools.base import Tool, ToolContext, ToolError, ToolInput
+from tinyharness.tools.base import Tool, ToolContext, ToolError, ToolInput, ToolOutput
 from tinyharness.tools.bash import sandbox_notes
 
 WAIT_HEAD = 5_000  # new output shown from the start...
@@ -56,7 +56,7 @@ class JobTool(Tool[JobInput]):
         until = f", until {args.until!r}" if args.until else ""
         return f"Job(wait {args.id}{until}, {args.timeout}s)"
 
-    async def run(self, args: JobInput, ctx: ToolContext) -> str:
+    async def run(self, args: JobInput, ctx: ToolContext) -> ToolOutput:
         """Run a wait or stop action against an agent-owned job."""
         jobs = ctx.jobs
         if jobs is None:
@@ -164,7 +164,7 @@ def _take_new(job: Job) -> str:
     return text
 
 
-def _report(job: Job, text: str, outcome: str) -> str:
+def _report(job: Job, text: str, outcome: str) -> ToolOutput:
     body = text.rstrip() or "(no new output)"
     # The same advice Bash gives in the foreground: a server that can't bind localhost in the
     # sandbox needs network_host='localhost', not a different command (seen live: a model gave up).
@@ -177,7 +177,12 @@ def _report(job: Job, text: str, outcome: str) -> str:
         sandbox_backend=job.sandbox_backend,
     )
     # The outcome goes last, as with Bash: that's where the CLI and the model look for it.
-    return f"{body}{hints}\n(job {job.id} {job.describe()}: {job.short_command(60)} · {outcome})"
+    return ToolOutput(
+        f"{body}{hints}\n(job {job.id} {job.describe()}: {job.short_command(60)} · {outcome})",
+        job_id=job.id,
+        job_status=job.status,
+        exit_code=job.code,
+    )
 
 
 def _unknown(job_id: str, jobs: JobScope) -> str:

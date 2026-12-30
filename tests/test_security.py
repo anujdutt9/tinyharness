@@ -162,7 +162,7 @@ def test_session_logs_mask_credentials_but_keep_reasoning_intact(tmp_path, monke
     assert pasted not in text and "sk-configured0123456789abcdef" not in text and saved not in text
     assert "[REDACTED API KEY]" in text and "[REDACTED OPENAI_API_KEY]" in text
     last = json.loads(text.splitlines()[-1])
-    assert last["schema"] == 1 and last["session"] == "s1"
+    assert last["schema"] == 2 and last["session"] == "s1"
     assert last["harness_version"]
     assert {"turn", "step", "agent", "model_call", "routing_decision", "tool_call"} <= last.keys()
     assert last["message"]["state"]["data"]["sig"] == blob  # resuming must send it back unchanged
@@ -188,3 +188,21 @@ def test_existing_log_directories_are_made_private(tmp_path):
 @pytest.mark.parametrize("path", ["/home/me/.tinyharness/auth.json", "project/auth.json"])
 def test_key_files_named_auth_json_are_secret(path):
     assert is_secret_path(path)
+
+
+def test_trace_redaction_reads_credentials_once_per_record_and_observes_rotation(monkeypatch):
+    from tinyharness.agent import transcript
+
+    seen = []
+    original = transcript.known_secrets
+
+    def snapshot(extra):
+        seen.append(1)
+        return original(extra)
+
+    monkeypatch.setattr(transcript, "known_secrets", snapshot)
+    for value in ("a-secret-value-123", "different-value-456"):
+        monkeypatch.setenv("TEST_API_KEY", value)
+        record = transcript.redact_record({"nested": [value, {"state": value, "images": [value]}]})
+        assert value not in repr(record)
+    assert len(seen) == 2

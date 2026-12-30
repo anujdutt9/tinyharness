@@ -47,6 +47,11 @@ Each was a real failure; each has tests. A change that weakens one needs a reaso
    generically, never with provider-specific workarounds.
 
 ## How to change things
+- Treat TinyHarness as production software. Verify changes through normal entry points,
+  including failures, cancellation, upgrades and documented defaults where relevant.
+  Keep examples reproducible and review published evidence for sensitive data.
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branch names, PR titles and descriptions,
+  and release notes. Use the PR template when drafting.
 - Fix the cause, from first principles; prefer removing a mechanism to adding one more.
   Before adding a special case, look for the existing mechanism it belongs in.
 - Every fix gets a regression test named for the behavior; for a failure seen in real
@@ -63,6 +68,16 @@ Each was a real failure; each has tests. A change that weakens one needs a reaso
   for what tinyharness does differently.
 - Verify with a real model before calling an agent-behavior change done: the test suite
   uses scripted models and can't show how a real one reacts.
+
+## Evidence
+- A user-visible feature ships with proof in `docs/evidence/<feature>.md`: how it works, how
+  it was tested, results, and what wasn't tested. Link it from the PR and the release notes.
+- Measure what matters for that feature (correctness, cost, tokens, time) on a real model and
+  compare with the last release, the feature turned off, or another tool. Say how many runs.
+- Check against something tinyharness didn't produce (the provider's own reply, the file on
+  disk), and make sure the check fails on a broken version.
+- Commit the script (`scripts/evidence/`) and its result file, so anyone can rerun it. No
+  prompts, paths or keys from real sessions in either.
 
 ## Lessons
 <!-- When corrected, add "When X, do Y". Newest first; delete what no longer applies. -->

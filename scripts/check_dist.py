@@ -21,6 +21,7 @@ REQUIRED = [
     "tinyharness/prompts/classifier.md",
     "tinyharness/prompts/agents/explore.md",
     "tinyharness/sandbox/srt.py",
+    "tinyharness/assets/trace.html",
 ]
 
 

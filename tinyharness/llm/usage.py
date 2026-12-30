@@ -17,8 +17,10 @@ it's actually known.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any
+
+COUNTS = ("input", "cached", "output", "cache_write", "reasoning")
 
 
 @dataclass
@@ -27,14 +29,37 @@ class Usage:
     cached: int = 0
     output: int = 0
     cost: float | None = None  # dollars, when known
+    # Provider events are often partial. Runtime callers that construct Usage directly mean
+    # all three token counters are known; read_usage fills this set so telemetry can keep a
+    # missing provider field unknown instead of silently turning it into zero.
+    reported: frozenset[str] = field(
+        default=frozenset({"input", "cached", "output"}), compare=False, repr=False
+    )
+    # Parts of the counters above, for the trace only: tokens of `input` written to the
+    # cache, and tokens of `output` spent on reasoning.
+    cache_write: int = 0
+    reasoning: int = 0
+
+    def known(self, field: str) -> bool:
+        """Whether a normalized field was reported, or supplied directly by a caller."""
+        return field in self.reported
 
     @property
     def tokens(self) -> int:
         return self.input + self.cached + self.output
 
     def __add__(self, other: Usage) -> Usage:
-        cost = None if self.cost is None and other.cost is None else (self.cost or 0) + (other.cost or 0)
-        return Usage(self.input + other.input, self.cached + other.cached, self.output + other.output, cost)
+        cost = self.cost + other.cost if self.cost is not None and other.cost is not None else None
+        reported = self.reported & other.reported
+        return Usage(
+            self.input + other.input,
+            self.cached + other.cached,
+            self.output + other.output,
+            cost,
+            reported,
+            self.cache_write + other.cache_write,
+            self.reasoning + other.reasoning,
+        )
 
 
 @dataclass(frozen=True)
@@ -55,28 +80,49 @@ def read_usage(event: dict[str, Any], so_far: Usage | None) -> Usage | None:
     raw = _find(event)
     if raw is None:
         return so_far
-    usage = so_far or Usage()
-    cache_read = _int(raw, "cache_read_input_tokens", "cached_tokens", "total_cached_tokens") or _int(
-        raw.get("input_tokens_details") or raw.get("prompt_tokens_details") or {}, "cached_tokens"
-    )
+    usage = so_far or Usage(reported=frozenset())
+    reported = set(usage.reported)
+    details_in = raw.get("input_tokens_details") or raw.get("prompt_tokens_details") or {}
+    cache_read = _int(raw, "cache_read_input_tokens", "cached_tokens", "total_cached_tokens")
+    if cache_read is None:
+        cache_read = _int(details_in, "cached_tokens")
+    details_out = raw.get("output_tokens_details") or raw.get("completion_tokens_details") or {}
     cache_write = _int(raw, "cache_creation_input_tokens")
+    if cache_write is None:
+        cache_write = _int(details_in, "cache_write_tokens")
+    if cache_write is not None:
+        usage.cache_write = cache_write
+        reported.add("cache_write")
+    reasoning = _int(details_out, "reasoning_tokens")
+    if reasoning is None:
+        reasoning = _int(raw, "total_thought_tokens")
+    if reasoning is not None:
+        usage.reasoning = reasoning
+        reported.add("reasoning")
     total_in = _int(raw, "input_tokens", "prompt_tokens", "total_input_tokens")
     out = _int(raw, "output_tokens", "completion_tokens", "total_output_tokens")
     if "cache_read_input_tokens" in raw or "cache_creation_input_tokens" in raw:
         # Anthropic: input_tokens excludes the cache; everyone else's includes it.
         if total_in is not None:
             usage.input = total_in + (cache_write or 0)
+            reported.add("input")
         if cache_read is not None:
             usage.cached = cache_read
+            reported.add("cached")
     else:
         if cache_read is not None:
             usage.cached = cache_read
+            reported.add("cached")
         if total_in is not None:
             usage.input = max(total_in - usage.cached, 0)
+            reported.add("input")
     if out is not None:
         usage.output = out  # cumulative in every API that repeats it
+        reported.add("output")
     if isinstance(raw.get("cost"), int | float):
         usage.cost = float(raw["cost"])  # OpenRouter reports what it charged
+        reported.add("cost")
+    usage.reported = frozenset(reported)
     return usage
 
 
@@ -125,10 +171,13 @@ class UsageMeter:
         self.last: Usage | None = None  # the latest call's usage, to see whether the cache is hitting
         self.cleared: tuple[Usage, int] | None = None  # (total, calls) at the last /clear
 
-    def add(self, usage: Usage) -> None:
-        self.total = self.total + usage
+    def add(self, usage: Usage, *, context: int | None = None) -> None:
+        if self.calls == 0:
+            self.total = replace(usage)
+        else:
+            self.total = self.total + usage
         self.calls += 1
-        self.contexts.append(usage.input + usage.cached)
+        self.contexts.append(usage.input + usage.cached if context is None else context)
         self.last = usage
         if usage.cost is None:
             self.unpriced += 1
@@ -136,7 +185,11 @@ class UsageMeter:
     def mark_clear(self) -> None:
         """The conversation was cleared. Totals stay (it's what the session spent);
         `since_clear` counts from here."""
-        self.cleared = (Usage() + self.total, self.calls)
+        total = self.total
+        self.cleared = (
+            Usage(total.input, total.cached, total.output, total.cost, total.reported),
+            self.calls,
+        )
 
     def since_clear(self) -> tuple[Usage, int] | None:
         """(usage, calls) since the last clear, or None if there hasn't been one."""

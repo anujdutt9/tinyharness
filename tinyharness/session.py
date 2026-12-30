@@ -33,8 +33,9 @@ from tinyharness import trust
 from tinyharness.agent import world
 from tinyharness.agent.compaction import SUMMARY_MARK, Compactor
 from tinyharness.agent.history import History, Image, Message, ToolCall
-from tinyharness.agent.loop import LoopDeps, record_usage, run_agent_loop, summary_notes
+from tinyharness.agent.loop import LoopDeps, run_agent_loop, summary_notes
 from tinyharness.agent.prompts import build_system_prompt, load_instructions
+from tinyharness.agent.request_trace import capture_content, observe_model_call, observe_turn
 from tinyharness.agent.sessionlog import (
     FileSessionStore,
     Replayed,
@@ -58,7 +59,7 @@ from tinyharness.llm.providers import DEFAULT_CONTEXT, Provider
 from tinyharness.llm.textcalls import recover_calls, repair_arguments
 from tinyharness.llm.tokens import count_tokens, estimate_tokens, model_counter
 from tinyharness.llm.types import Effort
-from tinyharness.llm.usage import Usage, UsageMeter
+from tinyharness.llm.usage import UsageMeter
 from tinyharness.paths import default_config_path, home_dir, move_legacy_state, project_dir, state_dir
 from tinyharness.permissions import (
     Decision,
@@ -579,7 +580,7 @@ class Session:
         self.log.seed(history, saved.todos)  # what's on disk; the changes below get logged
         answered = {m.tool_call_id for m in history.messages if m.role == "tool"}
         unfinished = sum(1 for m in history.messages for tc in m.tool_calls if tc.id not in answered)
-        history.repair(world.UNFINISHED)
+        history.repair(world.UNFINISHED, source="resume")
         report = world.check(
             history.messages,
             saved.every_message,
@@ -962,6 +963,11 @@ class Session:
         return self.ctx.usage
 
     @property
+    def trace_id(self) -> str:
+        """The latest turn's exported trace, also when it was cancelled; empty if export is off."""
+        return self.ctx.otel_trace_id
+
+    @property
     def mode(self) -> PermissionMode:
         return self.gate.mode
 
@@ -1119,6 +1125,21 @@ class Session:
         """Summarize the conversation now, keeping only the latest exchange as is (the
         automatic version runs when the context nears full). False if there was nothing to do,
         including when a short conversation's summary would be longer than the conversation."""
+        self._identify()
+        async with observe_turn(self.transcript, trace_id("turn"), self.history, self.ctx):
+            self.transcript.write("turn_start", kind="manual_compaction", content_capture=capture_content())
+            status = "failed"
+            try:
+                changed = await self._compact()
+                status = "completed"
+                return changed
+            except (asyncio.CancelledError, KeyboardInterrupt):
+                status = "interrupted"
+                raise
+            finally:
+                self.transcript.write("turn_complete", kind="manual_compaction", status=status)
+
+    async def _compact(self) -> bool:
         self.compactor.budget_cap(self.history)
         self.compactor.microcompact(self.history)
         before = list(self.history.messages)
@@ -1152,7 +1173,7 @@ class Session:
             self.transcript.close()
             self.id = _new_id()
             self.ctx.session_id = self.id
-            self.ctx.turn_id = ""
+            self.ctx.turn_id = self.ctx.otel_trace_id = ""
             self.transcript = self.store.writer(self.id)
             if isinstance(self.transcript, Transcript):
                 self.transcript.set_secrets(self.config.credential_values())
@@ -1192,6 +1213,7 @@ class Session:
         Event
             Model text, tool activity, usage, and the final turn outcome.
         """
+        user_input = prompt
         named = self.skills_named(prompt)
         self._activate_skill_requirements(named)
         if named:
@@ -1199,7 +1221,7 @@ class Session:
         for skill in named:
             yield SkillLoaded(skill.name, count_tokens(build_skill_prompt(skill)), "named")
         self._identify()
-        async for event in self._turn(prompt, images):
+        async for event in self._turn(prompt, images, user_input=user_input):
             yield event
 
     def skills_named(self, prompt: str) -> list[Skill]:
@@ -1238,9 +1260,12 @@ class Session:
         target = (self.workspace.root / Path(path).expanduser()).resolve()
         return next((s for s in self.skills.list() if s.source and s.source.resolve() == target), None)
 
-    async def _turn(self, prompt: str, images: Sequence[Image] = ()) -> AsyncGenerator[Event, None]:
+    async def _turn(
+        self, prompt: str, images: Sequence[Image] = (), *, user_input: str
+    ) -> AsyncGenerator[Event, None]:
         turn_id = trace_id("turn")
         self.ctx.turn_id = turn_id
+        self.ctx.otel_trace_id = ""
         turn_started = time.monotonic()
         if not self._started:
             await self.hooks.fire(
@@ -1278,6 +1303,7 @@ class Session:
             max_steps=self.options.max_steps,
             inbox=self._inbox,
             turn_id=turn_id,
+            user_input=user_input,
             plan_handoff=True,
             plan_guard=self._plan_guard,
         )
@@ -1294,6 +1320,7 @@ class Session:
                 if isinstance(event, (ToolUse, ToolResult, Compacted, Done)):
                     self._sync()  # saved as it goes, so a crash loses at most one step
                 if isinstance(event, Done):
+                    event = replace(event, turn_id=turn_id, trace_id=self.trace_id)
                     duration_ms = round((time.monotonic() - turn_started) * 1000, 3)
                     await self._evaluate_turn(prompt, turn_id, event.reason or "done", duration_ms)
                     self.transcript.write(
@@ -1485,16 +1512,25 @@ class Session:
         }
         text: list[str] = []
         native = ToolCallAccumulator()
-        usage: Usage | None = None
         finish: str | None = None
-        async for chunk in self.llm.stream(messages, list(available.values())):
-            text.append(chunk.text)
-            if chunk.tool_call_delta:
-                native.add(chunk.tool_call_delta)
-            usage = chunk.usage or usage
-            finish = chunk.finish_reason or finish
-        if usage is not None:
-            record_usage(usage, self.llm, self.ctx, self.transcript, kind=kind)
+        turn_id = trace_id("turn")
+        async with observe_turn(self.transcript, turn_id, self.history, self.ctx):
+            self.transcript.write("turn_start", content_capture=capture_content(), kind=kind)
+            try:
+                async with observe_model_call(self.transcript, self.llm, self.llm.model, kind) as bill:
+                    async for chunk in self.llm.stream(messages, list(available.values())):
+                        text.append(chunk.text)
+                        if chunk.tool_call_delta:
+                            native.add(chunk.tool_call_delta)
+                        bill.fallback = chunk.usage or bill.fallback
+                        finish = chunk.finish_reason or finish
+            except BaseException as exc:
+                self.transcript.write(
+                    "turn_complete", status="failed", kind=kind, error_type=type(exc).__name__
+                )
+                raise
+            else:
+                self.transcript.write("turn_complete", status="completed", kind=kind)
         answer, calls = recover_calls(
             "".join(text),
             lambda name: available[name].parameters if name in available else None,
@@ -1561,7 +1597,7 @@ class Session:
         self._activate_skill_requirements([skill])
         prompt = build_skill_prompt(skill, args)
         yield SkillLoaded(skill.name, count_tokens(prompt), "command")
-        async for event in self._turn(prompt):
+        async for event in self._turn(prompt, user_input=f"/{name} {args}".strip()):
             yield event
 
     def _activate_skill_requirements(self, skills: Sequence[Skill]) -> None:
@@ -1603,6 +1639,11 @@ class Session:
         self.transcript.close()
         self.scratch.cleanup()
 
+    async def aclose(self) -> None:
+        """Close the session and wait briefly for final background-job exports."""
+        self.close()
+        await self.jobs.drain()
+
     # `with Session(...) as session:` / `async with ...`: closed however the block ends.
     def __enter__(self) -> Session:
         return self
@@ -1614,7 +1655,7 @@ class Session:
         return self
 
     async def __aexit__(self, *exc: object) -> None:
-        self.close()
+        await self.aclose()
 
 
 def list_sessions(options: SessionOptions | None = None, limit: int = 20) -> list[SessionInfo]:

@@ -19,6 +19,7 @@ from rich.text import Text
 
 from tinyharness import SessionInfo, __version__
 from tinyharness.agent.history import Message, typed_text
+from tinyharness.agent.telemetry import CONTENT_OVERRIDE
 from tinyharness.cli import scout
 from tinyharness.cli.render import Renderer
 from tinyharness.cli.repl import Repl, report_error
@@ -35,7 +36,7 @@ from tinyharness.cli.theme import (
     wordmark,
 )
 from tinyharness.cli.widgets import pick
-from tinyharness.config import note_launch, remember_model
+from tinyharness.config import TRACE_CONTENT, note_launch, remember_model
 from tinyharness.paths import pretty_path, source_checkout
 from tinyharness.permissions import PermissionMode
 from tinyharness.sandbox import setup_hint
@@ -51,7 +52,16 @@ from tinyharness.trust import TrustStore, scan
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="tinyharness", description="A small, security-first coding agent.")
+    p = argparse.ArgumentParser(
+        prog="tinyharness",
+        description="A small, security-first coding agent.",
+        epilog="Run 'tinyharness trace list' to find saved runs or 'tinyharness trace show --help' to inspect one.",
+    )
+    p.add_argument(
+        "--trace-content",
+        choices=(*TRACE_CONTENT, "off"),
+        help="export for this run: metadata, conversation (question and final answer), full (also model and tool content), or off",
+    )
     p.add_argument("-p", "--prompt", help="run a single prompt and exit")
     p.add_argument("--model", help="model to use, optionally as provider:model (e.g. openai:gpt-6-sol)")
     p.add_argument("--provider", help="provider to use, e.g. anthropic, openai, openrouter")
@@ -294,7 +304,7 @@ async def run(args: argparse.Namespace, console: Console) -> None:
             print_resumed(console, session)
         await repl.loop()
     finally:
-        session.close()
+        await session.aclose()
 
 
 async def confirm_trust(options: SessionOptions, console: Console) -> SessionOptions:
@@ -492,6 +502,12 @@ def open_session(options: SessionOptions, console: Console, *, interactive: bool
 
 
 def main(argv: list[str] | None = None) -> None:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["trace"]:
+        from tinyharness.cli.trace import run_trace
+
+        run_trace(argv[1:])
+        return
     args = build_parser().parse_args(argv)
     console = TrimmedConsole(theme=THEME)
     logging.basicConfig(
@@ -502,6 +518,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.import_skills is not None:
         run_import(console, args.import_skills, args.symlink, args.force)
         return
+    token = CONTENT_OVERRIDE.set(args.trace_content)
     try:
         asyncio.run(run(args, console))
     except KeyboardInterrupt:
@@ -509,3 +526,5 @@ def main(argv: list[str] | None = None) -> None:
     except Exception as e:  # startup errors (missing API key, bad config)
         report_error(console, e)
         raise SystemExit(1) from e
+    finally:
+        CONTENT_OVERRIDE.reset(token)

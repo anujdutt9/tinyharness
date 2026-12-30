@@ -1,0 +1,15 @@
+{
+  "export": true,
+  "export_batches_including_warmup": 42,
+  "turns": 40,
+  "median_ms": 113.676,
+  "requests": 80,
+  "meter_calls": 80,
+  "manual_compaction": true,
+  "summary_requests": 1,
+  "summary_meter_calls": 1,
+  "summary_tokens": 105,
+  "summary_attempts": 1,
+  "python_source_sha256": "13b921cb9aa3285cd2ed1a772128a4afd1dc95397c9d21bc283844262ad40819",
+  "passed": true
+}

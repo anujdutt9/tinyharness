@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>tinyharness trace</title>
+<!--
+  Offline report for one recorded run. Python (cli/trace.py) decides which fields are visible;
+  this page only derives and draws. Design: bright cool-neutral surfaces, one color per span
+  kind at equal oklch lightness (user blue, model violet, tool teal, harness amber, error rose),
+  fluid 15-17px type, system fonts so it renders with no network.
+-->
+<style>
+:root{
+  --font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r-sm:6px;--r:10px;--r-lg:14px;
+  --t-xs:.75rem;--t-sm:.8667rem;--t-base:1rem;--t-lg:1.133rem;--t-xl:1.4rem;--t-2xl:clamp(1.5rem,1.1rem + 1.4vw,2.1rem);
+
+  --canvas:#F7F8FB;--surface:#FFFFFF;--surface-2:#F2F4F8;--surface-3:#E9ECF2;
+  --ink:#141722;--ink-2:#454B5E;--muted:#6B7185;--line:#E3E6EE;--line-2:#D3D8E3;
+  --focus:oklch(58% .2 255);
+
+  --user:oklch(58% .19 250);--user-soft:oklch(95.5% .03 250);--user-ink:oklch(45% .17 250);
+  --model:oklch(56% .21 295);--model-soft:oklch(95.5% .035 295);--model-ink:oklch(45% .2 295);--model-tint:oklch(82% .09 295);
+  --tool:oklch(62% .14 175);--tool-soft:oklch(95.5% .035 175);--tool-ink:oklch(44% .1 175);
+  --harness:oklch(76% .15 75);--harness-soft:oklch(96.5% .045 85);--harness-ink:oklch(48% .12 65);
+  --error:oklch(60% .21 20);--error-soft:oklch(96% .03 20);--error-ink:oklch(48% .19 20);
+  --ok:oklch(62% .16 150);--ok-soft:oklch(95.5% .04 150);--ok-ink:oklch(44% .13 150);
+  --shadow:0 1px 2px rgb(20 23 34/.04),0 4px 16px rgb(20 23 34/.04);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --canvas:#0E1016;--surface:#151821;--surface-2:#1B1F2A;--surface-3:#242936;
+  --ink:#ECEEF4;--ink-2:#C2C7D4;--muted:#8F96A8;--line:#262B38;--line-2:#323848;
+  --user-soft:oklch(30% .06 250);--user-ink:oklch(80% .12 250);
+  --model:oklch(66% .19 295);--model-soft:oklch(30% .07 295);--model-ink:oklch(82% .12 295);--model-tint:oklch(45% .1 295);
+  --tool:oklch(70% .13 175);--tool-soft:oklch(30% .05 175);--tool-ink:oklch(82% .1 175);
+  --harness-soft:oklch(32% .06 75);--harness-ink:oklch(85% .12 80);
+  --error-soft:oklch(30% .08 20);--error-ink:oklch(80% .13 20);
+  --ok-soft:oklch(30% .06 150);--ok-ink:oklch(82% .12 150);
+  --shadow:none;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,13.6px + .3vw,17px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 var(--t-base)/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+svg.i{width:1.1em;height:1.1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- header ---------- */
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1680px;margin:0 auto;padding:var(--s4) clamp(16px,3vw,40px) var(--s5)}
+.bar{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:var(--s2);font:600 var(--t-sm)/1 var(--mono);letter-spacing:.02em;color:var(--ink-2)}
+.brand-dot{width:10px;height:10px;border-radius:3px;background:var(--model);box-shadow:5px 5px 0 -1px var(--tool)}
+.bar .grow{flex:1}
+.btn{display:inline-flex;align-items:center;gap:var(--s2);min-height:36px;padding:0 var(--s3);border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);transition:background .18s,border-color .18s}
+.btn:hover{background:var(--surface-2);border-color:var(--muted)}
+.btn:active{background:var(--surface-3)}
+select.btn{padding-right:var(--s2);max-width:min(320px,60vw)}
+.title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s4);margin-top:var(--s5);flex-wrap:wrap}
+h1{font-size:var(--t-2xl);line-height:1.2;letter-spacing:-.025em;font-weight:650;margin:0;max-width:62ch;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-top:var(--s2);color:var(--muted);font-size:var(--t-sm)}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:var(--t-sm);font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok-ink)}
+.pill.err{background:var(--error-soft);color:var(--error-ink)}
+.pill.warn{background:var(--harness-soft);color:var(--harness-ink)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:var(--s3);margin-top:var(--s5)}
+.metric{padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.metric .lbl{font-size:var(--t-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.metric .val{font:600 var(--t-xl)/1.25 var(--mono);letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.metric .sub{font-size:var(--t-sm);color:var(--ink-2);margin-top:2px}
+.metric .sub.muted{color:var(--muted)}
+
+/* ---------- layout ---------- */
+.layout{max-width:1680px;margin:0 auto;padding:var(--s5) clamp(16px,3vw,40px) var(--s7);display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:var(--s5);align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);min-width:0}
+.steps-panel{position:sticky;top:var(--s4);max-height:calc(100vh - 2*var(--s4));display:flex;flex-direction:column;container:steps/inline-size}
+.detail{position:sticky;top:var(--s4);max-height:calc(100vh - 2*var(--s4));overflow:auto}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .steps-panel,.detail{position:static;max-height:none}
+  .steps-panel .rows{max-height:60vh}
+}
+.panel-head{padding:var(--s4) var(--s4) var(--s3);border-bottom:1px solid var(--line);display:grid;gap:var(--s3)}
+.panel-head h2{font-size:var(--t-lg);margin:0;font-weight:650;letter-spacing:-.01em}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;min-height:40px;padding:0 var(--s3) 0 38px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface-2)}
+.search input:focus{background:var(--surface);border-color:var(--focus);outline:none;box-shadow:0 0 0 3px oklch(58% .2 255/.18)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);font-size:var(--t-sm);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* ---------- step rows ---------- */
+.rows{overflow:auto;padding:var(--s2);flex:1}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic main dur" "ic main bar";column-gap:var(--s3);align-items:center;width:100%;text-align:left;padding:var(--s2) var(--s3);border:1px solid transparent;border-radius:var(--r);background:none;transition:background .18s,border-color .18s;position:relative}
+.row:hover{background:var(--surface-2)}
+.row[aria-current="true"]{background:var(--surface-2);border-color:var(--line-2)}
+.row[aria-current="true"]::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--k)}
+.row .ic{grid-area:ic;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--k-soft);color:var(--k-ink)}
+.row .main{grid-area:main;min-width:0}
+.row .name{display:flex;align-items:baseline;gap:var(--s2);font-weight:600;min-width:0}
+.row .name .t{flex:none;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .name .arg{font:400 var(--t-sm) var(--mono);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.row .sub{display:block;font-size:var(--t-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .dur{grid-area:dur;font:500 var(--t-sm) var(--mono);color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.row .track{grid-area:bar;width:clamp(90px,22cqi,180px);height:6px;border-radius:3px;background:var(--surface-3);position:relative;overflow:hidden;margin-top:4px}
+.row .track i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--k);min-width:2px}
+.row.d1{padding-left:calc(var(--s3) + 22px)}
+.row.d1::after{content:"";position:absolute;left:28px;top:-4px;bottom:50%;width:12px;border-left:1.5px solid var(--line-2);border-bottom:1.5px solid var(--line-2);border-bottom-left-radius:8px}
+.row.d1 .ic{width:28px;height:28px}
+.row.end .ic{background:transparent;border:1.5px dashed var(--line-2)}
+.step-label{font:600 var(--t-xs) var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:var(--s3) var(--s3) var(--s1)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:var(--r-sm);font:500 var(--t-xs) var(--mono);background:var(--surface-3);color:var(--ink-2);white-space:nowrap}
+.k-user{--k:var(--user);--k-soft:var(--user-soft);--k-ink:var(--user-ink)}
+.k-model{--k:var(--model);--k-soft:var(--model-soft);--k-ink:var(--model-ink)}
+.k-tool{--k:var(--tool);--k-soft:var(--tool-soft);--k-ink:var(--tool-ink)}
+.k-harness{--k:var(--harness);--k-soft:var(--harness-soft);--k-ink:var(--harness-ink)}
+.k-error{--k:var(--error);--k-soft:var(--error-soft);--k-ink:var(--error-ink)}
+.k-run{--k:var(--ink-2);--k-soft:var(--surface-3);--k-ink:var(--ink)}
+@container steps (width < 430px){.row .track{display:none}.row{grid-template-areas:"ic main dur"}}
+.empty{padding:var(--s6);text-align:center;color:var(--muted)}
+
+/* ---------- inspector ---------- */
+.d-head{padding:var(--s4) var(--s5);border-bottom:1px solid var(--line);display:flex;gap:var(--s3);align-items:flex-start;position:sticky;top:0;background:var(--surface);z-index:2;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.d-head .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--k-soft);color:var(--k-ink);flex:none}
+.d-head .kicker{font-size:var(--t-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--k-ink)}
+.d-head h2{word-break:break-word;margin:0;font-size:clamp(1.1rem,.9rem + 1vw,1.4rem);line-height:1.25;letter-spacing:-.02em;font-weight:650;overflow-wrap:anywhere}
+.d-head .ids{font:var(--t-sm) var(--mono);color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
+.d-head .nav{margin-left:auto;display:flex;gap:6px}
+.icon-btn{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);transition:background .18s}
+.icon-btn:hover{background:var(--surface-2)}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:2px;padding:0 var(--s5);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:var(--hh,73px);background:var(--surface);z-index:1}
+.tab{border:0;background:none;padding:var(--s3) var(--s3);font-weight:550;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .18s,border-color .18s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--k)}
+.tab .chip{margin-left:6px}
+.d-body{padding:var(--s5);display:grid;gap:var(--s5)}
+.call-summary{padding-block:var(--s3);gap:var(--s2)}
+section.blk{display:grid;gap:var(--s3);min-width:0}
+h3{margin:0;font-size:var(--t-base);font-weight:650;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+h3 .hint{font-weight:400;font-size:var(--t-sm);color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:var(--s3)}
+.tile{padding:var(--s3);border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line)}
+.tile .lbl{font-size:var(--t-xs);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tile .val{font:600 var(--t-lg)/1.3 var(--mono);margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .sub{font-size:var(--t-sm);color:var(--muted)}
+.tile .val.long{font-size:var(--t-sm);font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.problems{display:grid;gap:var(--s2)}
+.problem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s3);width:100%;text-align:left;padding:var(--s3) var(--s4);border-radius:var(--r);border:1px solid color-mix(in oklch,var(--error) 40%,transparent);background:var(--error-soft);color:var(--error-ink)}
+.problem.recovered{border-color:var(--line);background:var(--surface-2);color:var(--ink-2)}
+.problem:hover{border-color:currentColor}
+.problem b,.problem .why{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.problem .why{grid-column:1/-1;font:400 var(--t-sm) var(--mono)}
+.problem .tag{font-size:var(--t-sm)}
+.dl{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:6px var(--s4);font-size:var(--t-sm);margin:0}
+.dl dt{color:var(--muted)}
+.dl .copy-id{all:unset;cursor:pointer;margin-left:var(--s2);color:var(--muted);vertical-align:-2px}
+.dl .copy-id:hover{color:var(--ink)}
+.dl .copy-id:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.dl .copy-id svg{width:14px;height:14px}
+.dl dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.note{font-size:var(--t-sm);color:var(--muted)}
+.callout{padding:var(--s3) var(--s4);border-radius:var(--r);font-size:var(--t-sm);border:1px solid}
+.callout.warn{background:var(--harness-soft);border-color:color-mix(in oklch,var(--harness) 45%,transparent);color:var(--harness-ink)}
+.callout.err{background:var(--error-soft);border-color:color-mix(in oklch,var(--error) 40%,transparent);color:var(--error-ink)}
+.callout.info{background:var(--surface-2);border-color:var(--line);color:var(--ink-2)}
+
+/* stacked bars */
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--surface-3);gap:2px}
+.stack i{display:block;min-width:3px}
+.keys{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);font-size:var(--t-sm);color:var(--ink-2)}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.keys b{font:600 1em var(--mono);font-variant-numeric:tabular-nums}
+.c-cache{background:var(--model-tint)}.c-new{background:var(--model)}.c-write{background:var(--harness)}.c-out{background:var(--tool)}.c-reason{background:oklch(72% .1 175)}
+.c-sys{background:var(--harness)}.c-tools{background:oklch(86% .09 80)}.c-user{background:var(--user)}.c-asst{background:var(--model)}.c-toolres{background:var(--tool)}.c-free{background:var(--surface-3)}.c-reserve{background:repeating-linear-gradient(135deg,var(--line-2) 0 4px,transparent 4px 8px)}
+.c-model{background:var(--model)}.c-tool{background:var(--tool)}.c-harness{background:var(--harness)}.c-wait{background:var(--model-tint)}
+
+/* per-call chart */
+.chart{display:grid;gap:var(--s2)}
+.chart-row{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) minmax(90px,auto);align-items:center;gap:var(--s3);font-size:var(--t-sm);border:0;background:none;padding:4px 6px;border-radius:var(--r-sm);text-align:left;width:100%}
+.chart-row:hover{background:var(--surface-2)}
+.chart-row .n{font-family:var(--mono);color:var(--muted)}
+.chart-row .v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+
+/* messages */
+.msg{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.msg-h{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);background:var(--surface-2);border-bottom:1px solid var(--line);font-size:var(--t-sm);flex-wrap:wrap}
+.role{font:600 var(--t-xs) var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:var(--r-sm);background:var(--k-soft);color:var(--k-ink)}
+.msg-h .grow{flex:1}
+.new{font:600 var(--t-xs) var(--mono);padding:2px 7px;border-radius:var(--r-sm);background:var(--ok-soft);color:var(--ok-ink)}
+.msg-b{padding:var(--s3) var(--s4);overflow-wrap:anywhere}
+.md p{margin:0 0 .6em}.md p:last-child{margin:0}
+.md code{background:var(--surface-3);padding:1px 5px;border-radius:4px}
+.md ul{margin:.3em 0;padding-left:1.3em}
+.md h1,.md h2,.md h3,.md h4{font-size:1.05em;margin:.6em 0 .3em}
+details.fold{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.fold>summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s4);display:flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);color:var(--ink-2);border-radius:var(--r);transition:background .18s}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary:hover{background:var(--surface-2)}
+details.fold>summary .chev{transition:transform .18s;color:var(--muted)}
+details.fold[open]>summary .chev{transform:rotate(90deg)}
+details.fold>.fold-b{padding:0 var(--s4) var(--s4);display:grid;gap:var(--s3)}
+.call-card{border:1px solid color-mix(in oklch,var(--tool) 35%,var(--line));border-radius:var(--r);overflow:hidden}
+.call-card .cc-h{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);background:var(--tool-soft);color:var(--tool-ink);font-weight:600;font-size:var(--t-sm);flex-wrap:wrap}
+.call-card .cc-h .grow{flex:1}
+.link{border:0;background:none;color:var(--user-ink);font-weight:550;font-size:var(--t-sm);padding:2px 4px;border-radius:4px;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--user)}
+
+/* code */
+.code{font:var(--t-sm)/1.6 var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);overflow:auto;max-height:420px;margin:0}
+.code.tall{max-height:none}
+.code pre{margin:0;padding:var(--s3) var(--s4);white-space:pre-wrap;overflow-wrap:anywhere}
+.code table{border-collapse:collapse;width:100%}
+.code td{padding:0 var(--s3);vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+.code td.ln{color:var(--muted);text-align:right;user-select:none;width:1%;white-space:nowrap;border-right:1px solid var(--line);padding-left:var(--s3)}
+.code tr:first-child td{padding-top:var(--s2)}.code tr:last-child td{padding-bottom:var(--s2)}
+.diff-del{background:var(--error-soft);color:var(--error-ink)}
+.diff-add{background:var(--ok-soft);color:var(--ok-ink)}
+.kv{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:var(--t-sm)}
+.kv>div{padding:var(--s2) var(--s3);border-top:1px solid var(--line);font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+.kv>div:nth-child(-n+2){border-top:0}
+.kv>.k{color:var(--muted);background:var(--surface-2)}
+.tag{font:600 var(--t-xs) var(--font);padding:1px 6px;border-radius:4px;margin-left:6px;background:var(--harness-soft);color:var(--harness-ink);white-space:nowrap}
+
+/* json tree */
+.jt{font:var(--t-sm)/1.65 var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);overflow:auto;max-height:560px}
+.jt details{padding-left:1.1em}
+.jt>details{padding-left:0}
+.jt summary{cursor:pointer;list-style:none;margin-left:-1.1em;padding-left:1.1em;position:relative;border-radius:4px}
+.jt summary::-webkit-details-marker{display:none}
+.jt summary::before{content:"▸";position:absolute;left:.15em;color:var(--muted);transition:transform .18s}
+.jt details[open]>summary::before{transform:rotate(90deg)}
+.jt summary:hover{background:var(--surface-3)}
+.jt .leaf{padding-left:1.1em;overflow-wrap:anywhere}
+.jt>.leaf{padding-left:0}
+.jk{color:var(--model-ink)}.js{color:var(--tool-ink)}.jn{color:var(--user-ink)}.jb{color:var(--harness-ink)}.jnull{color:var(--muted)}.jc{color:var(--muted)}
+.more{border:0;background:var(--surface-3);border-radius:4px;font-size:.85em;padding:0 6px;margin-left:4px;color:var(--ink-2)}
+.ev-table{width:100%;border-collapse:collapse;font-size:var(--t-sm)}
+.ev-table td,.ev-table th{padding:6px var(--s2);border-bottom:1px solid var(--line);text-align:left}
+.ev-table th{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.ev-table td:last-child,.ev-table th:last-child{text-align:right;font-family:var(--mono)}
+.offered{display:flex;flex-wrap:wrap;gap:6px}
+
+body.dragging kbd{font:500 var(--t-xs) var(--mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface)}
+.foot{font-size:var(--t-sm);color:var(--muted)}
+.muted{color:var(--muted)}
+.meta code{color:var(--ink-2)}
+.btn.small{min-height:30px;font-size:var(--t-sm)}
+.row .no-track{grid-area:bar}
+.d-title{min-width:0}
+.stack-v{display:grid;gap:var(--s3)}
+.bar-wrap{display:block;min-width:0}.bar-fill{display:block}
+.link.mono{font-family:var(--mono)}
+.kv-empty{font-size:var(--t-sm);color:var(--muted)}
+.offered .chip{font-size:var(--t-sm);padding:3px 9px}
+.callout.with-icon{display:flex;gap:var(--s2);align-items:center}
+.msg>.callout{margin:var(--s3) var(--s4) 0}
+.note{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden;margin-left:auto}
+.seg button{border:0;background:var(--surface);padding:4px 10px;font-size:var(--t-sm);color:var(--muted);transition:background .18s,color .18s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--surface-3);color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></symbol>
+  <symbol id="i-model" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="bar">
+      <div class="brand"><span class="brand-dot" aria-hidden="true"></span>tinyharness trace</div>
+      <span class="grow"></span>
+      <button id="theme" class="icon-btn" type="button" aria-label="Toggle dark mode"></button>
+    </div>
+    <div class="title-row">
+      <div class="d-title">
+        <h1 id="run-title"></h1>
+        <div class="meta" id="run-meta"></div>
+      </div>
+      <span id="run-status"></span>
+    </div>
+    <div class="metrics" id="metrics"></div>
+  </div>
+</header>
+<main class="layout">
+  <aside class="panel steps-panel" aria-label="Steps">
+    <div class="panel-head">
+      <h2>Steps</h2>
+      <div class="search">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <label class="sr-only" for="filter">Filter steps</label>
+        <input id="filter" type="search" placeholder="Filter by tool, model, file or ID   ( / )" autocomplete="off">
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--user)"></i>User</span>
+        <span><i class="sw" style="background:var(--model)"></i>Model call</span>
+        <span><i class="sw" style="background:var(--tool)"></i>Tool</span>
+        <span><i class="sw" style="background:var(--harness)"></i>Harness</span>
+        <span><i class="sw" style="background:var(--error)"></i>Error</span>
+      </div>
+    </div>
+    <div class="rows" id="rows" role="listbox" aria-label="Recorded steps"></div>
+  </aside>
+  <section class="panel detail" id="detail" aria-live="polite"></section>
+</main>
+<script type="application/json" id="trace-data"><!-- TRACE_DATA --></script>
+<script>
+"use strict";
+/* Everything shown is derived here from the records `tinyharness trace show` embeds, so the
+   Python side decides what is visible and this script decides only how it looks. */
+const {title, records, selected: initialCall} = JSON.parse(document.getElementById("trace-data").textContent);
+const $ = s => document.querySelector(s);
+const store = {get(k){try{return localStorage.getItem("th-trace:"+k)}catch{return null}},set(k,v){try{localStorage.setItem("th-trace:"+k,v)}catch{/* private mode */}}};
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)){
+    if (kid == null || kid === false || kid === "") continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+function icon(id, cls="i"){
+  const s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("class",cls); s.setAttribute("aria-hidden","true");
+  const u = document.createElementNS("http://www.w3.org/2000/svg","use");
+  u.setAttribute("href","#i-"+id); s.append(u); return s;
+}
+function tsMs(s){
+  if (!s) return null;
+  const m = /^(.*T\d\d:\d\d:\d\d)(\.\d+)?(.*)$/.exec(s);
+  if (!m) { const t = Date.parse(s); return Number.isFinite(t) ? t : null; }
+  return Date.parse(m[1] + (m[3] || "Z")) + (m[2] ? parseFloat(m[2]) * 1000 : 0);
+}
+const known = n => typeof n === "number" && Number.isFinite(n);
+const fmtInt = n => known(n) ? Math.round(n).toLocaleString("en-US") : "—";
+const fmtK = n => !known(n) ? "—" : n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 2).replace(/\.?0+$/,"") + "M" : n >= 10000 ? (n/1000).toFixed(1).replace(/\.0$/,"") + "k" : n >= 1000 ? (n/1000).toFixed(2).replace(/0$/,"") + "k" : String(Math.round(n));
+function fmtMs(ms){ if (!known(ms)) return "—"; if (ms < 1) return ms.toFixed(2)+" ms"; if (ms < 1000) return (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; if (ms < 60000) return (ms/1000).toFixed(ms < 10000 ? 2 : 1) + " s"; return Math.floor(ms/60000)+"m "+Math.round((ms%60000)/1000)+"s"; }
+const dollars = v => "$" + v.toFixed(v < .01 ? 5 : v < 1 ? 4 : 2);
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+const sum = list => list.reduce((s,x)=>s+x,0);
+const firstLine = (s, n=90) => { const l = String(s||"").trim().split("\n")[0]; return l.length > n ? l.slice(0,n-1)+"…" : l; };
+const parseJSON = s => { if (typeof s !== "string") return s; try { return JSON.parse(s) } catch { return s } };
+const FAILED = new Set(["error","failed","http_error","transport_error","incomplete","interrupted"]);
+
+/* Recordings made before the harness kept reasoning and cache-write counts: read them from
+   the captured response events, whose usage objects differ per wire format. */
+function usageDetail(events){
+  for (let i = (events||[]).length - 1; i >= 0; i--){
+    const e = events[i]; if (!e || typeof e !== "object") continue;
+    const u = e.response?.usage || e.usage || e.message?.usage || e.usageMetadata;
+    if (!u || typeof u !== "object") continue;
+    return {
+      cacheWrite: u.input_tokens_details?.cache_write_tokens ?? u.cache_creation_input_tokens,
+      reasoning: u.output_tokens_details?.reasoning_tokens ?? u.completion_tokens_details?.reasoning_tokens ?? u.thoughtsTokenCount,
+    };
+  }
+  return {};
+}
+
+/* ---------------- model ---------------- */
+function parseRun(rows){
+  const run = {meta:{}, msgs:new Map(), repairs:new Map(), turns:[], calls:new Map(), attempts:new Map(), tools:new Map(), events:[]};
+  const turns = new Map();
+  const jobs = new Map();
+  const turnOf = id => { if (!turns.has(id)){ const t={id, calls:[], events:[]}; turns.set(id,t); run.turns.push(t);} return turns.get(id); };
+  let lastCall = null, legacy = 0;
+  const callOf = r => {
+    let id = r.model_call;
+    // Older sessions have no logical call IDs: each assistant reply stands for one call.
+    if (!id){ if (r.event !== "assistant" && lastCall) return lastCall; id = `legacy_${++legacy}`; }
+    if (!run.calls.has(id)) run.calls.set(id,{id, turn:r.turn, exported:r.otel_trace_id, step:r.step, agent:r.agent, attempts:[], tools:[], start:tsMs(r.ts)});
+    return lastCall = run.calls.get(id);
+  };
+  const toolOf = r => {
+    const call = r.model_call || lastCall?.id || "";
+    const key = call+"/"+r.tool_call;
+    if (!run.tools.has(key)) run.tools.set(key,{key, id:r.tool_call, call, turn:r.turn, step:r.step, agent:r.agent, name:r.tool});
+    return run.tools.get(key);
+  };
+  for (const r of rows){
+    const t = tsMs(r.ts);
+    if (r.harness_version) run.meta.version = r.harness_version;
+    if (r.session) run.meta.session = run.meta.session || r.session;
+    switch (r.event){
+      case "turn_start": Object.assign(turnOf(r.turn),{start:t, agent:r.agent, parent:r.parent_agent, capture:!!r.content_capture, window:r.context_window, usable:r.context_usable}); break;
+      case "user": { const tn = turnOf(r.turn); tn.user = r.text; tn.start ??= t; tn.agent ??= r.agent; break; }
+      case "model_call_start": Object.assign(callOf(r),{start:t, provider:r.provider, model:r.model, kind:r.kind||r.call_kind, role:r.role, step:r.step}); break;
+      case "model_attempt_start": {
+        const c = callOf(r);
+        const a = {id:r.attempt, call:c.id, start:t, messages:r.messages||[], dropped:r.dropped_messages||[], request:r.request, requestCapture:r.request_capture, requestRedacted:r.request_redacted, context:r.context};
+        c.provider ??= r.provider; c.model ??= r.model; c.start ??= t;
+        run.attempts.set(a.id,a); c.attempts.push(a); break; }
+      case "model_attempt_retry": { const a = run.attempts.get(r.attempt); if (a) a.retry = {reason:r.reason, delay:r.delay_ms}; break; }
+      case "model_attempt_end": { const a = run.attempts.get(r.attempt); if (!a) break;
+        Object.assign(a,{end:t, status:r.status, http:r.http_status, duration:r.duration_ms, firstOutput:r.first_output_ms, firstText:r.first_text_ms, finish:r.finish, route:r.route, responseModel:r.response_model, responseId:r.response_id, error:r.error_type, events:r.response_events||[], responseCapture:r.response_capture, responseRedacted:r.response_redacted, input:r.input, cached:r.cached, output:r.output, cacheWrite:r.cache_write, reasoning:r.reasoning, cost:r.cost, costSource:r.cost_source});
+        a.detail = usageDetail(a.events); break; }
+      case "model_call_end": Object.assign(callOf(r),{end:t, duration:r.duration_ms, status:r.status, finish:r.finish, error:r.error_type, ttft:r.ttft_ms ?? callOf(r).ttft}); break;
+      case "model_proposal": callOf(r).proposal = {text:r.text, toolCalls:r.tool_calls||[], truncated:r.truncated}; break;
+      case "assistant": { const c = callOf(r); Object.assign(c,{text:r.text, toolCalls:r.tool_calls||[], messageId:r.message_id}); c.finish ??= r.finish; c.model ??= r.model; break; }
+      case "usage": Object.assign(callOf(r),{usage:{aggregate:r.attempt_totals, reasoning:r.reasoning, input:r.input, cached:r.cached, output:r.output, cost:r.cost, costSource:r.cost_source}}); break;
+      case "tool_use": Object.assign(toolOf(r),{name:r.tool, args:r.args}); break;
+      case "permission": toolOf(r).permission = {allow:r.allow, source:r.source, reason:r.reason, duration:r.duration_ms}; break;
+      case "tool_start": Object.assign(toolOf(r),{start:t, executed:r.executed_args, name:r.tool}); break;
+      case "tool_end": Object.assign(toolOf(r),{end:t, status:r.status, exitCode:r.exit_code, errorType:r.error_type, duration:r.duration_ms, name:r.tool, jobId:r.job, jobStatus:r.job_status}); break;
+      case "job_start": if (r.job) jobs.set(r.job, {status:"running"}); break;
+      case "job_end": if (r.job) jobs.set(r.job, {status:r.job_status || r.status, code:r.exit_code ?? r.code}); break;
+      case "tool_result": { const tl = toolOf(r); Object.assign(tl,{result:r.result, error:r.error}); tl.start ??= t; break; }
+      case "msg": if (r.message?.id) run.msgs.set(r.message.id, r.message); break;
+      case "history_repair": run.repairs.set(r.id, r.synthetic); run.events.push({kind:"repair", t, turn:r.turn, r}); break;
+      case "compaction": run.events.push({kind:"compaction", t, turn:r.turn, r}); break;
+      case "session_resumed": run.events.push({kind:"resumed", t, turn:r.turn, r}); break;
+      case "turn_complete": Object.assign(turnOf(r.turn),{end:t, status:r.status, duration:r.duration_ms}); break;
+      case "turn_end": { const tn = turnOf(r.turn); tn.reason = r.reason; tn.end ??= t; tn.duration ??= r.duration_ms; break; }
+    }
+  }
+  for (const c of run.calls.values()){
+    c.last = c.attempts[c.attempts.length-1] || {};
+    c.tokens = tokensOf(c);
+    if (c.turn != null || run.turns.length) turnOf(c.turn ?? run.turns[0]?.id).calls.push(c);
+  }
+  for (const tl of run.tools.values()){
+    if (tl.status === "background" && tl.jobId) tl.job = jobs.get(tl.jobId);
+    run.calls.get(tl.call)?.tools.push(tl);
+  }
+  run.turns = run.turns.filter(t => t.start != null || t.calls.length || t.user != null);
+  for (const tn of run.turns){
+    tn.calls.sort((a,b)=>(a.start??0)-(b.start??0));
+    tn.start ??= tn.calls[0]?.start;
+    let prev = null;
+    for (const c of tn.calls) if (!c.kind || c.kind === "agent"){ c.prev = prev; prev = c; }
+  }
+  run.turns.sort((a,b)=>(a.start??0)-(b.start??0));
+  const times = rows.map(r=>tsMs(r.ts)).filter(known);
+  run.t0 = times.length ? Math.min(...times) : 0;
+  run.t1 = times.length ? Math.max(...times) : 0;
+  return run;
+}
+
+/* Tokens stay unknown when the provider did not report them; a missing count is never zero. */
+function tokensOf(c, a = c.last){
+  const u = a === c.last && !c.usage?.aggregate ? c.usage || {} : {};
+  const d = a.detail || {};
+  const fresh = a.input ?? u.input, cached = a.cached ?? u.cached, output = a.output ?? u.output;
+  const cost = a.cost ?? u.cost;
+  return {
+    total: known(fresh) ? fresh + (cached ?? 0) : null,
+    fresh, cached, output, cacheWrite:a.cacheWrite ?? d.cacheWrite, reasoning:a.reasoning ?? d.reasoning,
+    cost, costSource: a.costSource ?? (known(a.cost) ? "reported" : u.costSource),
+  };
+}
+
+function callTotals(c){
+  // Current logs store a logical total separately. Older logs have only the last reply.
+  if (c.usage?.aggregate) return [tokensOf(c, c.usage)];
+  return c.attempts.length ? c.attempts.map(a=>tokensOf(c,a)) : [c.tokens];
+}
+
+/* Per-part estimates scaled so they add up to the provider's exact input count. */
+const PARTS = [["system","System prompt","c-sys"],["tools","Tool definitions","c-tools"],["user","User messages","c-user"],["assistant","Assistant replies","c-asst"],["tool_results","Tool results","c-toolres"]];
+function contextParts(c, a = c.last){
+  const est = a.context; if (!est || typeof est !== "object") return null;
+  const raw = sum(PARTS.map(([k])=>known(est[k]) ? est[k] : 0)); if (!raw) return null;
+  const total = tokensOf(c, a).total, scale = known(total) ? total/raw : 1;
+  return {total: known(total) ? total : raw, exact: known(total), parts: PARTS.map(([k,l,cls])=>[l, Math.round((est[k]||0)*scale), cls])};
+}
+const turnOfCall = c => run.turns.find(t=>t.id===c.turn);
+// Auxiliary calls can use another model. The turn records the agent's window.
+const usableFor = c => !c.kind || c.kind === "agent" ? turnOfCall(c)?.usable : null;
+
+function largestRequest(calls, getUsable, windowOnly = false){
+  let peak = null;
+  for (const c of calls) {
+    const usable = getUsable(c);
+    if (windowOnly && !(usable > 0)) continue;
+    for (const a of c.attempts.length ? c.attempts : [c.last]) {
+      const tokens = tokensOf(c, a).total;
+      if (known(tokens) && (!peak || tokens > peak.tokens)) peak = {call:c, tokens, usable};
+    }
+  }
+  return peak;
+}
+
+function coveredTime(intervals, start, end){
+  let covered = 0, cursor = start;
+  for (const [from, to] of [...intervals].sort((a,b)=>a[0]-b[0])) {
+    const left = Math.max(cursor, from), right = Math.min(end, to);
+    if (right > left) { covered += right-left; cursor = right; }
+  }
+  return covered;
+}
+
+function timeBreakdown(turns, calls, tools){
+  const intervals = rows => rows.filter(r=>known(r.start) && known(r.duration) && r.duration >= 0)
+    .map(r=>[r.start, r.start + r.duration]);
+  const model = intervals(calls), tool = intervals(tools), both = [...model, ...tool];
+  const result = {duration:0, model:0, tools:0, other:0};
+  for (const [start,end] of intervals(turns.filter(t=>!t.parent))) {
+    const toolMs = coveredTime(tool,start,end), busy = coveredTime(both,start,end);
+    result.duration += end-start;
+    result.tools += toolMs;
+    result.model += busy-toolMs;
+    result.other += Math.max(0,end-start-busy);
+  }
+  return result;
+}
+
+/* ---------------- summaries ---------------- */
+function primaryArg(args){
+  if (!args || typeof args !== "object") return "";
+  for (const k of ["path","file_path","pattern","command","url","query","name","prompt","description"]) if (typeof args[k] === "string") return args[k];
+  return Object.values(args).find(v => typeof v === "string") || "";
+}
+function toolFailed(t){ return Boolean(t.error) || (t.status != null && t.status !== "ok" && t.status !== "background") || t.permission?.allow === false; }
+function toolSummary(t){
+  if (t.permission?.allow === false) return "denied · " + (t.permission.reason || t.permission.source || "");
+  if (t.error) return "error · " + firstLine(t.error, 60);
+  if (t.status === "failed") return commandOutcome(t);
+  if (t.status === "background"){
+    const j = t.job;
+    return !j || j.status === "running" ? "running in background" : `background ${t.jobId} · ${j.status}${j.status === "exited" ? " · exit code " + (j.code ?? "unknown") : ""}`;
+  }
+  if (t.jobId && t.jobStatus) return `job ${t.jobId} · ${t.jobStatus}${t.jobStatus === "exited" ? " · exit code " + (t.exitCode ?? "unknown") : ""}`;
+  const r = typeof t.result === "string" ? t.result : null;
+  const a = t.executed || t.args || {};
+  if (t.name === "Read" && r){ const n = r.split("\n").filter(l=>/^\s*\d+\t/.test(l)).length; return `${n || r.split("\n").length} lines`; }
+  if (t.name === "Write" && typeof a.content === "string") return `+${a.content.split("\n").length} lines`;
+  if (t.name === "Edit" && typeof a.old_string === "string") return `−${a.old_string.split("\n").length} +${String(a.new_string ?? "").split("\n").length} lines`;
+  return r ? firstLine(r, 70) : (t.status || "");
+}
+function commandOutcome(t){
+  const how = t.exitCode != null ? `exit code ${t.exitCode}` : t.errorType === "timeout" ? "timed out" : t.errorType === "stopped_early" ? "stopped early" : t.errorType === "unknown_exit" ? "exit code unknown" : "failed";
+  // The last line before the harness's own note: a traceback's error, a test run's totals.
+  const lines = typeof t.result === "string" ? t.result.trimEnd().split("\n").slice(0,-1).filter(l=>l.trim()) : [];
+  // Long folder paths push the reason out of sight; the full text is under Result.
+  const last = lines.length ? lines[lines.length-1].trim().replace(/(?:\/[^\/\s:]+){3,}(?=\/)/g, "…") : "";
+  return last ? `${how} · ${firstLine(last, 160)}` : how;
+}
+/* A failure the run got past isn't the reason it went wrong. A command counts as fixed only
+   when the same command later succeeds; for other tools, any later success of that tool does. */
+function problemsOf(tools, calls){
+  const command = t => (t.args || t.executed || {}).command;
+  const out = [];
+  tools.forEach((t,i) => {
+    if (t.job?.status === "exited" && t.job.code !== 0) {
+      out.push({key:"tool:"+t.key, name:"Background job "+t.jobId, why:"exit code "+(t.job.code ?? "unknown"), step:t.step, recovered:false});
+    }
+    if (!toolFailed(t)) return;
+    const recovered = tools.slice(i+1).some(x => x.name === t.name && x.agent === t.agent && !toolFailed(x) && x.status === "ok"
+      && (t.name !== "Bash" || (command(t) != null && command(x) === command(t))));
+    out.push({key:"tool:"+t.key, name:`${t.name || "Tool"} ${primaryArg(t.args || t.executed)}`.trim(), why:toolSummary(t), step:t.step, recovered});
+  });
+  for (const c of calls) if (callFailed(c)) out.push({key:"call:"+c.id, name:"Model call", why:callOutcome(c), step:c.step, recovered:false});
+  return [...out.filter(p=>!p.recovered), ...out.filter(p=>p.recovered)];
+}
+function callFailed(c){ return (c.status != null && c.status !== "completed") || c.attempts.some(a=>a.error && a === c.last); }
+function callOutcome(c){
+  const tc = c.toolCalls?.length ? c.toolCalls : c.proposal?.toolCalls || [];
+  if (callFailed(c)) return `${c.status || c.last.status || "failed"}${c.error || c.last.error ? " · "+(c.error || c.last.error) : ""}`;
+  if (tc.length) return "Requested " + tc.map(x=>x.function?.name || x.name).join(", ");
+  // Without content capture the reply is not recorded, but the tools it started are.
+  if (c.tools.length) return "Requested " + c.tools.map(t=>t.name || "tool").join(", ");
+  if (c.text || c.finish === "stop") return "Model replied";
+  return FINISH[c.finish] || c.status || "Model call";
+}
+const FINISH = {stop:"stopped normally", tool_calls:"stopped to call tools", length:"cut off at the output limit", content_filter:"blocked by a content filter", error:"ended with an error"};
+
+/* ---------------- rows ---------------- */
+const run = parseRun(records);
+const state = {rows:[], sel:0, tab:{call:store.get("tab:call"), tool:store.get("tab:tool")}, filter:"", chart:store.get("chart") || "cache"};
+
+function buildRows(){
+  const rows = [{kind:"run", key:"run"}];
+  const blocks = run.turns.map(tn => ({t:tn.start ?? 0, tn}));
+  for (const e of run.events) if (!e.turn || !run.turns.some(t=>t.id===e.turn)) blocks.push({t:e.t ?? 0, e});
+  blocks.sort((a,b)=>a.t-b.t);
+  const eventRow = e => ({kind:"event", key:"event:"+e.kind+":"+(e.r.id||e.t), event:e});
+  for (const b of blocks){
+    if (b.e){ rows.push(eventRow(b.e)); continue; }
+    const tn = b.tn;
+    if (tn.user != null || tn.start != null) rows.push({kind:"user", key:"user:"+tn.id, turn:tn});
+    const items = [...tn.calls.map(c=>({t:c.start ?? 0, c})), ...run.events.filter(e=>e.turn===tn.id).map(e=>({t:e.t ?? 0, e}))].sort((x,y)=>x.t-y.t);
+    for (const it of items){
+      if (it.e){ rows.push(eventRow(it.e)); continue; }
+      const c = it.c;
+      rows.push({kind:"call", key:"call:"+c.id, call:c});
+      if (c.attempts.length > 1) c.attempts.forEach((a,i)=>rows.push({kind:"attempt", key:"att:"+a.id, call:c, attempt:a, idx:i, depth:1}));
+      for (const t of c.tools) rows.push({kind:"tool", key:"tool:"+t.key, tool:t, call:c, depth:1});
+    }
+    if (tn.end != null) rows.push({kind:"end", key:"end:"+tn.id, turn:tn});
+  }
+  return rows;
+}
+function rowKind(r){
+  if (r.kind === "call") return callFailed(r.call) ? "error" : "model";
+  if (r.kind === "attempt") return r.attempt.status === "completed" ? "model" : "error";
+  if (r.kind === "tool") return toolFailed(r.tool) ? "error" : "tool";
+  if (r.kind === "user") return "user";
+  if (r.kind === "end") return FAILED.has(r.turn.status) ? "error" : "harness";
+  if (r.kind === "event") return "harness";
+  return "run";
+}
+function rowText(r){
+  const p = [r.kind];
+  if (r.call) p.push(r.call.model, r.call.id, r.call.provider, ...r.call.attempts.map(a=>a.id));
+  if (r.tool) p.push(r.tool.name, r.tool.id, JSON.stringify(r.tool.args||{}));
+  if (r.turn) p.push(r.turn.user||"", r.turn.id);
+  if (r.event) p.push(r.event.kind, JSON.stringify(r.event.r));
+  return p.join(" ").toLowerCase();
+}
+const EVENT_NAMES = {repair:"History repaired", compaction:"Context compacted", resumed:"Session resumed"};
+function eventSub(e){
+  if (e.kind === "repair") return `synthetic ${e.r.synthetic?.reason || "message"} · ${e.r.synthetic?.source || ""}`;
+  if (e.kind === "compaction") return e.r.reason || e.r.status || "older messages summarized";
+  return e.r.reason || "";
+}
+
+/* ---------------- header ---------------- */
+function renderHeader(){
+  const calls = [...run.calls.values()], tools = [...run.tools.values()];
+  const firstUser = run.turns.find(t=>t.user)?.user;
+  $("#run-title").textContent = firstUser ? firstLine(firstUser, 110) : title;
+  document.title = (firstUser ? firstLine(firstUser, 50) : title) + " · tinyharness trace";
+  const models = [...new Set(calls.filter(c=>c.model).map(c=>c.provider ? `${c.provider}:${c.model}` : c.model))];
+  const items = [models.length && ["model", models.join(", ")], run.t0 && ["started", new Date(run.t0).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})], ["session", run.meta.session || title]].filter(Boolean);
+  $("#run-meta").replaceChildren(...items.map(([k,v])=>h("span",null,h("span",{class:"muted"},k),h("code",null,v))));
+
+  const lead = run.turns.filter(t=>!t.parent), last = lead[lead.length-1];
+  const outcome = last && (last.status || last.reason);
+  const problems = problemsOf(tools, calls), errs = problems.filter(p=>!p.recovered).length;
+  const done = outcome && !FAILED.has(outcome);
+  $("#run-status").replaceChildren(!last ? "" : h("span",{class:"pill "+(!done?"err":errs?"warn":"ok")},
+    !done ? `Ended: ${outcome || "unfinished"}` : errs ? `Finished with ${errs} problem${errs>1?"s":""}` : problems.length ? `Finished, recovered from ${problems.length} error${problems.length>1?"s":""}` : "Finished"));
+
+  const dur = sum(lead.map(t=>t.duration||0)) || (run.t1 - run.t0);
+  const tk = calls.flatMap(callTotals);
+  const all = key => tk.length > 0 && tk.every(x=>x && known(x[key]));
+  const total = key => sum(tk.map(x=>x[key]));
+  const retries = sum(calls.map(c=>Math.max(0,c.attempts.length-1)));
+  const counts = {}; tools.forEach(t=>counts[t.name||"tool"]=(counts[t.name||"tool"]||0)+1);
+  const metric = (lbl,val,sub,muted) => h("div",{class:"metric"},h("div",{class:"lbl"},lbl),h("div",{class:"val"},val),sub && h("div",{class:"sub"+(muted?" muted":"")},sub));
+  const inKnown = all("total"), outKnown = all("output"), costKnown = all("cost");
+  const unpriced = tk.filter(x=>!x || !known(x.cost)).length;
+  $("#metrics").replaceChildren(
+    metric("Duration", fmtMs(dur), "Active turn time"),
+    metric("Model calls", String(calls.length), `${lead.length} turn${lead.length===1?"":"s"} · ${retries} ${retries===1?"retry":"retries"}`),
+    metric("Tool calls", String(tools.length), Object.entries(counts).map(([k,v])=>v>1?`${k} ×${v}`:k).join(", ") || "none"),
+    metric("Input tokens", inKnown ? fmtK(total("total")) : "Unknown", inKnown && all("cached") ? `${pct(total("cached"),total("total"))}% read from cache` : "provider returned partial usage", !inKnown),
+    metric("Output tokens", outKnown ? fmtK(total("output")) : "Unknown", all("reasoning") ? `${fmtInt(total("reasoning"))} of them reasoning` : "", !outKnown),
+    (() => { const peak = largestRequest(calls, usableFor);
+      return metric("Largest request", peak ? fmtK(peak.tokens) : "Unknown", peak?.usable > 0 ? `${pct(peak.tokens,peak.usable)}% of its usable window` : "input tokens"); })(),
+    metric("Cost", costKnown ? dollars(total("cost")) : "Unavailable", costKnown ? (tk.every(t=>t.costSource === tk[0].costSource) ? tk[0].costSource : "mixed sources") : unpriced < tk.length ? `${unpriced} of ${tk.length} entries missing cost` : "no cost recorded", !costKnown),
+  );
+}
+
+/* ---------------- steps list ---------------- */
+function renderRows(){
+  const box = $("#rows"); box.replaceChildren();
+  const T = Math.max(1, run.t1 - run.t0);
+  const f = state.filter.trim().toLowerCase();
+  let lastStep, shown = 0;
+  state.rows.forEach((r, i) => {
+    if (f && r.kind !== "run" && !rowText(r).includes(f)) return;
+    if (r.kind === "user") lastStep = undefined;
+    if (!f && r.kind === "call" && r.call.step != null && r.call.step !== lastStep){ lastStep = r.call.step; box.append(h("div",{class:"step-label","aria-hidden":"true"}, `Step ${r.call.step}`)); }
+    let ic="run", name="", arg="", sub="", dur=null, start=null; const chips=[];
+    if (r.kind === "run"){ name="Run overview"; sub=`${run.turns.length} turn${run.turns.length===1?"":"s"} · ${run.calls.size} model calls · ${run.tools.size} tool calls`; dur=run.t1-run.t0; start=run.t0; }
+    else if (r.kind === "user"){ ic="user"; name=r.turn.parent ? "Subagent task" : "User"; sub=r.turn.user != null ? firstLine(r.turn.user, 80) : "message not recorded"; start=r.turn.start; }
+    else if (r.kind === "call"){ const c=r.call; ic="model"; name=callOutcome(c); sub=c.model || "Model call"; dur=c.duration; start=c.start;
+      if (c.kind && c.kind !== "agent") chips.push(c.kind); }
+    else if (r.kind === "attempt"){ const a=r.attempt; ic="retry"; name=`Attempt ${r.idx+1}`; sub=a.retry ? `retried: ${a.retry.reason}` : (a.status || ""); dur=a.duration; start=a.start; }
+    else if (r.kind === "tool"){ const t=r.tool; ic="tool"; name=t.name||"Tool"; arg=primaryArg(t.args || t.executed); sub=toolSummary(t); dur=t.duration; start=t.start; }
+    else if (r.kind === "end"){ ic="flag"; name="Turn finished"; sub=`stop reason: ${r.turn.status || r.turn.reason || "—"}`; dur=r.turn.duration; }
+    else if (r.kind === "event"){ ic="flag"; name=EVENT_NAMES[r.event.kind]; sub=eventSub(r.event); }
+    const bar = known(start) && !["user","end","event"].includes(r.kind);
+    const left = bar ? Math.max(0,(start-run.t0)/T*100) : 0;
+    const width = known(dur) ? Math.max(.6, dur/T*100) : .6;
+    box.append(h("button",{type:"button",role:"option",class:`row k-${rowKind(r)}${r.depth?" d1":""}${r.kind==="end"||r.kind==="event"?" end":""}`,"aria-selected":String(i===state.sel),"aria-current":String(i===state.sel),"data-i":i,onclick:()=>select(i,true)},
+      h("span",{class:"ic"},icon(ic)),
+      h("span",{class:"main"},
+        h("span",{class:"name"},h("span",{class:"t"},name), arg && h("span",{class:"arg"},arg), chips.map(c=>h("span",{class:"chip"},c))),
+        h("span",{class:"sub"},sub)),
+      h("span",{class:"dur"}, known(dur) ? fmtMs(dur) : ""),
+      bar ? h("span",{class:"track","aria-hidden":"true"},h("i",{style:`left:${left}%;width:${Math.min(width,100-left)}%`})) : h("span",{class:"no-track"})));
+    shown++;
+  });
+  if (!shown) box.append(h("div",{class:"empty"},"No steps match this filter."));
+}
+function select(i, focusDetail){
+  state.sel = Math.max(0, Math.min(state.rows.length-1, i));
+  document.querySelectorAll(".row").forEach(el=>{ const on = String(+el.dataset.i === state.sel); el.setAttribute("aria-current", on); el.setAttribute("aria-selected", on); });
+  document.querySelector(`.row[data-i="${state.sel}"]`)?.scrollIntoView({block:"nearest"});
+  renderDetail();
+  if (focusDetail && matchMedia("(max-width:980px)").matches) $("#detail").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function selectKey(key){ const i = state.rows.findIndex(r=>r.key===key); if (i>=0) select(i,true); }
+
+/* ---------------- building blocks ---------------- */
+function mdLite(src){
+  const box = h("div",{class:"md"});
+  const inline = s => { const out = []; let last = 0; const re = /`([^`]+)`|\*\*([^*]+)\*\*/g; let m;
+    while ((m = re.exec(s))){ out.push(s.slice(last, m.index)); out.push(m[1] != null ? h("code",null,m[1]) : h("strong",null,m[2])); last = re.lastIndex; }
+    out.push(s.slice(last)); return out; };
+  let list = null;
+  for (const line of String(src ?? "").split("\n")){
+    const li = /^\s*[-*]\s+(.*)$/.exec(line), hd = /^(#{1,4})\s+(.*)$/.exec(line);
+    if (li){ if (!list){ list = h("ul"); box.append(list); } list.append(h("li",null,inline(li[1]))); continue; }
+    list = null;
+    if (hd) box.append(h("h4",null,inline(hd[2])));
+    else if (line.trim()) box.append(h("p",null,inline(line)));
+  }
+  return box;
+}
+function codeBlock(text, opts={}){
+  const s = String(text ?? ""), lines = s.split("\n");
+  const numbered = lines.length > 1 && lines.filter(l=>/^\s*\d+\t/.test(l)).length >= lines.length * .6;
+  if (numbered || opts.lines){
+    const tb = h("table");
+    lines.forEach((l,idx)=>{ const m = /^\s*(\d+)\t(.*)$/.exec(l); tb.append(h("tr",{class:opts.cls?.(l)||null},h("td",{class:"ln"},m?m[1]:String(idx+1)),h("td",null,m?m[2]:l))); });
+    return h("div",{class:"code"},tb);
+  }
+  return h("div",{class:"code"},h("pre",null,s));
+}
+function copyBtn(getText){
+  const label = h("span",null,"Copy JSON");
+  const b = h("button",{type:"button",class:"btn small",onclick:async()=>{ try{ await navigator.clipboard.writeText(getText()); label.textContent="Copied"; }catch{ label.textContent="Copy failed"; } setTimeout(()=>label.textContent="Copy JSON",1500); }},icon("copy"),label);
+  return b;
+}
+function jsonTree(value, open=1){
+  const leaf = v => {
+    if (v === null) return h("span",{class:"jnull"},"null");
+    if (typeof v === "string"){
+      if (v.length <= 240) return h("span",{class:"js"},JSON.stringify(v));
+      const span = h("span",{class:"js"},JSON.stringify(v.slice(0,240)).slice(0,-1)+"…\"");
+      const b = h("button",{type:"button",class:"more",onclick:()=>{span.textContent=JSON.stringify(v); b.remove();}},`+${fmtInt(v.length-240)} chars`);
+      return h("span",null,span,b);
+    }
+    if (typeof v === "number") return h("span",{class:"jn"},String(v));
+    if (typeof v === "boolean") return h("span",{class:"jb"},String(v));
+    return h("span",null,String(v));
+  };
+  const node = (k, v, depth) => {
+    const key = k == null ? null : h("span",null,h("span",{class:"jk"},typeof k==="number"?String(k):JSON.stringify(k)),": ");
+    if (v && typeof v === "object"){
+      const arr = Array.isArray(v), entries = arr ? v.map((x,i)=>[i,x]) : Object.entries(v);
+      if (!entries.length) return h("div",{class:"leaf"},key,arr?"[]":"{}");
+      const d = h("details",depth < open ? {open:true} : null,
+        h("summary",null,key,h("span",{class:"jc"},arr?`[ ${entries.length} item${entries.length>1?"s":""} ]`:`{ ${entries.slice(0,4).map(e=>e[0]).join(", ")}${entries.length>4?", …":""} }`)));
+      let filled = false;
+      const fill = () => { if (filled) return; filled = true; for (const [ck,cv] of entries) d.append(node(ck,cv,depth+1)); };
+      if (depth < open) fill(); else d.addEventListener("toggle", fill, {once:true});
+      return d;
+    }
+    return h("div",{class:"leaf"},key,leaf(v));
+  };
+  return h("div",{class:"jt"},node(null, value, 0));
+}
+const tiles = list => h("div",{class:"tiles"}, list.filter(Boolean).map(([l,v,s])=>h("div",{class:"tile"},h("div",{class:"lbl"},l),h("div",{class:"val"+(String(v).length>40?" long":""),title:String(v).length>40?String(v):null},v),s && h("div",{class:"sub"},s))));
+const blk = (heading, hint, ...kids) => h("section",{class:"blk"}, h("h3",null,heading, hint && h("span",{class:"hint"},hint)), ...kids);
+const fold = (summary, open, ...kids) => h("details",{class:"fold",open:open||null}, h("summary",null,icon("chev","i chev"),summary), h("div",{class:"fold-b"},...kids));
+const dl = pairs => h("dl",{class:"dl"}, pairs.filter(x=>x[1]!=null && x[1]!=="").map(([k,v])=>[h("dt",null,k),h("dd",null,String(v))]));
+function idList(pairs){
+  const copy = (name, id) => {
+    const b = h("button",{type:"button",class:"copy-id",title:"Copy","aria-label":`Copy ${name.toLowerCase()} ID`,onclick:async()=>{
+      let ok = true; try{ await navigator.clipboard.writeText(id); }catch{ ok = false; }
+      b.replaceChildren(ok ? "copied" : "copy failed"); setTimeout(()=>b.replaceChildren(icon("copy")),1500); }},icon("copy"));
+    return b;
+  };
+  return h("dl",{class:"dl"}, pairs.filter(x=>x[1]).map(([k,v])=>[h("dt",null,k),h("dd",null,v,copy(k,v))]));
+}
+function stackBar(parts){
+  const tot = sum(parts.map(p=>known(p[1]) ? p[1] : 0)) || 1;
+  return h("div",{class:"stack",role:"img","aria-label":parts.map(p=>`${p[0]} ${fmtInt(p[1])}`).join(", ")},
+    parts.filter(p=>known(p[1]) && p[1]>0).map(p=>h("i",{class:p[2],style:`flex:${p[1]/tot}`,title:`${p[0]}: ${fmtInt(p[1])}`})));
+}
+const keys = parts => h("div",{class:"keys"}, parts.filter(p=>p[3] != null || known(p[1])).map(p=>h("span",null,h("i",{class:"sw "+p[2]}),p[0]," ",h("b",null,p[3] ?? fmtInt(p[1])))));
+const msg = (kind, ...body) => h("div",{class:`msg k-${kind}`},h("div",{class:"msg-b"},...body));
+const note = text => h("p",{class:"note"},text);
+const CAPTURE_HINT = "Set TINYHARNESS_TRACE_CONTENT=1 before a run to record it.";
+
+/* ---------------- inspector ---------------- */
+function detailHead(kind, iconId, kicker, heading, ids){
+  const i = state.sel;
+  return h("div",{class:`d-head k-${kind}`},
+    h("span",{class:"ic"},icon(iconId)),
+    h("div",{class:"d-title"},h("div",{class:"kicker"},kicker),h("h2",null,heading), ids && h("div",{class:"ids"},ids)),
+    h("div",{class:"nav"},
+      h("button",{type:"button",class:"icon-btn","aria-label":"Previous step (k)",disabled:i<=0||null,onclick:()=>select(i-1)},icon("up")),
+      h("button",{type:"button",class:"icon-btn","aria-label":"Next step (j)",disabled:i>=state.rows.length-1||null,onclick:()=>select(i+1)},icon("down"))));
+}
+function tabbed(kind, key, defs){
+  const cur = defs.some(d=>d[0]===state.tab[key]) ? state.tab[key] : defs[0][0];
+  const bar = h("div",{class:`tabs k-${kind}`,role:"tablist"}, defs.map(([id,label,count])=>h("button",{type:"button",role:"tab",class:"tab","aria-selected":String(id===cur),onclick:()=>{state.tab[key]=id; store.set("tab:"+key,id); renderDetail();}},label, count != null && count !== "" && h("span",{class:"chip"},count))));
+  return [bar, h("div",{class:"d-body",role:"tabpanel"}, defs.find(d=>d[0]===cur)[3]())];
+}
+
+function viewRun(){
+  const calls=[...run.calls.values()], tools=[...run.tools.values()];
+  const lead = run.turns.filter(t=>!t.parent);
+  const timing = timeBreakdown(lead, calls, tools);
+  const lastText = [...calls].reverse().find(c=>c.text && run.turns.find(t=>t.id===c.turn && !t.parent))?.text;
+  const charted = calls.filter(c=>c.tokens && known(c.tokens.total));
+  const maxTok = Math.max(1,...charted.map(c=>c.tokens.total + (c.tokens.output||0)));
+  const changed = tools.filter(t=>["Write","Edit"].includes(t.name) && !toolFailed(t));
+  const capture = run.turns.some(t=>t.capture);
+  const problems = problemsOf(tools, calls);
+  return [
+    detailHead("run","run","Run overview", `${run.turns.length} turn${run.turns.length===1?"":"s"} · ${calls.length} model calls · ${tools.length} tool calls`, run.meta.session),
+    h("div",{class:"d-body"},
+      problems.length > 0 && blk("What went wrong", problems.some(p=>p.recovered) ? "a step marked recovered worked on a later try" : null,
+        h("div",{class:"problems"}, problems.map(p=>h("button",{type:"button",class:"problem"+(p.recovered?" recovered":""),onclick:()=>selectKey(p.key)},
+          h("b",null,p.name), h("span",{class:"tag"},[p.step != null && `step ${p.step}`, p.recovered && "recovered"].filter(Boolean).join(" · ")), h("span",{class:"why"},p.why))))),
+      timing.duration > 0 && blk("Where the time went", fmtMs(timing.duration)+" active turn time",
+        stackBar([["Model only",timing.model,"c-model"],["Tools",timing.tools,"c-tool"],["Other",timing.other,"c-harness"]]),
+        keys([["Model only",timing.model,"c-model",fmtMs(timing.model)],["Tools",timing.tools,"c-tool",fmtMs(timing.tools)],["Other",timing.other,"c-harness",fmtMs(timing.other)]]),
+        note("Overlapping work is counted once. When models and tools overlap, that time is counted under tools.")),
+      windowBlock(calls),
+      charted.length > 0 && (() => {
+        const contents = state.chart === "contents" && charted.some(c=>contextParts(c));
+        const toggle = h("span",{class:"seg",role:"group","aria-label":"Split bars by"}, [["cache","Cache"],["contents","Contents"]].map(([id,label])=>
+          h("button",{type:"button","aria-pressed":String((contents ? "contents" : "cache")===id),onclick:()=>{state.chart=id; store.set("chart",id); renderDetail();}},label)));
+        return h("section",{class:"blk"}, h("h3",null,"Tokens per model call", h("span",{class:"hint"},"final attempt when retried"), charted.some(c=>contextParts(c)) && toggle),
+          h("div",{class:"chart"}, charted.map(c=>{ const t=c.tokens, cp = contents && contextParts(c);
+            const bars = cp ? [...cp.parts, ["Output",t.output,"c-out"]] : [["Cache read",t.cached,"c-cache"],["New input",t.fresh,"c-new"],["Output",t.output,"c-out"]];
+            return h("button",{type:"button",class:"chart-row",onclick:()=>selectKey("call:"+c.id)},
+              h("span",{class:"n"},c.step != null ? `step ${c.step}` : c.model || "call"),
+              h("span",{class:"bar-wrap"},h("span",{class:"bar-fill",style:`width:${(t.total+(t.output||0))/maxTok*100}%`},stackBar(bars))),
+              h("span",{class:"v"},`${fmtK(t.total)} → ${fmtK(t.output)}`)); })),
+          keys(contents ? [...PARTS.map(([,l,cls])=>[l,null,cls,""]), ["Output",null,"c-out",""]] : [["Cache read",null,"c-cache",""],["New input",null,"c-new",""],["Output",null,"c-out",""]]),
+          contents && note("Context parts are estimated and scaled to the provider's input total."));
+      })(),
+      run.turns.map(tn => tn.user != null && blk(tn.parent ? "Subagent task" : "Prompt", run.turns.length>1 ? tn.id : null, msg("user", mdLite(tn.user)))),
+      run.turns.some(t=>t.user == null) && !capture && note("Some messages are not in this report. " + CAPTURE_HINT),
+      lastText && blk("Final answer", null, msg("model", mdLite(lastText))),
+      changed.length > 0 && blk("Files changed", null, h("div",{class:"kv"}, changed.map(t=>[h("div",{class:"k"},t.name), h("div",null,h("button",{type:"button",class:"link mono",onclick:()=>selectKey("tool:"+t.key)},primaryArg(t.args || t.executed))," ",h("span",{class:"chip"},toolSummary(t)))]))),
+      blk("Recording", null, dl([["Harness", run.meta.version && "tinyharness "+run.meta.version], ["Session", run.meta.session], ["Content capture", capture ? "on (TINYHARNESS_TRACE_CONTENT=1)" : "off: messages, requests and tool output are not in this report"]])))
+  ];
+}
+
+function windowBlock(calls){
+  const request = largestRequest(calls, usableFor, true);
+  if (!request) return null;
+  const {tokens:peak, usable} = request;
+  const tn = turnOfCall(request.call);
+  if (!known(tn?.window)) return null;
+  const reserve = Math.max(0, tn.window - usable);
+  return blk("Context window", `${fmtK(tn.window)} tokens · largest request with a known window`,
+    stackBar([["Peak request",peak,"c-new"],["Free before compaction",Math.max(0,usable-peak),"c-free"],["Held back for the reply",reserve,"c-reserve"]]),
+    keys([["Peak request",peak,"c-new",`${fmtK(peak)} · ${pct(peak,usable)}%`],["Free before compaction",Math.max(0,usable-peak),"c-free",fmtK(Math.max(0,usable-peak))],["Held back for the reply",reserve,"c-reserve",fmtK(reserve)]]),
+    note(`Compaction summarizes older messages once a request would pass ${fmtK(usable)} tokens.`));
+}
+
+function viewUser(tn){
+  return [detailHead("user","user", tn.parent ? "Subagent task · turn start" : "User · turn start", tn.user != null ? firstLine(tn.user, 80) : "Message not recorded", tn.id),
+    h("div",{class:"d-body"}, tn.user != null ? blk("Message", null, msg("user", mdLite(tn.user))) : note("The message text is not in this report. " + CAPTURE_HINT))];
+}
+
+function toolCallCard(name, args, id){
+  const t = [...run.tools.values()].find(x=>x.id===id);
+  return h("div",{class:"call-card"},
+    h("div",{class:"cc-h"},icon("tool"),name,h("span",{class:"grow"}), t && h("button",{type:"button",class:"link",onclick:()=>selectKey("tool:"+t.key)},"Open result →")),
+    argsView(parseJSON(args)));
+}
+function argsView(obj, executed){
+  if (obj == null && executed == null) return h("div",{class:"kv-empty"},"No arguments recorded.");
+  if (obj != null && typeof obj !== "object") return codeBlock(String(obj));
+  const base = obj || {}, all = {...base, ...(executed||{})};
+  if (!Object.keys(all).length) return h("div",{class:"kv-empty"},"No arguments.");
+  return h("div",{class:"kv"}, Object.entries(all).map(([k,v])=>{
+    const added = executed && obj && !(k in base);
+    const changed = executed && k in base && JSON.stringify(base[k]) !== JSON.stringify(executed[k]);
+    const text = typeof v === "string" ? v : JSON.stringify(v, null, 2);
+    return [h("div",{class:"k"},k, added && h("span",{class:"tag",title:"Not sent by the model; the tool's default"},"default"), changed && h("span",{class:"tag",title:"The harness ran a different value than the model sent"},"changed")),
+            h("div",null, text.length > 600 ? fold(`${fmtInt(text.length)} characters`, false, codeBlock(text)) : text)];
+  }));
+}
+function synthNote(entry){
+  const s = entry.synthetic || run.repairs.get(entry.id);
+  if (!s) return null;
+  const original = [...run.tools.values()].find(t=>t.id===s.original_tool_call_id);
+  return h("div",{class:"callout warn"},
+    h("strong",null,`Synthetic ${s.reason === "missing_result" ? "tool result" : "message"} · added on ${s.source}. `),
+    s.original_tool_call_id ? `No result was recorded for ${s.original_tool_call_id}, so the harness inserted one to keep the history valid. ` : "",
+    original && h("button",{type:"button",class:"link",onclick:()=>selectKey("tool:"+original.key)},"Open the original tool call"));
+}
+function renderMessage(ref, isNew){
+  const m = run.msgs.get(ref.id);
+  const role = ref.role || m?.role || "message";
+  const k = role==="user"?"user":role==="assistant"?"model":role==="tool"?"tool":"harness";
+  const entries = [ref, ...(ref.sources || [])];
+  let label = null, body = null;
+  if (role === "tool"){
+    const t = [...run.tools.values()].find(x=>x.id===ref.tool_call_id);
+    label = t ? h("span",null,"result of ",h("b",null,t.name)," ",h("code",null,primaryArg(t.args || t.executed))) : null;
+    if (m) body = codeBlock(m.content);
+  } else if (role === "assistant"){
+    if (m) body = h("div",{class:"stack-v"}, m.content ? mdLite(m.content) : null, (m.tool_calls||[]).map(tc=>toolCallCard(tc.name || tc.function?.name, tc.arguments ?? tc.function?.arguments, tc.id)));
+  } else if (m) body = mdLite(m.content);
+  return h("div",{class:`msg k-${k}`},
+    h("div",{class:"msg-h"},h("span",{class:"role"},role), label, h("span",{class:"grow"}),
+      entries.some(e=>e.images_omitted) && h("span",{class:"chip"},"images replaced"),
+      isNew && h("span",{class:"new"},"new"), h("code",{class:"note",title:"message id"},ref.id || "")),
+    entries.map(synthNote),
+    h("div",{class:"msg-b"}, body || h("span",{class:"note"},"Content not in this report.")));
+}
+
+function viewCall(c, attempt){
+  const a = attempt || c.last, tk = tokensOf(c, a);
+  const earlier = a !== c.last;
+  const duration = attempt ? a.duration : c.duration ?? a.duration;
+  const firstOutput = attempt ? a.firstOutput : c.ttft;
+  const prevIds = new Set((c.prev?.last?.messages||[]).map(m=>m.id));
+  const msgs = a.messages || [];
+  const newCount = msgs.filter(m=>m.role!=="system" && !prevIds.has(m.id)).length;
+  const resent = msgs.filter(m=>m.role!=="system" && prevIds.has(m.id)).length;
+  const outCalls = earlier ? [] : c.toolCalls?.length ? c.toolCalls : (c.proposal?.toolCalls || []);
+  const req = a.request && typeof a.request === "object" ? a.request : null;
+  const finish = attempt ? a.finish : c.finish;
+  const cost = known(tk.cost) ? dollars(tk.cost) : "Cost unavailable";
+  const total = known(tk.total) && known(tk.output) ? tk.total + tk.output : null;
+  const usage = fold(
+    [h("b",null,known(total) ? fmtInt(total)+" tokens" : "Token details"), " · ", cost],
+    false,
+    !attempt && c.attempts.length > 1 && note("Usage shown for the final attempt. Select an attempt to see its own usage."),
+    dl([
+      ["Input tokens (total)", fmtInt(tk.total)], ["Read from cache", fmtInt(tk.cached)],
+      ["Input excluding cache reads", fmtInt(tk.fresh)], ["Written to cache (included above)", fmtInt(tk.cacheWrite)],
+      ["Cache hit rate", tk.total > 0 ? pct(tk.cached,tk.total)+"%" : "—"],
+      ["Output tokens (total)", fmtInt(tk.output)], ["Reasoning (included in output when reported)", fmtInt(tk.reasoning)],
+      ["Cost", known(tk.cost) ? cost : "Unavailable"],
+      ["Cost source", tk.costSource === "reported" ? "Reported by provider" : tk.costSource === "estimated" ? "Estimated from model pricing" : known(tk.cost) ? "Source not recorded" : "No cost recorded"],
+    ]),
+  );
+
+  const notices = () => [
+    finish === "length" && h("div",{class:"callout err"},"The reply hit the output limit. Tool calls in a cut-off reply are never run."),
+    a.retry && h("div",{class:"callout warn"},`This attempt was retried: ${a.retry.reason}. The harness waited ${fmtMs(a.retry.delay)} before the next attempt.`),
+    a.error && h("div",{class:"callout err"},`Attempt failed: ${a.error}${a.http ? ` (HTTP ${a.http})` : ""}`),
+  ];
+  const details = () => [
+    (() => { const cp = contextParts(c,a); if (!cp) return null; const usable = usableFor(c);
+      return blk("Estimated context breakdown", `${cp.exact ? "" : "≈"}${fmtInt(cp.total)} tokens${usable > 0 ? ` · ${cp.exact ? "" : "≈"}${pct(cp.total,usable)}% of ${fmtK(usable)} usable` : ""}`,
+        stackBar(cp.parts), keys(cp.parts.map(([l,v,cls])=>[l,v,cls,"≈"+fmtInt(v)])),
+        note(cp.exact ? "Estimated parts scaled to the provider-reported input total." : "Estimated from the request. Provider input total unavailable.")); })(),
+    blk("Details", null, dl([
+      ["Provider", c.provider], ["Requested model", c.model], ["Reported model", a.responseModel], ["Stop reason", FINISH[finish] || finish],
+      ["Attempt duration", fmtMs(a.duration)], ["Attempt time to first output", fmtMs(a.firstOutput)],
+      ["HTTP status", a.http], ["Call kind", c.kind], ["Role", c.role], ["Route", a.route],
+      ["Max output tokens", req?.max_output_tokens ?? req?.max_tokens], ["Reasoning", req?.reasoning && JSON.stringify(req.reasoning)],
+    ])),
+    blk("IDs", "to find this call in your app, your tracing backend or the provider's records", idList([
+      ["Conversation", run.meta.session], ["Turn", c.turn], ["Model call", c.id.startsWith("legacy_") ? null : c.id],
+      ["Attempt", a.id], ["Provider reply", a.responseId], ["Exported trace", c.exported],
+    ])),
+  ];
+
+  const input = (preview = false) => {
+    if (!msgs.length) return [note(c.attempts.length ? "This request recorded no message list." : "This session predates per-request records, so the request is not available.")];
+    const out = [];
+    if (a.dropped?.length) out.push(h("div",{class:"callout warn"},`${a.dropped.length} message${a.dropped.length>1?"s were":" was"} dropped while preparing this request: `, a.dropped.map(x=>`${x.role} ${x.id} (${x.reason.replace(/_/g," ")})`).join(", ")));
+    out.push(note(c.prev ? `Sends the system prompt, ${resent} message${resent===1?"":"s"} already sent at step ${c.prev.step}, and ${newCount} new.` : "First request of the turn."));
+    if (!msgs.some(m=>run.msgs.has(m.id))) {
+      out.push(h("div",{class:"callout info"},"Message text is not in this report. " + CAPTURE_HINT));
+      if (preview) return out;
+    }
+    let i = 0;
+    while (i < msgs.length){
+      const m = msgs[i];
+      if (m.role === "system"){
+        const content = run.msgs.get(m.id)?.content;
+        out.push(fold("System instructions", false, content ? codeBlock(content) : note("Not in this report.")));
+        i++; continue;
+      }
+      if (prevIds.has(m.id)){
+        const group = []; while (i < msgs.length && prevIds.has(msgs[i].id) && msgs[i].role !== "system") group.push(msgs[i++]);
+        out.push(fold([h("span",null,`${group.length} earlier message${group.length>1?"s":""}`), h("span",{class:"chip"},"unchanged"), h("span",{class:"note"},group.map(g=>g.role).join(" · "))], false, group.map(g=>renderMessage(g,false))));
+        continue;
+      }
+      out.push(renderMessage(m, !!c.prev)); i++;
+    }
+    if (!preview && req?.tools?.length) out.push(blk("Tools offered", String(req.tools.length), h("div",{class:"offered"}, req.tools.map(t=>h("span",{class:"chip"},t.name || t.function?.name || "tool")))));
+    return out;
+  };
+
+  const output = () => earlier ? [note("This was an earlier attempt. Its provider events are available under Developer details when captured.")] : [
+    known(tk?.reasoning) && tk.reasoning > 0 && h("div",{class:"callout info"},`${fmtInt(tk.reasoning)} reasoning tokens. Their text was not returned in readable form.`),
+    c.proposal?.truncated && h("div",{class:"callout warn"},"The recorded proposal was truncated."),
+    c.text && blk("Text", null, msg("model", mdLite(c.text))),
+    outCalls.length > 0 && blk("Tool calls", String(outCalls.length), outCalls.map(tc=>toolCallCard(tc.function?.name || tc.name, tc.function?.arguments ?? tc.arguments, tc.id))),
+    !outCalls.length && c.tools.length > 0 && blk("Recorded tool calls", null,
+      c.tools.map(t=>h("button",{type:"button",class:"link",onclick:()=>selectKey("tool:"+t.key)},t.name || "Tool"))),
+    !c.text && !outCalls.length && !c.tools.length && note(c.attempts.some(x=>x.responseCapture==="disabled") ? "The reply is not in this report. " + CAPTURE_HINT : "No reply was recorded."),
+  ];
+
+  const raw = () => {
+    const ev = a.events || [];
+    const counts = {}; ev.forEach(e=>{ const t = e?.type || Object.keys(e||{})[0] || "event"; counts[t]=(counts[t]||0)+1; });
+    const own = records.filter(r=>r.model_call===c.id && !r.tool_call &&
+      (r.attempt ? r.attempt === a.id : !attempt));
+    const captured = Boolean(req || ev.length);
+    return [
+      !captured && h("div",{class:"callout info"},
+        h("strong",null,"Only metadata was recorded for this call. "),
+        "This report includes timing, token counts, and message IDs. Prompt, reply and tool arguments are hidden. ", CAPTURE_HINT),
+      blk("Provider request", req ? (a.requestRedacted ? "as sent, secrets redacted" : "as sent") : `capture: ${a.requestCapture || "off"}`,
+        req ? h("div",{class:"stack-v"},h("div",null,copyBtn(()=>JSON.stringify(req,null,2))), jsonTree(req,1)) : note(a.requestCapture === "omitted_size_limit" ? "The request was larger than the capture limit (1 MiB)." : CAPTURE_HINT)),
+      blk("Response stream", ev.length ? `${ev.length} events${a.responseCapture==="truncated" ? ", truncated at 1 MiB" : ""}` : `capture: ${a.responseCapture || "off"}`,
+        ev.length ? [h("table",{class:"ev-table"},h("thead",null,h("tr",null,h("th",null,"Event type"),h("th",null,"Count"))),h("tbody",null,Object.entries(counts).map(([k,v])=>h("tr",null,h("td",null,h("code",null,k)),h("td",null,String(v)))))),
+          fold("Final event", false, jsonTree(ev[ev.length-1],2)), fold(`All ${ev.length} events`, false, jsonTree(ev,1))] : null),
+      fold([h("span",null,"Recorded log lines"), h("span",{class:"chip"},String(own.length)), h("span",{class:"note"},"the source of everything above, for debugging the harness")], false, jsonTree(own, 1)),
+    ].filter(x => captured || !(x instanceof Node && x.tagName === "SECTION"));
+  };
+
+  const kicker = attempt ? `Attempt ${c.attempts.indexOf(attempt)+1} of ${c.attempts.length}` : `Model call${c.step != null ? " · step "+c.step : ""}`;
+  const preview = () => [notices(), blk("What the model saw", null, input(true)), blk("What the model did", null, output())];
+  const summary = h("div",{class:"d-body call-summary"},
+    note([c.model, fmtMs(duration), known(firstOutput) ? "First output "+fmtMs(firstOutput) : null].filter(Boolean).join(" · ")),
+    usage);
+  return [detailHead((attempt ? a.status && a.status !== "completed" : callFailed(c)) ? "error" : "model","model",
+      kicker, attempt ? (a.retry ? "Retried request" : a.status || "Provider request") : callOutcome(c), c.provider),
+    summary,
+    ...tabbed("model", "call", [["preview","Preview",null,preview],["input","Input",null,()=>input()],["details","Details",null,details],["raw","Developer details",null,raw]])];
+}
+
+function viewTool(t){
+  const err = toolFailed(t);
+  const a = t.executed || t.args || {};
+  const result = () => {
+    if (t.error) return h("div",{class:"callout err"},t.error);
+    if (t.name === "Write" && typeof a.content === "string") return [note("Content written:"), codeBlock(a.content,{lines:true}), t.result && note(t.result)];
+    if (t.name === "Edit" && typeof a.old_string === "string") return [codeBlock([...a.old_string.split("\n").map(l=>"- "+l), ...String(a.new_string ?? "").split("\n").map(l=>"+ "+l)].join("\n"), {lines:true, cls:l=>l.startsWith("- ")?"diff-del":l.startsWith("+ ")?"diff-add":null}), t.result && note(t.result)];
+    if (t.result == null) return note("The output is not in this report. " + CAPTURE_HINT);
+    return codeBlock(typeof t.result === "string" ? t.result : JSON.stringify(t.result,null,2));
+  };
+  const overview = () => [
+    tiles([["Status", t.permission?.allow === false ? "denied" : t.status === "failed" ? "failed" : err ? "error" : (t.status||"—")], ["Duration", fmtMs(t.duration)], t.permission && ["Permission", t.permission.allow ? "allowed" : "denied", [t.permission.source, known(t.permission.duration) && fmtMs(t.permission.duration)].filter(Boolean).join(" · ")], ["Result", toolSummary(t) || "—"]]),
+    t.permission?.reason && h("div",{class:"callout "+(t.permission.allow ? "info" : "err")+" with-icon"},icon("shield"),h("span",null,h("b",null,t.permission.allow ? "Allowed" : "Denied")," by ",t.permission.source || "the permission gate",": ",t.permission.reason)),
+    blk("Arguments", t.executed && t.args ? "as the model sent them, plus tool defaults" : null, argsView(t.args, t.executed)),
+    blk("Result", null, result()),
+  ];
+  const raw = () => {
+    const events = records.filter(r => r.tool_call === t.id && r.turn === t.turn &&
+      (t.call.startsWith("legacy_") || r.model_call === t.call));
+    return [note("These events record the stages of this one tool call, from request to result."),
+      fold(`Recorded events (${events.length})`, false, jsonTree(events, 1))];
+  };
+  return [detailHead(err ? "error" : "tool","tool", `Tool call${t.step != null ? " · step "+t.step : ""}`, `${t.name || "Tool"} ${primaryArg(t.args || t.executed)}`, t.id),
+    ...tabbed(err ? "error" : "tool","tool",[["overview","Overview",null,overview],["raw","Developer details",null,raw]])];
+}
+
+function viewEnd(tn){
+  return [detailHead(FAILED.has(tn.status) ? "error" : "harness","flag","Turn finished", `Stop reason: ${tn.status || tn.reason || "unknown"}`, tn.id),
+    h("div",{class:"d-body"}, tiles([["Turn duration", fmtMs(tn.duration)], ["Model calls", String(tn.calls.length)], ["Stop reason", tn.status || tn.reason || "—"]]),
+      note("A turn ends when the model replies without asking for a tool, or when the harness stops it: the step limit, an interruption or an error."))];
+}
+function viewEvent(e){
+  const explain = {repair:"The saved history had a tool call without a result (for example after an interruption). The harness added a placeholder result so every tool call has exactly one, and the next request shows it.", compaction:"Older messages were summarized to keep the context within the model's window.", resumed:"The session was reopened from its saved log."}[e.kind];
+  return [detailHead("harness","flag","Harness event", EVENT_NAMES[e.kind], e.r.id || e.r.turn),
+    h("div",{class:"d-body"}, note(explain), e.r.synthetic && blk("Provenance", null, dl(Object.entries(e.r.synthetic))), blk("Recorded log line", null, jsonTree(e.r, 1)))];
+}
+
+function renderDetail(){
+  const r = state.rows[state.sel], box = $("#detail");
+  const parts = r.kind === "run" ? viewRun() : r.kind === "user" ? viewUser(r.turn) : r.kind === "call" ? viewCall(r.call)
+    : r.kind === "attempt" ? viewCall(r.call, r.attempt) : r.kind === "tool" ? viewTool(r.tool) : r.kind === "event" ? viewEvent(r.event) : viewEnd(r.turn);
+  box.replaceChildren(...[].concat(parts).flat(Infinity).filter(x=>x instanceof Node));
+  const head = box.querySelector(".d-head"); if (head) box.style.setProperty("--hh", head.offsetHeight+"px");
+  box.scrollTop = 0;
+}
+
+/* ---------------- start ---------------- */
+function setTheme(t){ document.documentElement.dataset.theme = t; store.set("theme",t); $("#theme").replaceChildren(icon(t==="dark"?"sun":"moon")); }
+setTheme(store.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+$("#filter").addEventListener("input", e => { state.filter = e.target.value; renderRows(); });
+addEventListener("keydown", e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "");
+  if (e.key === "/" && !typing){ e.preventDefault(); $("#filter").focus(); return; }
+  if (e.key === "Escape" && document.activeElement === $("#filter")){ $("#filter").value=""; state.filter=""; renderRows(); $("#filter").blur(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "j" || e.key === "ArrowDown"){ e.preventDefault(); select(state.sel+1); }
+  if (e.key === "k" || e.key === "ArrowUp"){ e.preventDefault(); select(state.sel-1); }
+  if (/^[1-4]$/.test(e.key)) document.querySelectorAll(".tab")[+e.key-1]?.click();
+});
+
+state.rows = buildRows();
+renderHeader();
+renderRows();
+const wanted = location.hash ? decodeURIComponent(location.hash.slice(1)) : initialCall;
+let start = 0;
+if (wanted){
+  const i = state.rows.findIndex(r => (r.kind === "attempt" && r.attempt.id === wanted) || (r.kind === "call" && (r.call.id === wanted || (r.call.attempts.length < 2 && r.call.attempts.some(a=>a.id===wanted)))) || (r.kind === "tool" && r.tool.id === wanted) || (r.kind === "user" && r.turn.id === wanted));
+  if (i >= 0) start = i;
+}
+select(start, Boolean(wanted));
+</script>
+</body>
+</html>

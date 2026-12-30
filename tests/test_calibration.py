@@ -74,6 +74,24 @@ async def test_a_text_mode_request_has_no_tool_definitions(tmp_path):
     assert request.tools == [] and request.system.startswith("S\n\n# Tools") and "## Read" in request.system
 
 
+async def test_the_probe_reads_the_whole_reply_so_its_tokens_are_counted():
+    """Seen live: the probe hung up at the tool's name, before OpenRouter sent the usage, so a
+    request that can be billed had no tokens or cost in the trace."""
+    seen = []
+
+    async def stream(messages, tools):
+        for chunk in (
+            StreamChunk(tool_call_delta={"index": 0, "id": "c", "function": {"name": "get_time"}}),
+            StreamChunk(tool_call_delta={"index": 0, "function": {"arguments": "{}"}}),
+            StreamChunk(finish_reason="tool_calls"),
+        ):
+            seen.append(chunk)
+            yield chunk
+
+    assert await probe(stream) == "native"
+    assert len(seen) == 3
+
+
 async def test_a_probed_format_is_cached_and_the_config_overrides_it(tmp_path, monkeypatch):
     store = CalibrationStore(tmp_path / "tool-calls.json")
     client = LLMClient(load_catalog()["openrouter"], "k", "small/model", calibration=store)

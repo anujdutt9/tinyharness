@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -8,7 +9,7 @@ import pytest
 from tinyharness.config import Config
 from tinyharness.llm.providers import load_catalog
 from tinyharness.testing import ScriptedLLM as ScriptedLLM  # tests import it from here
-from tinyharness.tools.base import Tool, ToolContext
+from tinyharness.tools.base import Tool, ToolContext, ToolOutput
 from tinyharness.workspace import Workspace
 
 # ---- opt-in tests ----
@@ -47,6 +48,8 @@ def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("TINYHARNESS_HOME", str(home))
     for var in ("TINYHARNESS_MODEL", "TINYHARNESS_ALLOW_SECRET_READS", "XDG_CONFIG_HOME"):
         monkeypatch.delenv(var, raising=False)
+    for var in [name for name in os.environ if name.startswith("OTEL_")]:  # nor send traces of tests
+        monkeypatch.delenv(var)
     for provider in load_catalog().values():
         monkeypatch.delenv(provider.api_key_env, raising=False)
     return home
@@ -69,7 +72,8 @@ def ctx(tmp_path: Path) -> ToolContext:
 
 async def call(tool: Tool[Any], args: dict[str, Any], ctx: ToolContext) -> str:
     """Validate raw arguments the way the agent loop does, then run the tool."""
-    return await tool.run(tool.parse(args), ctx)
+    result = await tool.run(tool.parse(args), ctx)
+    return result.text if isinstance(result, ToolOutput) and not result.images else result
 
 
 def png(width: int, height: int, *, noise: bool = False) -> bytes:

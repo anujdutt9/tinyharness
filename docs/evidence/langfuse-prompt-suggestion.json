@@ -1,0 +1,30 @@
+[
+  {
+    "trace_id": "5af98aa300bc65b0650c59d0ae1b8a2d",
+    "name": "invoke_agent PR1 suggestion check",
+    "spans": 3,
+    "tokens": 3642,
+    "cost_usd": 0.0004653,
+    "checks": {
+      "root name": true,
+      "session": true,
+      "filter": true,
+      "tokens": true,
+      "cost": true
+    }
+  },
+  {
+    "trace_id": "af4ba26238323554f7783b387501b7bc",
+    "name": "tinyharness.prompt_suggestion",
+    "spans": 3,
+    "tokens": 3781,
+    "cost_usd": 7.6295e-05,
+    "checks": {
+      "root name": true,
+      "session": true,
+      "filter": true,
+      "tokens": true,
+      "cost": true
+    }
+  }
+]

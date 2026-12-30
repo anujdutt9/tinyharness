@@ -218,7 +218,7 @@ class SessionLog:
                 self.writer.write("msg", message=m.to_record())
                 added.append(m.id)
             elif seen != fp:
-                self.writer.write("edit", id=m.id, content=m.content, drop_state=seen[1] and not fp[1])
+                self.writer.write("edit", id=m.id, content=m.saved_content, drop_state=seen[1] and not fp[1])
             self._seen[m.id] = fp
         order = [m.id for m in history.messages]
         if order != self._order + added:

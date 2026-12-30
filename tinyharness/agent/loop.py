@@ -30,6 +30,14 @@ from pydantic import ValidationError
 
 from tinyharness.agent.compaction import TAIL_MIN
 from tinyharness.agent.history import History, Image, Message, ReasoningState, ToolCall
+from tinyharness.agent.request_trace import (
+    BODY_LIMIT,
+    capture_content,
+    capture_value,
+    export_preview,
+    observe_turn,
+    usage_scope,
+)
 from tinyharness.agent.runaway import RunawayGuard
 from tinyharness.agent.transcript import trace_id, trace_scope, update_trace
 from tinyharness.agent.world import file_meta
@@ -70,8 +78,8 @@ from tinyharness.llm.textcalls import (
 from tinyharness.llm.types import LLMError, RunawayOutputError, StreamChunk
 from tinyharness.llm.usage import Usage
 from tinyharness.permissions.modes import PermissionMode
-from tinyharness.security import mask_secrets, redact_settings
-from tinyharness.tools.base import Tool, ToolContext, ToolError, ToolOutput, note_outside
+from tinyharness.security import is_credential_path, mask_secrets, redact_settings
+from tinyharness.tools.base import Tool, ToolContext, ToolError, ToolOutput, approved_path, note_outside
 from tinyharness.tools.todo import format_todos
 
 if TYPE_CHECKING:
@@ -167,6 +175,7 @@ class LoopDeps:
     # so two never write at the same moment, while their model calls overlap freely.
     write_lock: asyncio.Lock | None = None
     turn_id: str = ""
+    user_input: str | None = None  # before skill expansion, resume notes and prompt hooks
     # The main agent's turn: in plan mode, a call to a tool that changes things ends the turn
     # so the user can choose to build (PLAN_MODE_CALL). A subagent keeps researching instead.
     plan_handoff: bool = False
@@ -201,6 +210,7 @@ class _Turn:
     reported: dict[int, tuple[int, str]] = field(default_factory=dict)  # index -> (KB, target) last sent
     state: ReasoningState | None = None
     usage: Usage | None = None
+    accounting: TokenUsage | None = None
     finish_reason: str | None = None  # normalized: see llm/types.py FinishReason
     finish_detail: str = ""  # the provider's own word for it
     route: str = ""
@@ -217,14 +227,21 @@ async def run_agent_loop(
     turn_id = deps.turn_id or trace_id("turn")
     started = time.monotonic()
     completed = False
-    status, error = "interrupted", ""
-    with trace_scope(turn=turn_id, step=0):
-        deps.transcript.write("turn_start")
+    status, error, error_type = "interrupted", "", ""
+    async with observe_turn(deps.transcript, turn_id, history, deps.ctx):
+        deps.transcript.write(
+            "turn_start",
+            content_capture=capture_content(),
+            context_window=deps.compactor.context_window,
+            context_usable=deps.compactor.usable,
+        )
+        export_preview("user", deps.user_input, deps.transcript)
         try:
             async for event in _run_agent_loop(prompt, history, deps, images):
                 if isinstance(event, Done):
                     deps.transcript.write(
                         "turn_complete",
+                        status=event.reason or "completed",
                         duration_ms=round((time.monotonic() - started) * 1000, 3),
                     )
                     completed = True
@@ -232,7 +249,7 @@ async def run_agent_loop(
         except (asyncio.CancelledError, KeyboardInterrupt, GeneratorExit):
             raise
         except BaseException as exc:
-            status, error = "error", f"{type(exc).__name__}: {exc}"[:500]
+            status, error, error_type = "error", f"{type(exc).__name__}: {exc}"[:500], type(exc).__name__
             raise
         finally:
             if not completed:
@@ -240,7 +257,7 @@ async def run_agent_loop(
                     "turn_complete",
                     status=status,
                     duration_ms=round((time.monotonic() - started) * 1000, 3),
-                    **({"error": error} if error else {}),
+                    **({"error": error, "error_type": error_type} if error else {}),
                 )
 
 
@@ -369,6 +386,16 @@ async def _run_agent_loop(
                 yield event
 
         text, calls = "".join(turn.text), turn.calls.calls()
+        if capture_content():
+            recorded_calls, calls_capture = capture_value([call.to_dict() for call in calls])
+            deps.transcript.write(
+                "model_proposal",
+                model_call=turn.model_call or None,
+                text=text[:BODY_LIMIT],
+                truncated=len(text) > BODY_LIMIT,
+                tool_calls_capture=calls_capture,
+                **({"tool_calls": recorded_calls} if recorded_calls is not None else {}),
+            )
         if not calls and text:
             # A call written as text (the server's tool-call parser failed on it) would
             # otherwise be taken for the final answer.
@@ -382,8 +409,8 @@ async def _run_agent_loop(
             elif looks_like_a_call(text):
                 # A call it meant to make but wrote in a form that can't be used: tell it,
                 # rather than end the turn with the call as its answer.
-                if turn.usage is not None:
-                    yield _account(turn, deps)
+                if turn.accounting is not None:
+                    yield turn.accounting
                 if unreadable_calls >= MAX_UNREADABLE_CALLS:
                     # Seen live (Gemma 4): the raw `<|tool_call>call:bash:ls -R.` was shown
                     # as the turn's answer once the notes ran out.
@@ -402,8 +429,8 @@ async def _run_agent_loop(
         if not calls and not text.strip():
             # Nothing to show or do. That isn't "finished": ask the model to carry on, and
             # stop the turn if it happens again straight away.
-            if turn.usage is not None:
-                yield _account(turn, deps)
+            if turn.accounting is not None:
+                yield turn.accounting
             if turn.finish_reason in ("filtered", "refused"):  # asking again won't change that
                 deps.transcript.write("stuck", reason="withheld", finish=turn.finish_detail, route=turn.route)
                 raise LLMError(
@@ -429,17 +456,20 @@ async def _run_agent_loop(
                 history.append(Message(role="user", content=EMPTY_NOTE))
             continue
         empty_replies = 0
+        assistant = Message(role="assistant", content=text or None, tool_calls=calls, state=turn.state)
         deps.transcript.write(
             "assistant",
+            message_id=assistant.id,
             text=text,
             tool_calls=[c.to_dict() for c in calls],
             finish=turn.finish_detail,
             model_call=turn.model_call or None,
             routing_decision=turn.routing_decision or None,
         )
-        history.append(Message(role="assistant", content=text or None, tool_calls=calls, state=turn.state))
+        history.append(assistant)
+        if turn.accounting is not None:
+            yield turn.accounting
         if turn.usage is not None:
-            yield _account(turn, deps)
             deps.compactor.observe(history, turn.usage)
 
         # 2. No tool calls means the model is finished, unless its reply was cut off.
@@ -455,6 +485,7 @@ async def _run_agent_loop(
                 deps.transcript.write("user", text=note)
                 history.append(Message(role="user", content=note))
                 continue
+            export_preview("assistant", text, deps.transcript)
             yield Done()
             return
 
@@ -532,18 +563,33 @@ async def _run_agent_loop(
                 if not is_error and (source := item.tool.outside_source(item.args)):
                     note_outside(deps.ctx, source)
                 output += failures.note(item.tool.name, output, is_error)
+                # Which file (and which version of it) this result came from, for resuming later.
+                meta = {} if is_error else file_meta(item.tool, item.args, deps.ctx)
+                logged = output
+                if _targets_credentials(item, deps):  # the model gets it; the log does not
+                    logged = meta["saved_as"] = _credential_note(item.tool.name, is_error)
+                limit = BODY_LIMIT if capture_content() else TRANSCRIPT_RESULT_CHARS
                 deps.transcript.write(
                     "tool_result",
                     tool=item.tool.name,
-                    result=output[:TRANSCRIPT_RESULT_CHARS],
+                    result=logged[:limit],
+                    truncated=len(logged) > limit,
+                    **_tool_outcome(result, is_error),
                     model_call=item.model_call or None,
                     routing_decision=item.routing_decision or None,
                     tool_call=item.call.id,
                 )
-                # Which file (and which version of it) this result came from, for resuming later.
-                meta = {} if is_error else file_meta(item.tool, item.args, deps.ctx)
                 finished[i] = (output, meta, result.images)
-                yield ToolResult(item.tool.name, output, is_error, id=item.call.id)
+                yield ToolResult(
+                    item.tool.name,
+                    output,
+                    is_error,
+                    id=item.call.id,
+                    command_status=result.command_status,
+                    exit_code=result.exit_code,
+                    job_id=result.job_id,
+                    job_status=result.job_status,
+                )
                 if not is_error:
                     for artifact in result.artifacts:
                         deps.transcript.write(
@@ -598,8 +644,8 @@ async def _wrap_up(history: History, deps: LoopDeps) -> AsyncGenerator[Event, No
         deps.transcript.write("wrap_up_failed", reason=str(e))
         return
     text, calls = "".join(turn.text), turn.calls.calls()
-    if turn.usage is not None:
-        yield _account(turn, deps)
+    if turn.accounting is not None:
+        yield turn.accounting
     if not text.strip() and not calls:
         return  # an empty assistant message would be rejected by the next request
     deps.transcript.write(
@@ -610,6 +656,8 @@ async def _wrap_up(history: History, deps: LoopDeps) -> AsyncGenerator[Event, No
         model_call=turn.model_call or None,
         routing_decision=turn.routing_decision or None,
     )
+    if not calls:
+        export_preview("assistant", text, deps.transcript)
     # Calls it made anyway are kept, each answered, so the history stays valid (saved
     # reasoning can contain them, and every provider wants a result for every call).
     history.append(Message(role="assistant", content=text or None, tool_calls=calls, state=turn.state))
@@ -714,6 +762,24 @@ def _explain_invalid(tool: Tool[Any], error: json.JSONDecodeError | ValidationEr
     return "; ".join(problems) + hint
 
 
+def _targets_credentials(item: _ApprovedCall, deps: LoopDeps) -> bool:
+    """Whether a call acted on a credential file, by the name given or the one it resolves to."""
+    target = item.tool.target_path(item.args)
+    if not target:
+        return False
+    resolved = approved_path(item.args, target, deps.ctx)
+    return is_credential_path(target) or (resolved is not None and is_credential_path(resolved))
+
+
+def _credential_note(tool: str, failed: bool) -> str:
+    """What the saved session keeps in place of a credential file's output. A resumed model
+    reads this, so it says what happened and how to see the output again."""
+    return (
+        f"[{tool} {'failed' if failed else 'succeeded'}. Its output came from a credential file, so it "
+        "isn't kept in the saved session. Read the file again if you need it.]"
+    )
+
+
 async def _in_order_finished(
     approved: list[_ApprovedCall], parallel: bool, deps: LoopDeps
 ) -> AsyncGenerator[tuple[int, tuple[ToolOutput, bool]], None]:
@@ -769,9 +835,12 @@ async def _ask_model(
     model = deps.model or deps.llm.model
     provider = getattr(getattr(deps.llm, "provider", None), "name", "")
     role = getattr(identity.CURRENT.get(), "role", "lead")
-    started, first = time.monotonic(), None
-    status, error = "completed", ""
-    with trace_scope(model_call=call_id, routing_decision=routing_id):
+    started, first, first_text = time.monotonic(), None, None
+    status, error, error_type = "completed", "", ""
+    with (
+        trace_scope(model_call=call_id, routing_decision=routing_id, call_kind="agent"),
+        usage_scope() as bill,
+    ):
         deps.transcript.write(
             "routing_decision",
             provider=provider,
@@ -784,6 +853,7 @@ async def _ask_model(
             provider=provider,
             model=model,
             role=role,
+            kind="agent",
         )
         try:
             stream_ = deps.llm.stream(history.messages, tools, model=deps.model, max_tokens=reply)
@@ -797,22 +867,32 @@ async def _ask_model(
                     if (why := guard.check(chunk)) is not None:
                         raise RunawayOutputError(why)
                     for event in _take(chunk, turn):
+                        if first_text is None and isinstance(event, AssistantText) and event.text:
+                            first_text = time.monotonic()
                         yield event
             deps.compactor.mark_call()
         except BaseException as exc:
-            status, error = "failed", f"{type(exc).__name__}: {exc}"[:500]
+            status = (
+                "interrupted"
+                if isinstance(exc, (asyncio.CancelledError, KeyboardInterrupt, GeneratorExit))
+                else "failed"
+            )
+            error, error_type = f"{type(exc).__name__}: {exc}"[:500], type(exc).__name__
             raise
         finally:
+            turn.accounting = bill.finish(deps.transcript, deps.llm, model, "agent", turn.usage, turn.route)
             deps.transcript.write(
                 "model_call_end",
                 provider=provider,
                 model=model,
+                kind="agent",
                 status=status,
                 duration_ms=round((time.monotonic() - started) * 1000, 3),
                 ttft_ms=round((first - started) * 1000, 3) if first is not None else None,
+                first_text_ms=round((first_text - started) * 1000, 3) if first_text is not None else None,
                 finish=turn.finish_reason,
                 finish_detail=turn.finish_detail,
-                **({"error": error} if error else {}),
+                **({"error": error, "error_type": error_type} if error else {}),
             )
 
 
@@ -933,13 +1013,14 @@ async def _prepare_call(
     added to `batch`. `cut_off`: the reply hit the output limit, so no call from it is safe
     to execute, even when its arguments look complete."""
 
-    def reject(message: str) -> ToolResult:
+    def reject(message: str, error_type: str = "") -> ToolResult:
         if failures is not None and message.startswith("error:"):  # not a denial: a bad call
             message += failures.note(call.name, message, True)
         deps.transcript.write(
             "tool_result",
             tool=call.name,
             error=message,
+            **({"error_type": error_type} if error_type else {}),
             model_call=model_call or None,
             routing_decision=routing_decision or None,
             tool_call=call.id,
@@ -948,7 +1029,7 @@ async def _prepare_call(
         return ToolResult(call.name, message, is_error=True, id=call.id)
 
     if cut_off:
-        yield reject(CUT_OFF_CALL)
+        yield reject(CUT_OFF_CALL, "cut_off")
         return
 
     tool = _find_tool(available, call.name)
@@ -963,21 +1044,25 @@ async def _prepare_call(
         return
     if tool is None:
         yield reject(
-            f"error: unknown or unavailable tool {call.name!r}. Available: {', '.join(sorted(available))}"
+            f"error: unknown or unavailable tool {call.name!r}. Available: {', '.join(sorted(available))}",
+            "unknown_tool",
         )
         return
     call.name = tool.name  # "read" -> "Read", so the history names the tool that ran
 
     raw = _arguments(call, repair=True)
     if isinstance(raw, json.JSONDecodeError):
-        yield reject(f"error: invalid arguments for {tool.name}: {_explain_invalid(tool, raw)}")
+        yield reject(
+            f"error: invalid arguments for {tool.name}: {_explain_invalid(tool, raw)}", "invalid_arguments"
+        )
         return
     try:
         args = tool.parse(raw)
     except ValidationError as e:
         yield reject(
             f"error: invalid arguments for {tool.name}: {_explain_invalid(tool, e)}. "
-            f"Received: {call.arguments[:300]}"
+            f"Received: {call.arguments[:300]}",
+            "invalid_arguments",
         )
         return
 
@@ -1035,6 +1120,22 @@ async def _prepare_call(
         yield reject(f"denied by {decision.source}: {decision.reason}")
 
 
+def _tool_outcome(output: ToolOutput, failed: bool, error_type: str = "") -> dict[str, Any]:
+    """The same structured outcome feeds both lifecycle records."""
+    command = output.command_status
+    status = "error" if failed else "background" if command == "background" else "ok"
+    if command in ("failed", "timeout", "stopped_early", "unknown"):
+        status = "failed"
+        error_type = {"failed": "nonzero_exit", "unknown": "unknown_exit"}.get(command, command)
+    return {
+        "status": status,
+        **({"command_status": command} if command is not None else {}),
+        **({"exit_code": output.exit_code} if output.exit_code is not None else {}),
+        **({"job": output.job_id, "job_status": output.job_status} if output.job_id else {}),
+        **({"error_type": error_type} if error_type else {}),
+    }
+
+
 async def _execute(item: _ApprovedCall, deps: LoopDeps) -> tuple[ToolOutput, bool]:
     """Run one tool. Errors become text for the model rather than crashing the loop."""
     turns: contextlib.AbstractAsyncContextManager[Any] = (
@@ -1042,20 +1143,38 @@ async def _execute(item: _ApprovedCall, deps: LoopDeps) -> tuple[ToolOutput, boo
         if deps.write_lock is not None and item.tool.writes(item.args)
         else contextlib.nullcontext()
     )
-    started = time.monotonic()
+    started, error_type = time.monotonic(), ""
     with trace_scope(
         model_call=item.model_call or None,
         routing_decision=item.routing_decision or None,
         tool_call=item.call.id,
     ):
-        deps.transcript.write("tool_start", tool=item.tool.name)
+        captured_args, args_capture = (
+            capture_value(item.args.model_dump()) if capture_content() else (None, "disabled")
+        )
+        deps.transcript.write(
+            "tool_start",
+            tool=item.tool.name,
+            args_capture=args_capture,
+            **({"executed_args": captured_args} if captured_args is not None else {}),
+        )
         try:
             async with turns:
                 result = await item.tool.run(item.args, deps.ctx)
+        except asyncio.CancelledError:
+            deps.transcript.write(
+                "tool_end",
+                tool=item.tool.name,
+                status="interrupted",
+                error_type="cancelled",
+                duration_ms=round((time.monotonic() - started) * 1000, 3),
+            )
+            raise
         except ToolError as e:
-            output, failed = ToolOutput(f"error: {e}"), True
+            output, failed, error_type = ToolOutput(f"error: {e}"), True, type(e).__name__
         except Exception as e:
             output, failed = ToolOutput(f"error: {type(e).__name__}: {e}"), True
+            error_type = type(e).__name__
         else:
             output, failed = (
                 result if isinstance(result, ToolOutput) else ToolOutput(result),
@@ -1064,7 +1183,7 @@ async def _execute(item: _ApprovedCall, deps: LoopDeps) -> tuple[ToolOutput, boo
         deps.transcript.write(
             "tool_end",
             tool=item.tool.name,
-            status="error" if failed else "ok",
+            **_tool_outcome(output, failed, error_type),
             duration_ms=round((time.monotonic() - started) * 1000, 3),
         )
         return output, failed
@@ -1076,59 +1195,6 @@ def summary_notes(ctx: ToolContext) -> str:
     notes.append(ctx.jobs.summary() if ctx.jobs is not None else "")
     notes.append(ctx.plan_summary)
     return "\n\n".join(note for note in notes if note)
-
-
-def _account(turn: _Turn, deps: LoopDeps) -> TokenUsage:
-    """Price one model call (unless the provider already did), add it to the session's
-    meter and report it."""
-    assert turn.usage is not None
-    return record_usage(
-        turn.usage,
-        deps.llm,
-        deps.ctx,
-        deps.transcript,
-        model=deps.model,
-        route=turn.route,
-        model_call=turn.model_call,
-        routing_decision=turn.routing_decision,
-    )
-
-
-def record_usage(
-    usage: Usage,
-    llm: LLMClient,
-    ctx: ToolContext,
-    transcript: LogWriter,
-    *,
-    model: str | None = None,
-    route: str = "",
-    kind: str = "",
-    model_call: str = "",
-    routing_decision: str = "",
-) -> TokenUsage:
-    """Price one model call (unless the provider already did), add it to the session's
-    meter and write it to the log. `kind` marks calls outside the agent's turn ("aside")."""
-    model = model or llm.model
-    provider = getattr(getattr(llm, "provider", None), "name", "")
-    if usage.cost is None:
-        info = llm.model_info(model) if hasattr(llm, "model_info") else None
-        price = ctx.config.price(provider, model) or (info.price if info else None)
-        if price is not None:
-            usage.cost = price.cost(usage)
-    ctx.usage.add(usage)
-    transcript.write(
-        "usage",
-        model=model,
-        input=usage.input,
-        cached=usage.cached,
-        output=usage.output,
-        cost=usage.cost,
-        model_call=model_call or None,
-        routing_decision=routing_decision or None,
-        **({"route": route} if route else {}),
-        **({"kind": kind} if kind else {}),
-    )
-    return TokenUsage(model, usage.input, usage.cached, usage.output, usage.cost)
 
 
 async def _fire_hook(deps: LoopDeps, event: str, payload: dict[str, Any]) -> dict[str, Any] | None:

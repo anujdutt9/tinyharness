@@ -26,3 +26,6 @@ smoke-logs/
 .idea/
 .vscode/
 .DS_Store
+
+# Local presentation
+/presentation/

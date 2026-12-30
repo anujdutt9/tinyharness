@@ -11,12 +11,19 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any
 
+from tinyharness.agent.telemetry import ACTIVE_TRACE
 from tinyharness.llm import identity
 from tinyharness.paths import state_dir
-from tinyharness.security import mask_secrets, redact_secrets
+from tinyharness.security import (
+    is_credential_field,
+    is_credential_path,
+    known_secrets,
+    mask_values,
+    redact_trace_patterns,
+)
 from tinyharness.version import __version__
 
-TRACE_SCHEMA = 1
+TRACE_SCHEMA = 2
 _TRACE: ContextVar[dict[str, Any] | None] = ContextVar("tinyharness_trace", default=None)
 
 
@@ -41,6 +48,11 @@ def update_trace(**fields: Any) -> None:
 
 def trace_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
+
+
+def trace_context() -> dict[str, Any]:
+    """Return the current session event correlation fields."""
+    return dict(_TRACE.get() or {})
 
 
 class Transcript:
@@ -97,6 +109,7 @@ class Transcript:
             "turn": None,
             "step": None,
             "agent": who.agent if who is not None else None,
+            "parent_agent": who.parent if who is not None else None,
             "model_call": None,
             "routing_decision": None,
             "tool_call": None,
@@ -104,8 +117,19 @@ class Transcript:
             **context,
             **payload,
         }
-        self._file.write(json.dumps(_redact(record, extra=self.secrets), default=str) + "\n")
+        raw = record
+        record = redact_record(raw, extra=self.secrets)
+        for key, flag in (("request", "request_redacted"), ("response_events", "response_redacted")):
+            if key in raw and raw[key] != record[key]:
+                record[flag] = True
+        self._file.write(json.dumps(record, default=str) + "\n")
         self._file.flush()
+        trace = ACTIVE_TRACE.get()
+        if trace is not None and trace.writer is self:
+            # Telemetry is observational: a malformed clock or exporter projection must
+            # never change the agent run whose facts were already saved above.
+            with contextlib.suppress(Exception):
+                trace.observe(event, record)
 
     def set_secrets(self, secrets: dict[str, str]) -> None:
         """Replace the exact credential values masked from future records."""
@@ -127,21 +151,35 @@ class Transcript:
         self.close()
 
 
-def _redact(value: Any, *, patterns: bool = True, extra: dict[str, str] | None = None) -> Any:
+def redact_record(value: Any, *, patterns: bool = True, extra: dict[str, str] | None = None) -> Any:
     """Mask credentials in every string of a log record. Provider reasoning (`state`) and
     images get only exact-value masking: signed and encrypted blobs, and base64 image
     data, are long random text that a key-shaped pattern could match by chance, and
     altering one would break the conversation (or the picture) when it's resumed."""
+    # Re-read credentials on every record, once for the whole nested payload.
+    return _redact(value, patterns, known_secrets(extra))
+
+
+def _redact(value: Any, patterns: bool, secrets: dict[str, str]) -> Any:
     if isinstance(value, str):
-        return redact_secrets(value, extra) if patterns else mask_secrets(value, extra)
+        text = mask_values(value, secrets)
+        return redact_trace_patterns(text) if patterns else text
     if isinstance(value, dict):
+        path = value.get("path")
+        if patterns and isinstance(path, str) and is_credential_path(path):
+            value = {
+                key: "[omitted]" if key in {"content", "old_string", "new_string", "result"} else item
+                for key, item in value.items()
+            }
         # Provider reasoning and image data: exact values only (see the docstring).
         return {
-            k: _redact(v, patterns=patterns and k not in ("state", "images"), extra=extra)
+            k: "[omitted]"
+            if patterns and is_credential_field(k)
+            else _redact(v, patterns and k not in ("state", "images"), secrets)
             for k, v in value.items()
         }
     if isinstance(value, list | tuple):
-        return [_redact(v, patterns=patterns, extra=extra) for v in value]
+        return [_redact(v, patterns, secrets) for v in value]
     return value
 
 

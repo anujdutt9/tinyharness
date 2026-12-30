@@ -36,6 +36,8 @@ import secrets
 import shutil
 import tomllib
 import uuid
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -311,7 +313,7 @@ class Config(BaseModel):
             provider.api_key_env or provider.name.upper(): provider.api_key
             for provider in self.providers.values()
             if provider.api_key
-        }
+        } | {f"tracing {name}": value for name, value in read_tracing().headers.items() if len(value) >= 16}
 
     def has_key(self, provider: str) -> bool:
         return self.providers[provider].has_key
@@ -580,6 +582,48 @@ def _saved_provider_overrides() -> dict[str, dict[str, Any]]:
         if fields:
             overrides[name] = fields
     return overrides
+
+
+TRACE_CONTENT = ("metadata", "conversation", "full")
+
+
+@dataclass(frozen=True)
+class Tracing:
+    """Where `tinyharness trace connect` said to send runs, and what may be in them."""
+
+    endpoint: str = ""
+    headers: dict[str, str] = dataclass_field(default_factory=dict, repr=False)
+    content: str = "metadata"
+
+
+def read_tracing() -> Tracing:
+    """Return the saved tracing connection; its endpoint is empty if there is none."""
+    entry = _read_auth_file().get("tracing")
+    if not isinstance(entry, dict) or not isinstance(entry.get("endpoint"), str):
+        return Tracing()
+    headers = entry.get("headers")
+    pairs = headers.items() if isinstance(headers, dict) else ()
+    content = entry.get("content", "full" if entry.get("text") is True else "metadata")
+    return Tracing(
+        entry["endpoint"],
+        {k: v for k, v in pairs if isinstance(v, str)},
+        content if content in TRACE_CONTENT else "metadata",
+    )
+
+
+def save_tracing(endpoint: str, headers: dict[str, str], content: str = "metadata") -> Path:
+    """Send every run there from now on. In auth.json, since the headers hold a key."""
+    if content not in TRACE_CONTENT:
+        raise ValueError("Unknown trace content level")
+    entry = {"endpoint": endpoint, "headers": headers, "content": content}
+    return _write_auth_file({**_read_auth_file(), "tracing": entry})
+
+
+def forget_tracing() -> None:
+    """Stop sending runs to the saved connection."""
+    data = _read_auth_file()
+    if data.pop("tracing", None) is not None:
+        _write_auth_file(data)
 
 
 def _read_auth_file(path: Path | None = None) -> dict[str, Any]:
