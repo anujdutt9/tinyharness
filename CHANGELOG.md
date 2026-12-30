@@ -89,9 +89,9 @@ the SDK, and every break is listed here.
   command was blocked. Other xcrun cache errors remain failures.
 
 ### Fixed
-- A tool call never runs from a reply that arrived damaged. When part of a streamed reply can't be read, how
-  the reply ended still counts (cut off, or withheld by the provider), and a call that may be missing a piece
-  is asked for again instead of run.
+- A later stop event can no longer make a tool call run after the provider cut off or withheld the reply.
+- When part of a streamed reply is lost, tinyharness asks again before running a possible tool call,
+  including calls written as plain JSON.
 - A model that writes nothing but blanks is stopped, on servers without a reasoning parser too.
 - A first message too long for the model's window is shortened and sent again; the turn used to end.
 - Models with saved reasoning (Claude, Gemini, OpenAI) keep working on servers that give several tool calls the same ID.

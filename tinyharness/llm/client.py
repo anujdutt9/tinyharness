@@ -160,6 +160,8 @@ _IMAGE_TOO_LARGE = re.compile(
 )
 
 
+BLOCKED_FINISH = ("length", "filtered", "refused")
+
 # Answers worth asking again, before any of the reply has streamed: rate limits (429, which
 # a gateway's admission control sends on purpose), overload (503, 529) and gateway errors.
 RETRY_STATUSES = frozenset({408, 409, 425, 429, 500, 502, 503, 504, 529})
@@ -881,6 +883,10 @@ class LLMClient:
                             if chunk.finish_reason is not None:
                                 chunk.finish_detail = chunk.finish_reason
                                 chunk.finish_reason = normalize_finish(chunk.finish_reason)
+                                # A second finish event can't undo a cutoff or a refusal.
+                                withheld = chunk.finish_reason in ("filtered", "refused")
+                                if reason in BLOCKED_FINISH and not withheld:
+                                    continue
                                 finished, reason = True, chunk.finish_reason
                                 if recorded:
                                     recorded.finish = chunk.finish_reason
@@ -972,8 +978,9 @@ class LLMClient:
         # withheld says so, and the loop runs nothing from it.)
         if (
             lost
-            and reason not in ("length", "filtered", "refused")
-            and (calling or reason is None or call_start(written) >= 0)
+            and reason not in BLOCKED_FINISH
+            # Bare and fenced JSON calls have no tag. Every one contains an object.
+            and (calling or reason is None or "{" in written or call_start(written) >= 0)
         ):
             raise LLMError(
                 f"damaged response from {endpoint}: part of it could not be read, so the reply was "

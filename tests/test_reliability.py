@@ -253,6 +253,30 @@ async def run_replies(tmp_path, *replies) -> Server:
 BAD_CALL = {"tool_calls": [{"index": 0, "function": "?"}]}
 
 
+@pytest.mark.parametrize("reason", ["length", "content_filter", "refusal"])
+async def test_a_later_stop_cannot_reenable_a_blocked_write(tmp_path, reason):
+    reply = writing(tmp_path, chat_chunk(finish=reason), chat_chunk(finish="stop"))
+    if reason == "length":
+        await run_replies(tmp_path, reply, sse(chat_chunk({"content": "ok"}, finish="stop")))
+    else:
+        with pytest.raises(LLMError, match="withheld"):
+            await run_replies(tmp_path, reply)
+    assert not (tmp_path / "out.txt").exists()
+
+
+async def test_lost_text_cannot_dispatch_a_bare_json_read(tmp_path):
+    """Losing part of a path can leave a valid call to read a different file."""
+    (tmp_path / "example").write_text("wrong file")
+    broken = (
+        sse(chat_chunk({"content": '{"name":"Read","arguments":{"path":"exam'}))
+        + 'data: {"choices":[\n\n'
+        + sse(chat_chunk({"content": 'ple"}}'}, finish="stop"))
+    )
+    server = await run_replies(tmp_path, broken, sse(chat_chunk({"content": "ok"}, finish="stop")))
+    assert len(server.requests) == 2
+    assert not any(m["role"] == "tool" for m in server.requests[-1]["messages"])
+
+
 async def test_a_reply_cut_off_in_a_malformed_event_runs_nothing(tmp_path):
     """The event was skipped, its finish reason with it, and `[DONE]` made the reply look whole."""
     cut = writing(tmp_path, chat_chunk(BAD_CALL, finish="length"))
