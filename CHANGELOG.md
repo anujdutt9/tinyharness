@@ -8,6 +8,7 @@ the SDK, and every break is listed here.
 ## Unreleased
 
 ### Added
+- Try the [interrupted CI repair demo](docs/evidence/interrupted-ci.md) with a local model. Kill a Python SDK worker after a real edit, verify the file, and finish the checks on restart, including a multi-step run that crosses compaction.
 - `Done` carries the `turn_id`, so an app can link each answer to its trace, and
   `tinyharness trace show SESSION --call TURN_ID` opens the report there.
   [How it was tested](docs/evidence/tracing.md#from-an-answer-to-its-trace).
@@ -71,6 +72,7 @@ the SDK, and every break is listed here.
   command was blocked. Other xcrun cache errors remain failures.
 
 ### Fixed
+- Resuming a conversation reports an unfinished tool call even when an earlier call used the same ID.
 - Background prompt suggestions have their own trace label and a background filter.
   Session views keep their latency, tokens and cost visible alongside user turns.
   [Langfuse verification](docs/evidence/langfuse.md#prompt-suggestions).

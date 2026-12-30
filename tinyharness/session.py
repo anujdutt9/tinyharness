@@ -578,9 +578,7 @@ class Session:
     def _restore(self, saved: Replayed) -> None:
         history = saved.history
         self.log.seed(history, saved.todos)  # what's on disk; the changes below get logged
-        answered = {m.tool_call_id for m in history.messages if m.role == "tool"}
-        unfinished = sum(1 for m in history.messages for tc in m.tool_calls if tc.id not in answered)
-        history.repair(world.UNFINISHED, source="resume")
+        unfinished = history.repair(world.UNFINISHED, source="resume")
         report = world.check(
             history.messages,
             saved.every_message,

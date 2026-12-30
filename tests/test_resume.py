@@ -257,6 +257,22 @@ async def test_a_tool_call_without_a_result_is_flagged(work):
         resumed.close()
 
 
+async def test_resume_counts_unfinished_calls_even_when_tool_ids_are_reused(work):
+    """Seen live: after SIGKILL in the scripted demo, resume missed a write with a reused read ID."""
+    first = Session(options(work))
+    (work / "notes.txt").write_text("original")
+    await turn(first, "Read it", [("Read", '{"path": "notes.txt"}')], "Read it.")
+    first.history.append(
+        Message(role="assistant", tool_calls=[ToolCall("call_0", "Edit", '{"path": "notes.txt"}')])
+    )
+    first._sync()
+    first.close()
+
+    with Session(options(work, resume=first.id)) as resumed:
+        assert resumed.resume_report.unfinished == 1
+        assert resumed.history.messages[-1].content == UNFINISHED
+
+
 def git(work, *args):
     subprocess.run(["git", "-C", str(work), *args], check=True, capture_output=True)
 

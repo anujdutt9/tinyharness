@@ -83,6 +83,20 @@ In the session, type `/` to autocomplete commands. The ones you'll use most:
 Useful flags: `-c` (continue the latest conversation), `-r` (pick one), `-p "prompt"`
 (run one prompt and exit), `--model provider:model`, `--mode ask`, `--cwd <dir>`.
 
+## Try a coding agent crash and recovery
+
+Watch a local model fix a failed CI check for a pull-request sync bot. The demo
+kills the SDK worker after the edit, checks what landed on disk, and restarts
+the agent to finish CI. The longer run also saves and restores a compacted
+conversation. It uses a disposable fixture and sends no requests to GitHub.
+
+```bash
+ollama pull qwen3.5:9b
+uv run python examples/interrupted_ci/run.py --scenario short
+```
+
+[What the demo verifies and how to record it](docs/evidence/interrupted-ci.md)
+
 ## Use it from Python
 
 ```bash
