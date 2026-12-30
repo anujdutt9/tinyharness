@@ -9,6 +9,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -247,9 +248,10 @@ def trial(harness, task, model, endpoint, root, timeout, *, fixture=None, scoped
             env["TH_EVIDENCE_SCOPED_PROMPT"] = "1"
         start = time.monotonic()
         try:
-            code, stdout, _ = execute(cmd, env, workspace, timeout)
+            code, stdout, stderr = execute(cmd, env, workspace, timeout)
             if code:
                 error = f"exit_{code}"
+                print(stderr, file=sys.stderr)  # the reason; not in the results, which hold no paths
             else:
                 observed = observe(harness, stdout)
                 if not observed.get("finish"):

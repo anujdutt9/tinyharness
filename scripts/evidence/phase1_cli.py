@@ -16,6 +16,8 @@ def command(harness, root, url, model, task, *, fixture=None):
     home = root / "home"
     home.mkdir()
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "NO_COLOR": "1"}
+    if os.name == "nt":  # Python finds the home by USERPROFILE there, and sockets need SYSTEMROOT
+        env.update(USERPROFILE=str(home), SYSTEMROOT=os.environ["SYSTEMROOT"])
     for name in ("CONFIG", "DATA", "CACHE", "STATE"):
         env[f"XDG_{name}_HOME"] = str(home / name.lower())
     if harness == "tinyharness":

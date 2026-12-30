@@ -41,7 +41,7 @@ def fixture(workspace):
         + "Final STATUS=blocked\n",
     }
     for name, text in files.items():
-        (workspace / name).write_text(text)
+        (workspace / name).write_text(text, newline="\n")
     return {name: hashlib.sha256(text.encode()).hexdigest() for name, text in files.items()}
 
 

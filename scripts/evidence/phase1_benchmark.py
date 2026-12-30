@@ -130,7 +130,7 @@ async def worker(workspace: Path, url: str, model: str, name: str, prompt: str |
                 observed["final_answer"] = last.content or ""
         meter = session.usage
         observed["meter"] = [meter.calls, meter.total.input + meter.total.cached, meter.total.output]
-        rows = [json.loads(line) for line in session.transcript.path.read_text().splitlines()]
+        rows = [json.loads(line) for line in session.transcript.path.read_text(encoding="utf-8").splitlines()]
         observed["traced_attempts"] = sum(row.get("event") == "model_attempt_end" for row in rows)
         if prompt is not None:
             observed["trace_context_estimates"] = [
@@ -172,7 +172,7 @@ def run(
     workspace = root / "work"
     workspace.mkdir()
     for name, text in task.files.items():
-        (workspace / name).write_text(text)
+        (workspace / name).write_text(text, newline="\n")
     home = root / "home"
     home.mkdir()
     env = {

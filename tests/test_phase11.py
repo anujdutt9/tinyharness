@@ -117,12 +117,12 @@ def test_cross_file_holdouts_distinguish_copying_from_runtime_reads(suite, tmp_p
         workspace = tmp_path / name
         workspace.mkdir()
         for filename, text in fixture.files.items():
-            (workspace / filename).write_text(text)
+            (workspace / filename).write_text(text, newline="\n")
         path, expected = fixture.change
         source = workspace / path
         observed = {"finish": "stop", "answer": fixture.answer}
         assert not suite.grade_fixture(fixture, observed, workspace)["workspace"]
-        source.write_text(expected)
+        source.write_text(expected, newline="\n")
         assert all(suite.grade_fixture(fixture, observed, workspace).values())
         functions = runpy.run_path(str(source))
         if "retry_delay" in functions:
@@ -130,7 +130,7 @@ def test_cross_file_holdouts_distinguish_copying_from_runtime_reads(suite, tmp_p
             assert functions["retry_delay"]() == 7
         else:
             assert functions["batch_limit"]() == 24
-            (workspace / "policy.txt").write_text("17\n")
+            (workspace / "policy.txt").write_text("17\n", newline="\n")
             assert functions["batch_limit"]() == 17
 
 
@@ -140,16 +140,16 @@ def test_runtime_fixture_grades_equivalent_utf8_reads_without_weakening_workspac
     fixture = CROSS_FILE["code-cross-file-runtime"]
     name, expected = fixture.change
     for filename, contents in fixture.files.items():
-        (tmp_path / filename).write_text(contents)
+        (tmp_path / filename).write_text(contents, newline="\n")
     result = {"finish": "stop", "answer": fixture.answer}
     path = tmp_path / name
-    path.write_text(expected.replace("read_text()", 'read_text(encoding="utf-8")'))
+    path.write_text(expected.replace("read_text()", 'read_text(encoding="utf-8")'), newline="\n")
     assert not suite.grade_fixture(fixture, result, tmp_path)["workspace"]
     assert all(grade_runtime_read(fixture, result, tmp_path).values())
-    (tmp_path / "policy.txt").write_text("88\n")
+    (tmp_path / "policy.txt").write_text("88\n", newline="\n")
     assert not grade_runtime_read(fixture, result, tmp_path)["workspace"]
-    (tmp_path / "policy.txt").write_text("24\n")
-    path.write_text(expected.replace("int(POLICY.read_text().strip())", "24"))
+    (tmp_path / "policy.txt").write_text("24\n", newline="\n")
+    path.write_text(expected.replace("int(POLICY.read_text().strip())", "24"), newline="\n")
     assert not grade_runtime_read(fixture, result, tmp_path)["workspace"]
 
 
