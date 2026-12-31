@@ -11,10 +11,11 @@ from tinyharness.llm.usage import Price, Usage
 
 Effort = Literal["none", "low", "medium", "high", "max"]  # "none": no reasoning, even where it's the default
 EFFORTS: tuple[Effort, ...] = ("low", "medium", "high", "max")
-# For models whose reasoning is off unless asked for (ModelInfo.reasoning): the effort used
-# when the user hasn't chosen one. A model with reasoning on scales it to the step, so a
-# simple step still costs little; with it off, it never thinks, however hard the task.
-DEFAULT_OPT_IN_EFFORT: Effort = "medium"
+# The effort on an agent's turn when the user hasn't chosen one, for models whose
+# reasoning may be off unless asked for (ModelInfo.reasoning). A model with reasoning on
+# scales it to the step, so a simple step still costs little; with it off, it never thinks,
+# however hard the task. A model with other levels and no medium keeps its own default.
+DEFAULT_EFFORT: Effort = "medium"
 
 
 class LLMError(RuntimeError):
@@ -128,7 +129,7 @@ class ModelInfo:
     max_output: int | None = None
     adaptive_thinking: bool | None = None
     efforts: frozenset[str] | None = None  # supported reasoning efforts
-    reasoning: bool | None = None  # reasoning can be switched on per request, and is off unless it is
+    reasoning: bool | None = None  # reasoning can be switched on per request, and may be off unless it is
     price: Price | None = None  # when the model list says (OpenRouter's does)
     images: bool | None = None  # takes image input; None = not known (found out on the first refusal)
     native_tools: bool | None = None  # accepts tool definitions through the API; None = not known

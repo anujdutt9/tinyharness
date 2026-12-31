@@ -312,7 +312,7 @@ class SessionOptions:
     permission_mode: PermissionMode | str | None = None
     effort: Effort | None = None
     api_key: str | None = None
-    use_last_model: bool = False  # start with the model last picked in the CLI (`/model`)
+    use_last_model: bool = False  # start with the model and effort last picked in the CLI
     todo_list: bool | None = None  # offer the TodoWrite checklist; None: the config's `todo_list`
     resume: str | None = None  # continue a saved conversation: its id, or "latest"
     # Load the project's own hooks and plugins (code that runs outside the sandbox)?
@@ -1110,7 +1110,7 @@ class Session:
 
     def set_effort(self, effort: Effort | None) -> None:
         """Reasoning effort for every model: none | low | medium | high | max, or None for the
-        model's default (medium for models whose reasoning is off unless asked for)."""
+        model's default (medium for models that may reason only when asked)."""
         self.config.effort = effort
         self.llm.effort = effort
 

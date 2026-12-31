@@ -37,8 +37,8 @@ from tinyharness.cli.theme import (
     percent,
 )
 from tinyharness.cli.widgets import PaletteItem, ask, palette, pick
-from tinyharness.config import forget_model, recent_models, remember_model, save_theme
-from tinyharness.llm.types import ModelInfo
+from tinyharness.config import forget_model, recent_models, remember_effort, remember_model, save_theme
+from tinyharness.llm.types import Effort, ModelInfo
 from tinyharness.paths import pretty_path
 from tinyharness.permissions import PermissionMode
 from tinyharness.sandbox import detect_sandbox, setup_hint
@@ -576,7 +576,7 @@ def whoami(repl: Repl, arg: str) -> None:
         ("api", f"{cfg.provider_info.api} · {session.llm.endpoint}"),
         ("model", cfg.model),
         ("context", f"{session.context_window:,} tokens"),
-        ("effort", cfg.effort or "model default"),
+        ("effort", session.llm.effort_for() or "model default"),
         (
             "key from",
             key_source or ("(none needed)" if not cfg.api_key_env else "(not set)"),
@@ -599,7 +599,7 @@ async def ping(repl: Repl, arg: str) -> None:
 
 _EFFORT_HELP = {
     "default": "the model's own choice (medium where reasoning is opt-in)",
-    "none": "no reasoning: fastest",
+    "none": "no reasoning, or the least the model allows: fastest",
     "low": "quick answers, least reasoning",
     "medium": "balanced",
     "high": "more reasoning for harder problems",
@@ -611,7 +611,7 @@ _EFFORT_HELP = {
     "/effort",
     "set how hard the model reasons",
     group="Model",
-    usage="[default|low|medium|high|max]",
+    usage="[default|none|low|medium|high|max]",
     aliases=("/think",),
 )
 async def effort(repl: Repl, arg: str) -> None:
@@ -640,7 +640,9 @@ async def effort(repl: Repl, arg: str) -> None:
             "  [warn]This endpoint does not advertise effort support; tinyharness will try "
             f"[bold]{choice}[/] because you selected it.[/]"
         )
-    repl.session.set_effort(None if choice == "default" else choice)  # type: ignore[arg-type]
+    level: Effort | None = None if choice == "default" else choice  # type: ignore[assignment]
+    repl.session.set_effort(level)
+    remember_effort(level)
     _ok(repl, f"Reasoning effort set to [bold]{choice}[/]")
 
 

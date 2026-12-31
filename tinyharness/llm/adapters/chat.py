@@ -21,13 +21,14 @@ from typing import Any, ClassVar
 
 from tinyharness.agent.history import Image
 from tinyharness.llm.adapters.base import Adapter, StreamParser, json_arguments
+from tinyharness.llm.providers import Provider
 from tinyharness.llm.types import LLMError, Request, StreamChunk
 
 
 class ChatAdapter(Adapter):
     name = "chat"
     request_path = "/chat/completions"
-    optional = (
+    optional: tuple[str, ...] = (
         "stream_options",
         "max_tokens",
         "max_completion_tokens",
@@ -40,6 +41,12 @@ class ChatAdapter(Adapter):
         "usage",
     )
     renamed: ClassVar = {"max_tokens": "max_completion_tokens"}  # OpenAI's reasoning models
+
+    def __init__(self, provider: Provider) -> None:
+        super().__init__(provider)
+        self.effort_field = provider.effort_param
+        self.reasoning_off = (provider.effort_param, "none")
+        self.optional = tuple(dict.fromkeys((*self.optional, provider.effort_param)))
 
     def payload(self, request: Request) -> dict[str, Any]:
         messages: list[dict[str, Any]] = (

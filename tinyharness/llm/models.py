@@ -20,7 +20,7 @@ from tinyharness.llm.usage import Price
 log = logging.getLogger(__name__)
 
 MAX_AGE_SECONDS = 24 * 3600
-CACHE_VERSION = 6  # an older cache is refetched at once (6: routed models)
+CACHE_VERSION = 7  # an older cache is refetched at once (7: OpenRouter's effort levels)
 
 COPILOT_AUTO_ONLY_SKUS = frozenset({"free_limited_copilot", "free_educational_quota"})
 COPILOT_PLAN_LABELS = {

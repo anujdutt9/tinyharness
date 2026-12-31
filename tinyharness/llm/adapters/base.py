@@ -42,11 +42,16 @@ class Adapter(ABC):
     # Fields a request can do without, as dotted paths (`tools[].x`: x on every tool): when a
     # gateway refuses one (an error that names it), LLMClient sends the request again without
     # it for the rest of the session.
-    optional: ClassVar[tuple[str, ...]] = ()
+    optional: tuple[str, ...] = ()
     # Newer names for a field: a server that refuses the first and names the second gets that.
     renamed: ClassVar[dict[str, str]] = {}
     # Refusals that don't name the field, as a pattern for each optional path.
     refusals: ClassVar[dict[str, str]] = {}
+    # Where the reasoning effort goes, and how this API is told not to reason: a field and its
+    # value. Some models refuse that, because they always reason; LLMClient then asks for the
+    # least reasoning instead.
+    effort_field: str
+    reasoning_off: tuple[str, str]
 
     def __init__(self, provider: Provider) -> None:
         self.provider = provider
@@ -100,12 +105,19 @@ class Adapter(ABC):
                     reasoning=True
                     if {"reasoning", "include_reasoning"} & set(item.get("supported_parameters") or [])
                     else None,
+                    efforts=_efforts(item.get("reasoning")),
                     price=price_from_listing(item["pricing"])
                     if isinstance(item.get("pricing"), dict)
                     else None,
                 )
             )
         return models, None
+
+
+def _efforts(reasoning: Any) -> frozenset[str] | None:
+    """The levels OpenRouter lists for a model; None when it lists none (thinking is on or off)."""
+    levels = reasoning.get("supported_efforts") if isinstance(reasoning, dict) else None
+    return frozenset(map(str, levels)) if isinstance(levels, list) and levels else None
 
 
 def _first_int(*sources: dict[str, Any], keys: tuple[str, ...]) -> int | None:

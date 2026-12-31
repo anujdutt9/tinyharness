@@ -157,8 +157,19 @@ The same resolved compaction role is used by the lead and subagents.
 provider advertises exact effort levels, only those levels can be selected. A model that
 advertises no reasoning control gets only `default` and `none`. Sparse self-hosted catalogs
 are treated as unknown rather than unsupported: the other levels remain visible with a
-warning and are sent only when the user deliberately selects one. Known-unsupported effort
-parameters are omitted from requests.
+warning and are sent only when the user deliberately selects one. A level chosen on one model
+and missing on the next becomes the nearest level below it, or is left out if there is none.
+
+Your choice is kept for the next time you start the CLI; `/effort default` clears it. `effort`
+in `config.toml` comes first: with it set, `/effort` lasts for the session.
+
+Without a choice, the model's own default stands. The exception is a model whose list says reasoning
+is a setting on each request, as on OpenRouter and GitHub Copilot: it may be off unless asked for,
+so the agent asks for `medium` if the model has it. A server that says nothing about effort is sent
+nothing. The status line shows the level when it is known.
+
+`none` tells the model not to reason. Gemini has no full off, so it gets its `minimal` level.
+A model that always reasons gets `low` instead, and tinyharness remembers that for the session.
 
 | Location | Contents |
 |---|---|

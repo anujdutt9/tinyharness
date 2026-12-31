@@ -27,6 +27,8 @@ class ResponsesAdapter(Adapter):
         "reasoning.summary",
         "reasoning.effort",
     )
+    effort_field = "reasoning.effort"
+    reasoning_off = ("reasoning.effort", "none")
     # A model without reasoning can refuse the encrypted copy of it by its content, not the field.
     refusals: ClassVar = {"include": r"encrypted content is not supported"}
 

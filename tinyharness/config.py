@@ -8,6 +8,9 @@ Which model runs is decided in this order (first match wins):
      and only if it's from the configured `provider`, when one is set)
   5. the first provider (in catalog order) whose API key is set
 
+The effort works the same way: SessionOptions, then `effort` in the config file, then the level
+last picked with /effort (CLI only).
+
 A model can be named with its provider, `provider:model` (e.g. `openai:gpt-6-sol`),
 which also switches provider. API keys never go in the config file. Each provider
 resolves one key per provider in this order, first found wins:
@@ -44,7 +47,7 @@ from typing import Any, Literal
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from tinyharness.llm.providers import Provider, load_catalog
-from tinyharness.llm.types import Effort
+from tinyharness.llm.types import EFFORTS, Effort
 from tinyharness.llm.usage import Price
 from tinyharness.paths import auth_path, default_config_path, home_dir, legacy_config_dir, source_checkout
 from tinyharness.permissions.modes import PermissionMode
@@ -147,7 +150,7 @@ class Config(BaseModel):
     api_key: str = Field(default="", repr=False)  # literal key (SDK use); normally from the env
     providers: dict[str, Provider] = Field(default_factory=load_catalog)
     # Reasoning effort: none | low | medium | high | max. None: the model's own default, and
-    # medium for models whose reasoning is off unless asked for (Gemma 4, Qwen3 on OpenRouter).
+    # medium for models that may reason only when asked (Gemma 4, Qwen3 on OpenRouter).
     effort: Effort | None = None
     request_timeout: float = 1800.0  # seconds; slow reasoning models can take minutes per turn
     request_retries: int = 3  # on 429/5xx or a refused connection, before the reply starts
@@ -769,6 +772,17 @@ def saved_theme() -> str:
     return str(_state().get("theme", ""))
 
 
+def remember_effort(effort: Effort | None) -> None:
+    """Make the next CLI session start at this effort (unless the config sets one); None forgets it."""
+    state = _state()
+    state["effort"] = effort
+    try:
+        _state_path().parent.mkdir(parents=True, exist_ok=True)
+        _state_path().write_text(json.dumps(state, indent=2))
+    except OSError as e:
+        log.debug("could not save the effort: %s", e)
+
+
 def save_theme(theme: str) -> None:
     state = _state()
     state["theme"] = theme
@@ -859,7 +873,7 @@ def load_config(path: Path | None = None, *, use_last_model: bool = False) -> Co
     path : pathlib.Path, optional
         Configuration file. Defaults to the user configuration path.
     use_last_model : bool, default=False
-        Restore the model most recently selected by the CLI when no model is configured.
+        Restore the model and effort last picked in the CLI, where the config sets none.
 
     Returns
     -------
@@ -900,6 +914,9 @@ def load_config(path: Path | None = None, *, use_last_model: bool = False) -> Co
         name = last.partition(":")[0]
         if name in providers and providers[name].has_key and data.get("provider", name) == name:
             data["model"] = last
+    # Checked: a damaged state file must not stop tinyharness from starting.
+    if use_last_model and "effort" not in data and (effort := _state().get("effort")) in ("none", *EFFORTS):
+        data["effort"] = effort
 
     cfg = Config.model_validate({**data, "providers": providers})
     cfg.working_dir.mkdir(parents=True, exist_ok=True)
