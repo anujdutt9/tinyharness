@@ -70,12 +70,20 @@ and sends the original settings on the next turn. Three more tests check that ge
 still trigger fallback. A tenth checks that `/ping` keeps its output limit. These use simulated
 HTTP 422 responses.
 
+Two simulated Gemini requests tested an invalid output limit reported on the shared
+`generation_config` object, once with HTTP 400 and once with HTTP 422. Both tests failed on
+`499a9fe` because the client retried without the thinking level and output limit. With the fix,
+the client reports the error once. The next request sends the corrected 500-token limit and
+keeps `thinking_level` at `minimal`. Four more cases verify that a server explicitly rejecting
+the whole `reasoning` object still gets a retry without it, at both `none` and `high` and with
+both supported validation error codes.
+
 After the fix, Qwen 3.5 9B on Ollama answered correctly in three live runs. Both `none` requests
 returned zero reasoning characters in 7.5 seconds each. The intervening default request sent
 `medium` and returned 1,861 reasoning characters in 21.6 seconds.
 
 ```bash
-uv run pytest -q tests/test_reliability.py -k 'validation or refused_effort'
+uv run pytest -q tests/test_reliability.py -k 'validation or refused_effort or whole_reasoning_object'
 ```
 
 ## Rerun it

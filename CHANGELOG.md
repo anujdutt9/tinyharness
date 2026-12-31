@@ -93,6 +93,8 @@ the SDK, and every break is listed here.
   command was blocked. Other xcrun cache errors remain failures.
 
 ### Fixed
+- A Gemini output limit error no longer clears your thinking level or the output limit on later requests.
+  [Regression tests](docs/evidence/effort-none.md#validation-errors).
 - When a provider echoes your request in a validation error, tinyharness keeps your effort and other
   request settings unless the error identifies them as invalid.
   [Regression tests](docs/evidence/effort-none.md#validation-errors).

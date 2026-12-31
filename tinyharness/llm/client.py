@@ -1310,16 +1310,19 @@ def _validation_error(body: str) -> tuple[str, set[str] | None]:
         path = ".".join(map(str, item["loc"]))
         messages.append(f"{path}: {item.get('msg', '')}")
         if path and path != "body":
-            fields.add(re.sub(r"\.\d+(?=\.|$)", "[]", path.removeprefix("body.")))
+            field = re.sub(r"\.\d+(?=\.|$)", "[]", path.removeprefix("body."))
+            fields.add(field)
+            # A value error on a shared object can concern just one of its children.
+            if item.get("type") in ("extra_forbidden", "value_error.extra"):
+                fields.add(field + ".*")
     return ("\n".join(messages), fields or None) if messages else (body, None)
 
 
 def _reported(path: str, fields: set[str]) -> bool:
-    """Whether a validation error is about the field at `path`, or about the object that holds it: a
-    strict server refuses `reasoning`, not `reasoning.effort`. Not for fields inside a list: an
-    error about `messages` is about the conversation."""
-    parents = [] if "[]" in path else [path[:i] for i, c in enumerate(path) if c == "."]
-    return any(p in fields for p in (path, *parents))
+    """Match the field itself or an explicitly forbidden parent object."""
+    if path in fields:
+        return True
+    return "[]" not in path and any(path[:i] + ".*" in fields for i, char in enumerate(path) if char == ".")
 
 
 def _refused(adapter: Adapter, payload: dict[str, Any], body: str, fields: set[str] | None) -> str | None:

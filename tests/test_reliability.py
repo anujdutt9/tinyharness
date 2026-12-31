@@ -297,8 +297,36 @@ async def test_ping_does_not_drop_max_tokens_when_validation_echoes_the_request(
     assert not llm.refused
 
 
+@pytest.mark.parametrize("status", [400, 422])
+async def test_validation_of_shared_generation_config_preserves_effort_and_later_limits(status):
+    """A limit error on the parent object must not disable both settings for the session."""
+    seen = []
+
+    def handler(body):
+        config = body.get("generation_config", {})
+        seen.append(config)
+        if config.get("max_output_tokens", 0) > 1024:
+            error = {
+                "type": "value_error",
+                "loc": ["body", "generation_config"],
+                "msg": "max_output_tokens must be at most 1024",
+                "input": config,
+            }
+            return httpx.Response(status, json={"detail": [error]})
+        return httpx.Response(200, text=sse({"event_type": "interaction.completed", "interaction": {}}))
+
+    llm = server_of(handler, api="gemini")
+    llm.effort = "none"
+    with pytest.raises(LLMError, match="max_output_tokens"):
+        await reply(llm, max_tokens=2000)
+    await reply(llm, max_tokens=500)
+    assert seen == [{"max_output_tokens": limit, "thinking_level": "minimal"} for limit in (2000, 500)]
+    assert not llm.refused and not llm.always_reasons
+
+
+@pytest.mark.parametrize("error_type", ["extra_forbidden", "value_error.extra"])
 @pytest.mark.parametrize("effort", ["none", "high"])
-async def test_a_strict_server_that_refuses_the_whole_reasoning_object_still_answers(effort):
+async def test_a_strict_server_that_refuses_the_whole_reasoning_object_still_answers(effort, error_type):
     """It reports the object it doesn't know, not the effort inside."""
     seen = []
 
@@ -306,7 +334,7 @@ async def test_a_strict_server_that_refuses_the_whole_reasoning_object_still_ans
         seen.append(body.get("reasoning"))
         if seen[-1]:
             item = {
-                "type": "extra_forbidden",
+                "type": error_type,
                 "loc": ["body", "reasoning"],
                 "msg": "Extra inputs",
                 "input": seen[-1],
