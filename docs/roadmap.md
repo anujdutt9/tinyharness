@@ -130,21 +130,18 @@ usage and permission tests for its advertised profile. A remote agent with opaqu
 internal tools can only claim boundary enforcement. Offer a small adapter kit with
 golden event streams so new frameworks can qualify without core edits.
 
-## Research bets and reasons to stop
+## Proposed experiments
 
-| Evidence | Experiment in TinyHarness | Stop or change direction when |
+| Question | Experiment in TinyHarness | Stop or change direction when |
 |---|---|---|
-| [Pi](https://pi.dev/) emphasizes a small extensible core. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) composes services through Cordis plugins. | Compare empty startup, prefix tokens, extension overhead and integration effort. Move optional policies into extensions. | A new abstraction has one consumer or forces plugin code into a trusted decision. |
-| [OpenCode API](https://opencode.ai/docs/server/) and [Codex App Server](https://developers.openai.com/codex/app-server/) let multiple clients drive a runtime. | Prove the same approval and cancellation behavior in Python, stdio and one ACP client. | A persistent server adds no demonstrated need beyond local transport. |
-| [Claude Code checkpoints](https://code.claude.com/docs/en/checkpointing), [Anthropic long-running work](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) and [OpenAI harness engineering](https://openai.com/index/harness-engineering/) emphasize recoverable progress and observable environments. | Restart from a clean context, inspect the diff, run the app and verify one feature using an external test. | Restore overwrites concurrent user edits or summaries become the only evidence. |
-| [Same Model, Different Harness](https://arxiv.org/abs/2608.26218) reports gains under context pressure. | Factor trimming, stall intervention and evidence retrieval independently at two context limits. | Cache misses, lost constraints or extra calls offset completion gains. |
-| [OpenAI dots](https://openai.com/index/introducing-dots/) and [Claude Code scheduling](https://code.claude.com/docs/en/overview) make recurring work a product surface. | A host watches CI, deduplicates events, launches an isolated worker and drafts a daily exception digest. | False alerts or review minutes exceed the manual baseline. |
-| [LongMemEval](https://arxiv.org/abs/2410.10813) tests updates and abstention across sessions. | Compare no memory, current notes and selective retrieval with contradictory and deleted preferences. | Stale or cross-project facts affect work, or context cost rises without better outcomes. |
-| [Harness²](https://arxiv.org/abs/2610.14224) revises task behavior and learns from revisions. [GEPA](https://arxiv.org/abs/2507.19457) uses feedback to evolve prompts. | Compare one reviewed change with a human patch and equal-cost resampling. Include editor and selection calls. | Gains disappear on unseen repositories or after charging for search. A [community replication](https://github.com/google-research/harness2/issues/201) reported no measurable lift. [Budget discussion](https://github.com/google-research/harness2/issues/243) explains why controls matter. |
-| [Agent Lightning](https://arxiv.org/abs/2508.03680) separates execution from training. [CoHARL](https://arxiv.org/abs/2610.36469) studies joint optimization. | Test a frozen model with improved harness, trained model with frozen harness and both together against unchanged controls. | Improvements depend on one grader, contaminate held-out data or reduce portability. |
-
-These are design inputs and research hypotheses. Paper results and product
-documentation do not establish that a change will help this harness.
+| What belongs in the core? | Measure startup time, prefix tokens and integration effort with optional policies in extensions. | A new abstraction has one consumer or gives a plugin control over a trusted decision. |
+| Can clients share a runtime? | Test approval and cancellation in Python, stdio and one ACP client. | Local transport already meets every tested need. |
+| Can a worker resume safely? | Restart from a clean context, inspect the diff, run the app and verify one feature with an external test. | Restore overwrites concurrent edits or summaries become the only evidence. |
+| What helps in a small context window? | Test trimming, stall intervention and evidence retrieval separately at two context limits. | Cache misses, lost constraints or extra calls offset completion gains. |
+| Does scheduled work save time? | Have a host watch CI, deduplicate events, launch an isolated worker and draft a daily exception digest. | Reviewing alerts takes longer than checking CI manually. |
+| When does memory help? | Compare no memory, current notes and selective retrieval with contradictory and deleted preferences. | Stale or cross-project facts affect work, or context cost rises without better outcomes. |
+| Do automated changes improve results? | Compare a reviewed proposal with a human patch and equal-cost retries. Include proposal and selection costs. | Gains disappear on unseen repositories or after accounting for search costs. |
+| Which gains come from training? | Change the harness and model independently, then together, against an unchanged baseline. | Improvements depend on one grader, contaminate held-out data or reduce portability. |
 
 ## Delivery sequence
 
@@ -155,7 +152,7 @@ The evaluation track starts immediately and runs alongside the runtime work.
 |---|---|---|
 | Weeks 1–2 | Runtime and evaluation maintainers · recover the paired runner, pin the baseline and write the SDK interruption example | Detect a deliberately duplicated action, a wrong file and a missing provider attempt. Publish the Qwen rerun including failures. |
 | Weeks 3–6 | Runtime · expose remaining outcome gaps, enforce shared budgets, add durable dispatch evidence and version the stdio records | Worker death before dispatch, after effect and after receipt is distinguishable where evidence permits. Ambiguous cases stop safely. Approval disconnect and stale replies never authorize work. |
-| Weeks 7–12 | Integrations · LangGraph, one non-Python caller, MCP client, ACP proof and adapter test kit | Same fixtures and outcome semantics across callers. Publish first Pi and OpenCode comparisons, cost curves and integration time. |
+| Weeks 7–12 | Integrations · LangGraph, one non-Python caller, MCP client, ACP proof and adapter test kit | Same fixtures and outcome semantics across callers. Publish matched benchmark results, cost curves and integration time. |
 | Months 4–6 | Applications · scoped retrieval and a host-operated recurring worker. Research · offline harness proposals and context ablations | Run a two-week opt-in pilot. Demonstrate revocation, deletion, duplicate delivery, pause and restart. Publish negative results alongside wins. |
 | Months 7–12 | Ecosystem · expand adapters by user demand, remote delegation and workspace recovery. Research · model routing, external training and joint experiments | Two independently maintained integrations pass conformance. Promote a learned change only after it clears the [release gates](roadmap-rubric.md). |
 | Beyond | Operators · shared fleet controls, cross-device inbox, private model and harness upgrade comparisons | Build a dedicated service or UI only when existing clients cannot expose a demonstrated operator need. |

@@ -1,7 +1,7 @@
 # Phase 1.1 · Expanded matched benchmark
 
-The expanded suite evaluates 30 local file tasks on TinyHarness, Pi, OpenCode
-and DeepSeek Harness. Each task runs three times on Qwen 3.5 9B and Gemma 4 12B
+The expanded suite evaluates 30 local file tasks on four CLIs.
+Each task runs three times on Qwen 3.5 9B and Gemma 4 12B
 IT QAT. The 720-attempt baseline uses fresh session state for each attempt.
 
 [Plan](phase1-1-plan.md) · [Fixtures and grading](../../scripts/evidence/phase11_tasks.py) ·

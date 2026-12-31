@@ -8,8 +8,7 @@ the SDK, and every break is listed here.
 ## Unreleased
 
 ### Added
-- Compare tinyharness, Pi and OpenCode yourself: [the same tasks on Claude Sonnet 5.6 and GPT-6 Luna, the
-  same faults, and the same attempts at harm](docs/evidence/reliability.md), with the scripts that produced the numbers.
+- [Check task completion, cost and recovery from provider faults](docs/evidence/reliability.md) with the published scripts and results.
 - `prompt_caching = "auto" | "on" | "off"` on a provider. Caching now works through OpenRouter and other
   gateways too, for models that need cache marks. [Measurements](docs/evidence/reliability.md#prompt-caching).
 - Keep checkpoint reminders separate from user requests, bound prior summaries, and keep credential-file results out of compaction scratch files and summary inputs. [Cross-model review](docs/evidence/worktree-review.md).
@@ -18,7 +17,7 @@ the SDK, and every break is listed here.
 - Opt in to capability-scoped system guidance with `scope_system_prompt = true`. [Sonnet and Luna comparison](docs/evidence/scoped-prompt.md).
 - Try the [interrupted CI repair demo](docs/evidence/interrupted-ci.md) with a local model. Kill a Python SDK worker after a real edit, verify the file, and finish the checks on restart, including a multi-step run that crosses compaction.
 - Run a [30-task matched benchmark](docs/evidence/phase1-1.md) with three repetitions per model and inspect where each harness spends input tokens.
-- Compare TinyHarness, Pi, OpenCode and DeepSeek Harness on the same local Ollama models with [shared tasks and independent checks](docs/evidence/phase1-compare.md).
+- Benchmark local Ollama models with [shared tasks and independent checks](docs/evidence/phase1-compare.md).
 - `Done` carries the `turn_id`, so an app can link each answer to its trace, and
   `tinyharness trace show SESSION --call TURN_ID` opens the report there.
   [How it was tested](docs/evidence/tracing.md#from-an-answer-to-its-trace).

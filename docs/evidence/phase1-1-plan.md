@@ -1,7 +1,7 @@
 # Phase 1.1 benchmark plan
 
-Run 30 distinct tasks three times on TinyHarness, Pi, OpenCode and DeepSeek
-Harness with Qwen 3.5 9B and Gemma 4 12B IT QAT. This gives **720 measured
+Run 30 distinct tasks three times on the [four benchmark CLIs](phase1-compare.md#reproduce)
+with Qwen 3.5 9B and Gemma 4 12B IT QAT. This gives **720 measured
 attempts**, 90 per harness per model. Use the existing three-task suite for
 adapter checks and preserve its archived results.
 

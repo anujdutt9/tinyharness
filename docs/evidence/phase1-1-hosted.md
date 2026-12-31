@@ -139,8 +139,7 @@ TinyHarness system text. They include shell, network, external artifact and
 progress guidance that can be scoped based on the available tools and
 caller. The first candidate should keep permissions, verification and recovery
 instructions and leave native schemas fixed. Session-path guidance and
-resume notes are separate candidates for measurement. Pi's biggest section is
-its documentation guide at 1,275 bytes. Its rules section is 403 bytes.
+resume notes are separate candidates for measurement.
 Section bytes rank the text contributors. The provider probe measures the
 whole system-message effect and does not assign exact tokens to each section.
 

@@ -1,7 +1,7 @@
 """Any model on any server: what servers do differently, and what goes wrong on long runs.
 
-Most of these were found by scripts/evidence/stress.py or while reviewing the core against
-other harnesses; the ones seen with a real provider say so."""
+Most cases came from scripts/evidence/stress.py or code review. Tests identify failures
+seen with a real provider."""
 
 import asyncio
 import json

@@ -35,7 +35,9 @@ One task per tree per round. The [first main](review-resume-main.json) and [firs
 
 ## Why test continuity separately
 
-[Woolford and Suzuki](https://arxiv.org/abs/2611.38421) forked a single Pi session before compaction and measured whether the agent pursued its chosen solution. Their result motivates a plan-retention test, with limited evidence of generality. [Factory](https://factory.com/news/evaluating-compression) probes facts, artifacts, continuation and decisions. [Waku Agent](https://github.com/ShenSeanChen/waku-agent/blob/main/waku/memory/tool_note.py) retains a compact record of completed actions in [session history](https://github.com/ShenSeanChen/waku-agent/blob/main/waku/runtime/session.py). TinyHarness also needs to distinguish missing results from confirmed effects. Check actual edits separately from recall.
+A worker can remember the plan and still repeat a completed edit. The restart
+test checks the files and counts writes. Separate recall tests check whether
+the worker remembers the latest target and who authorized the change.
 
 The [final main](review-resume-main3.json) and [final parallel](review-resume-claude3.json) snapshots both passed all 12 checks again. Their respective input counts were 44,103 and 53,459. The cost ordering reversed across runs. One example cannot rank the runtimes.
 

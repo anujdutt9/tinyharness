@@ -186,7 +186,7 @@ Every prompt sent to the model is a Markdown file in [`tinyharness/prompts/`](ht
 
 ## Docs
 
-- [Run matched local benchmarks](docs/evidence/phase1-1.md) against Pi, OpenCode and DeepSeek Harness
+- [Run matched benchmarks on local models](docs/evidence/phase1-1.md)
 - [Roadmap](docs/roadmap.md) and [comparison rubric](docs/roadmap-rubric.md) for proposed work and benchmarks
 - [docs/features.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/features.md): everything above, in detail
 - [docs/configuration.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/configuration.md): provider connections, gateways, self-hosted models, where files live

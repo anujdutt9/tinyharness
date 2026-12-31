@@ -114,22 +114,8 @@ redaction and calibration.
 The same fixtures and retry were subsequently verified through stored observations and spans in both backends.
 [Langfuse and MLflow readback](phase1-backends.md)
 
-## Published comparisons worth running
-
-| Benchmark | Reference | How to compare |
-|---|---|---|
-| SWE-rebench June 2026 (42 tasks) | AutoSE's paper publishes results for the same model families used here. On Qwen3.5 9B, AutoSE resolved 3/42, mini-swe-agent 5/42, and OpenHands 2/42. Each resolved 1/42 on Gemma 4 12B. The authors used 4-bit weights, llama.cpp with 128K context, a 48 GB GPU, Harbor and a three-hour limit. | Closest published small-model reference. Reproduce the serving configuration and task set, or pilot a fixed subset with mini-swe-agent rerun on the same machine. The low resolution rate means a handful of tasks could easily yield no useful separation. [AutoSE study and Table I](https://arxiv.org/html/2612.41927v1) |
-| Six-task Terminal-Bench sample | Production Notes published three attempts per task with GLM-5.3-Flash via Ollama Cloud. Pi and Goose each got 15/18, and Genie got 18/18 after having studied failures on that sample. The authors report overlapping intervals and different machine contention across runs. | Run TinyHarness and a pinned Pi or Goose baseline via Harbor on the same version, tasks, provider and limits. Inspect the task scope before selecting cases. If we use a different model or task subset, rerun the baseline on that selection. [Sample comparison and invocation](https://productionnotes.dev/blog/fair-agent-harness-benchmark-terminal-bench/) · [Harbor custom agents](https://docs.harborframework.com/agents/custom-agents) |
-| Seven deterministic engineering tasks | The same team reports a same-endpoint comparison with GLM-5.3-Flash, including OpenCode, Goose and mini-swe-agent. Several harnesses solved all seven. | Useful for a short smoke comparison of input tokens, model calls and wall time if the exact fixtures are available. Equal task completion makes it a weak quality ranking. [Seven-task comparison](https://productionnotes.dev/blog/benchmarking-ai-agent-harnesses-zero-config-lessons-go/) |
-| Terminal-Bench 2.1 | Official, versioned leaderboards with named model and agent pairs. The maintainers revised 28 of the 89 tasks from 2.0, with substantial score changes. HarnessTax separately publishes same-model Pi, Codex and Claude Code comparisons on 2.0 and later benchmarks. | Use a pinned public release and official verifier. A predetermined subset makes a good local pilot with concurrent controls. Compare with the full leaderboard only after running the same full release and settings. [2.1 release and leaderboard](https://www.tbench.ai/news/terminal-bench-2-1) · [HarnessTax](https://arxiv.org/abs/2612.05657) |
-| SkillsBench | The paper reports 87 tasks in eight domains, with curated skills and deterministic verifiers in matched skill-on and skill-off conditions. | Use it when the change under test concerns skill loading or autoresearch-produced skills. Match the skill treatment as well as the model. [SkillsBench](https://arxiv.org/abs/2602.12670) |
-
-The current local runs use different tasks and serving settings from the published results,
-including the studies using the same model families. A same-model head-to-head with locally hosted Pi or OpenCode can establish
-a new comparable baseline. Pin model artifacts, reasoning and context settings, harness
-versions, container and task revisions, budgets, and verifiers. Report infrastructure errors
-and per-task paired outcomes separately from the aggregate result. No public benchmark was
-executed in this Phase 1 run.
+These results cover the local fixtures only. A comparison on a public suite
+would require the same task revisions, model settings, budgets and verifiers.
 
 ## Reproduce
 

@@ -37,9 +37,9 @@ and fresh private tasks to check transfer.
 
 ## Comparisons that isolate the cause
 
-- **Same model.** Pin model revision, endpoint, serving parameters, tool access, repo snapshot, network policy, context and total budget. Compare current main, candidate, Pi, OpenCode and DeepSeek Harness where compatible. Keep each system's normal prompts and report configuration differences. Toggle one mechanism at a time inside TinyHarness.
-- **Best supported product.** Compare Claude Code, Codex, Deep Agents and the team's incumbent on identical tasks with their supported configurations. Disclose bundled pricing and unavailable usage. Do not attribute model differences to the harness.
-- **Improvement.** Compare frozen baseline, extra attempts with an implementable selector, human change, GEPA or Harness² proposal, then training. Match total compute including selection and proposal calls. Keep oracle best-of-k separate as an upper bound.
+- **Same model.** Pin model revision, endpoint, serving parameters, tool access, repo snapshot, network policy, context and total budget. Compare the candidate with main and any compatible baselines. Keep each system's normal prompts and report configuration differences. Toggle one mechanism at a time inside TinyHarness.
+- **Best supported product.** Run the same tasks with TinyHarness and the team's current tools using supported configurations. Disclose bundled pricing and unavailable usage. Do not attribute model differences to the harness.
+- **Improvement.** Compare frozen baseline, extra attempts with an implementable selector, human change, automated proposal, then training. Match total compute including selection and proposal calls. Keep oracle best-of-k separate as an upper bound.
 - **Adoption.** Have developers unfamiliar with each integration connect the same workflow from a clean checkout. Counterbalance order. Record time to first verified result, lines of glue, dependencies, approvals and time to switch back.
 
 Reset workspaces and memory between independent trials. Randomize paired order,
@@ -47,8 +47,7 @@ balance cold and warm caches, pin graders before seeing results, and publish
 timeouts, exclusions and grader disputes. Use paired bootstrap intervals over
 tasks, clustering related tasks by repository or user. Keep repeated attempts
 together. Report 95% intervals and per-model slices. An inconclusive result stays
-inconclusive. Distinguish success at least once from success every time, as in
-[Anthropic's evaluation guidance](https://www.anthropic.com/research/demystifying-evals-for-ai-agents).
+inconclusive. Report how often tasks pass at least once and how often they pass on every attempt.
 
 ## Gates before scoring
 

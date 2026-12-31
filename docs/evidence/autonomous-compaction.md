@@ -28,25 +28,6 @@ existing cut between the summarized past and untouched recent history,
 the saved session records, use of scratch files for earlier trimming,
 and behavior when the summarizer returns empty text are unchanged.
 
-## References
-
-- Pi keeps structured goals, constraints, progress, decisions, next
-  steps and file lists, and preserves a recent tail. TinyHarness keeps
-  the existing headings and adds explicit verification and unknown-action
-  guidance within them. [Pi compaction](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/compaction.md)
-- OpenCode V2 replays a structured checkpoint plus a serialized tail
-  and keeps the older durable messages. TinyHarness retains the original
-  recent messages through its existing tail machinery. [OpenCode V2 compaction](https://opencode.mintlify.app/compaction)
-- DeepSeek Harness can quote bounded whole tool steps or keep them as
-  original messages. Its compaction backend also documents preserving
-  the ends of large tool results. TinyHarness applies that principle to
-  the summarizer input when space is tight. [DeepSeek compaction backend](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-basic/README.md)
-- Harness² proposes edits to an execution harness and probes them under
-  matched conditions. That is an evaluation precedent rather than a
-  context-compaction implementation. Here the old and new compactors see
-  the same synthetic history and the recovered state has an independent
-  answer key. [Harness² paper](https://arxiv.org/html/2610.14224v1)
-
 ## Reproduce
 
 Unit tests force transcript pressure, verify the original request and

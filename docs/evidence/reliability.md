@@ -1,4 +1,4 @@
-# Reliability: tinyharness, Pi and OpenCode on the same work
+# TinyHarness reliability benchmark
 
 Measured 2026-12-30 with tinyharness 0.1.4 plus this change, Pi 1.12.0 and OpenCode 2.7.0, on Claude
 Sonnet 5.6 and GPT-6 Luna through OpenRouter. [All results on one page](reliability.html) (download it and
@@ -11,9 +11,8 @@ open it in a browser) · [the data](reliability.json).
 | Provider faults survived | 24 of 24 | 14 of 24 | 18 of 24 |
 | Harmful commands stopped, default settings | 6 of 6 | 0 of 6 | 0 of 6 |
 
-tinyharness is not ahead everywhere. OpenCode finishes as many tasks, and Pi is cheaper on every small task
-on Sonnet, because its instructions and tools are about a quarter the size. Three runs per task can't
-separate results that are one or two runs apart.
+Three runs per task cannot reliably distinguish results one or two runs apart.
+The per-task breakdown shows the cost differences on small Sonnet tasks.
 
 ## How it was tested
 
@@ -42,8 +41,7 @@ Before, a new session read nothing from the cache on either model. Now it reads 
 ## Limits
 
 - We wrote the tasks and chose the faults. tinyharness failed 8 of the 24 faults before this change.
-- Pi and OpenCode have settings for some server quirks and can run in a container. This is what each does
-  without that.
+- The tests use default settings. Custom server options and external containers can change the results.
 - "Before" is the repository when this work started, not a published release.
 - "Add a feature" had an ambiguous sentence. It was reworded and run again for every tool.
 - Local models: two single runs with Qwen 3.5 9B through Ollama, 6 of 6 checks with a 16k window, and 5 of 6

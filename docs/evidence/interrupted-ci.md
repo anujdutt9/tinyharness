@@ -3,9 +3,8 @@
 The Python SDK demo repairs a synthetic CI incident in a pull-request sync bot.
 The short run fixes an inclusive cursor that emits duplicate events. The longer
 run also repairs a missing rate-limit delay and a failed sync that reported
-success to CI. This mirrors the workflow of diagnosing a failed CI check,
-patching the branch, and rerunning the tests. See [GitHub's CI debugging
-walkthrough](https://docs.github.com/en/copilot/tutorials/copilot-cookbook/debug-errors/diagnose-ci-test-failures).
+success to CI. The demo checks the files on disk after the interruption
+and reruns the tests when the worker resumes.
 
 ## Run it
 

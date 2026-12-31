@@ -37,9 +37,7 @@ the configured systems, including startup and helper calls.
 
 Use a development checkout and an already running local Ollama with the exact
 tags below. The optional CLIs must be on PATH. The tested versions were
-[Pi](https://pi.dev/) 1.12.0, [OpenCode](https://opencode.ai/docs/server/) 1.19.6
-and [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/tree/v0.4.0-rc.2)
-0.4.0-rc.2, with Node 24.24.0 on Apple Silicon and Ollama 0.40.26. To install
+Pi 1.12.0, OpenCode 1.19.6 and DeepSeek Harness 0.4.0-rc.2, with Node 24.24.0 on Apple Silicon and Ollama 0.40.26. To install
 the benchmark CLIs in a disposable directory with a compatible Node runtime, use the following commands. The measured run used separate temporary prefixes, disabled npm lifecycle scripts and selected the OpenCode native package binary directly.
 
 ```sh
@@ -94,7 +92,7 @@ harness order. A single three-task pass cannot fully balance four positions.
 The model sees native read and edit definitions plus TinyHarness's isolated
 `get_time` calibration probe where applicable. Pi uses its tool allowlist.
 OpenCode uses a pure run with read/edit permissions and a fixed title. DeepSeek
-uses [headless mode](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/headless/README.md)
+uses headless mode
 with native tool dispatch, workspace-write permissions and no interactive approvals.
 The relay filters advertised schemas. This does **not** sandbox the host or make
 permission policies equivalent. Use trusted CLIs and synthetic fixtures on an
@@ -188,7 +186,7 @@ wrong files, malformed output, mismatched models, missing provider usage,
 timeouts and invalid or interrupted reports. Some lightweight adapter checks
 ran while live tests were in progress. The host was not reserved for timing.
 
-**Next experiment.** Compare TinyHarness with Pi on a larger held-out task set
+**Next experiment.** Repeat the comparison on a larger held-out task set
 using the same models. Vary only one factor at a time within TinyHarness.
 Start with a warmed calibration cache, then measure a shorter tool prefix and
 the number of redundant reads. Record sanitized read classifications so
