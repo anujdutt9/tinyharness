@@ -71,9 +71,8 @@ the SDK, and every break is listed here.
 ### Changed
 - `/effort` is remembered for your next session, like `/model`. `/effort default` clears it, and `effort` in
   `config.toml` still comes first. On a model without the chosen level, the nearest level below is used.
-- Models that offer medium effort use it by default, including Claude through Anthropic's own API, which ran at
-  its own default (often high). A model with other levels and no medium keeps its own default; it used to be
-  asked for medium anyway on OpenRouter. The status line and `/whoami` show the level in use.
+- The status line and `/whoami` show the effort in use when tinyharness knows it. Models on OpenRouter and
+  GitHub Copilot that have no medium level keep their own default; they used to be asked for medium anyway.
   [How it was tested](docs/evidence/effort-none.md#the-default-level).
 - New sessions and subagents reuse the tools and instructions that earlier ones already put in the provider's
   cache, and agents started together write them once instead of once each.

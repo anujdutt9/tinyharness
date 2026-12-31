@@ -1110,7 +1110,7 @@ class Session:
 
     def set_effort(self, effort: Effort | None) -> None:
         """Reasoning effort for every model: none | low | medium | high | max, or None for the
-        default (medium where the model offers it, else the model's own)."""
+        model's default (medium for models that may reason only when asked)."""
         self.config.effort = effort
         self.llm.effort = effort
 

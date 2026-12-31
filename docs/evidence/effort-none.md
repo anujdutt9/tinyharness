@@ -38,9 +38,9 @@ of a conversation with saved reasoning.
 
 ## The default level
 
-With no choice made, an agent's turn asks for `medium` where the model's list offers it. A model with
-other levels keeps its own default. The same question, one run each, with the level read from the
-request that was sent:
+With no choice made, a model keeps its own default. On OpenRouter reasoning is a setting on each request
+and may be off, so an agent's turn asks for `medium` there, if the model has it. The same question, one
+run each, with the level read from the request that was sent:
 
 | Model, OpenRouter | Its list | Default sends | `none` sends |
 |---|---|---|---|
@@ -54,7 +54,8 @@ The refusals in the first table came from a client without the model list. With 
 session, tinyharness knows beforehand and skips the refused request.
 
 This shows which level is sent, not whether coding results differ between levels. Claude through
-Anthropic's own API, where the default changes from the model's own to medium, has a scripted test only.
+Anthropic's own API is sent no level, as before; that has a scripted test only. OpenAI, a ChatGPT plan
+and xAI follow the same rule.
 
 ## Validation errors
 

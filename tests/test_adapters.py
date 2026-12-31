@@ -1341,9 +1341,9 @@ async def test_effort_none_turns_claudes_thinking_off(tmp_path, adaptive, thinki
     assert "output_config" not in server.requests[0]
 
 
-async def test_medium_is_the_default_where_a_model_offers_it(tmp_path):
-    """OpenRouter lists each model's levels. Seen live: Sonnet 5.5 defaults to high there, and
-    models with no medium (DeepSeek, Mistral) were asked for it all the same."""
+async def test_a_model_is_only_asked_for_medium_if_it_has_it(tmp_path):
+    """Seen live: OpenRouter lists each model's levels, and models with no medium (DeepSeek,
+    Mistral) were asked for it all the same."""
     from tinyharness.llm.adapters.base import Adapter
     from tinyharness.llm.models import ModelDirectory
 
@@ -1364,13 +1364,14 @@ async def test_medium_is_the_default_where_a_model_offers_it(tmp_path):
     assert [llm.effort_for(m) for m in ("claude", "ds", "q")] == ["low", "none", "none"]
 
 
-async def test_claude_works_at_medium_unless_told_otherwise(tmp_path):
+async def test_claude_keeps_its_own_default_effort(tmp_path):
+    """It thinks by default, at a level its maker chose: offering medium is no reason to ask for it."""
     server = Server(sse({"type": "message_stop"}, named=True))
     llm = client("anthropic", server, "claude-x", tmp_path=tmp_path)
     levels = frozenset({"low", "medium", "high"})
     llm.directory.store("anthropic", [ModelInfo("claude-x", adaptive_thinking=True, efforts=levels)])
     await run(llm, CONVERSATION)
-    assert server.requests[0]["output_config"] == {"effort": "medium"}
+    assert "output_config" not in server.requests[0]
     assert server.requests[0]["thinking"]["type"] == "adaptive"
 
 

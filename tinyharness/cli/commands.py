@@ -598,7 +598,7 @@ async def ping(repl: Repl, arg: str) -> None:
 
 
 _EFFORT_HELP = {
-    "default": "medium where the model offers it, else its own choice",
+    "default": "the model's own choice (medium where reasoning is opt-in)",
     "none": "no reasoning, or the least the model allows: fastest",
     "low": "quick answers, least reasoning",
     "medium": "balanced",

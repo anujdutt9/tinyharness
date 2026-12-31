@@ -163,9 +163,10 @@ and missing on the next becomes the nearest level below it, or is left out if th
 Your choice is kept for the next time you start the CLI; `/effort default` clears it. `effort`
 in `config.toml` comes first: with it set, `/effort` lasts for the session.
 
-Without a choice, the agent works at `medium` where the model offers it, or reasons but lists no
-levels. A model with other levels and no `medium` keeps its own default, and a server that says
-nothing about effort is sent nothing. The status line shows the level when it is known.
+Without a choice, the model's own default stands. The exception is a model whose list says reasoning
+is a setting on each request, as on OpenRouter and GitHub Copilot: it may be off unless asked for,
+so the agent asks for `medium` if the model has it. A server that says nothing about effort is sent
+nothing. The status line shows the level when it is known.
 
 `none` tells the model not to reason. Gemini has no full off, so it gets its `minimal` level.
 A model that always reasons gets `low` instead, and tinyharness remembers that for the session.

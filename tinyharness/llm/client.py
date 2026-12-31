@@ -1022,10 +1022,11 @@ class LLMClient:
 
         The user's choice comes first; a model that can't turn its reasoning off gets its lowest
         level for "none", and one without the chosen level gets the nearest below it.
-        Otherwise an agent's turn asks for medium where the model offers it. Not the harness's
-        own quick calls (the permission classifier, summaries), which have no tools and would
-        only get slower. A server that says nothing about effort is sent nothing: some refuse
-        the field, and one that did isn't sent it again."""
+        Otherwise the model's own default stands, except that an agent's turn asks for medium where
+        reasoning may be off unless asked for. Not the harness's own quick calls (the
+        permission classifier, summaries), which have no tools and would only get slower. A
+        server that says nothing about effort is sent nothing: some refuse the field, and
+        one that did isn't sent it again."""
         model = model or self.model
         info = self.model_info(model)
         if info is not None and info.reasoning is False:
@@ -1045,10 +1046,9 @@ class LLMClient:
             # A level picked on another model may not exist here: the nearest one below it does.
             asked = EFFORTS[: EFFORTS.index(self.effort) + 1]
             return next((level for level in reversed(asked) if known is None or level in known), None)
-        if not agent_turn or info is None:
+        if not agent_turn or info is None or not info.reasoning:
             return None
-        offered = info.reasoning if known is None else DEFAULT_EFFORT in known
-        return DEFAULT_EFFORT if offered else None
+        return DEFAULT_EFFORT if known is None or DEFAULT_EFFORT in known else None
 
     async def collect(
         self,

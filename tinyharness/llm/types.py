@@ -11,8 +11,8 @@ from tinyharness.llm.usage import Price, Usage
 
 Effort = Literal["none", "low", "medium", "high", "max"]  # "none": no reasoning, even where it's the default
 EFFORTS: tuple[Effort, ...] = ("low", "medium", "high", "max")
-# The effort on an agent's turn when the user hasn't chosen one, for models that offer it or
-# whose reasoning is off unless asked for (ModelInfo.reasoning). A model with reasoning on
+# The effort on an agent's turn when the user hasn't chosen one, for models whose
+# reasoning may be off unless asked for (ModelInfo.reasoning). A model with reasoning on
 # scales it to the step, so a simple step still costs little; with it off, it never thinks,
 # however hard the task. A model with other levels and no medium keeps its own default.
 DEFAULT_EFFORT: Effort = "medium"
