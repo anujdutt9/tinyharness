@@ -14,13 +14,16 @@ from tinyharness.agent.history import Image
 from tinyharness.llm.adapters.base import Adapter, StreamParser, parse_arguments, tool_names
 from tinyharness.llm.types import LLMError, ModelInfo, Request, StreamChunk
 
-THINKING_LEVELS = {"low": "low", "medium": "medium", "high": "high", "max": "high"}
+# "minimal" is the closest Gemini has to off.
+THINKING_LEVELS = {"none": "minimal", "low": "low", "medium": "medium", "high": "high", "max": "high"}
 
 
 class GeminiAdapter(Adapter):
     name = "gemini"
     request_path = "/interactions"
     optional = ("generation_config.thinking_level", "generation_config.max_output_tokens")
+    effort_field = "generation_config.thinking_level"
+    reasoning_off = ("generation_config.thinking_level", "minimal")
 
     def headers(self, api_key: str) -> dict[str, str]:
         return {"x-goog-api-key": api_key}

@@ -66,7 +66,8 @@ from tinyharness.llm.models import (
 from tinyharness.llm.prefix import PrefixGate
 from tinyharness.llm.textcalls import call_start
 from tinyharness.llm.types import (
-    DEFAULT_OPT_IN_EFFORT,
+    DEFAULT_EFFORT,
+    EFFORTS,
     ContextOverflowError,
     Effort,
     ImagesUnsupportedError,
@@ -352,6 +353,7 @@ class LLMClient:
         self._formats: dict[str, ToolFormat] = {}  # probed this session, by model
         self.no_images: set[str] = set()  # models that refused an image this session
         self.refused: dict[str, set[str]] = {}  # optional request fields each model refused
+        self.always_reasons: set[str] = set()  # models that refused to have their reasoning turned off
         self.marks_cache: set[str] = set()  # models whose gateway turned out to cache what is marked
         self.prefixes = PrefixGate()
         self.limits: dict[str, int] = {}  # context windows learned from "too long" errors, by model
@@ -709,7 +711,7 @@ class LLMClient:
             system=system,
             messages=conversation,
             tools=tools,
-            effort=self._effort(model, agent_turn=bool(tools)),
+            effort=self.effort_for(model, agent_turn=bool(tools)),
             info=self.model_info(model),
             owner=owner,
             web_search=web_search,
@@ -717,9 +719,7 @@ class LLMClient:
             max_tokens=max_tokens,
             mark_cache=self.provider.prompt_caching == "on" or model in self.marks_cache,
         )
-        payload = _merge(adapter.payload(request), self.provider.extra_body)
-        for field_path in self.refused.get(model, ()):
-            _drop(payload, field_path)
+        payload = self._payload(adapter, request)
         no_tools = False  # the server refused the tool definitions: start over in text mode
         if trace_log:
             export_request(system, conversation, trace_log)
@@ -771,6 +771,7 @@ class LLMClient:
                         body = (await resp.aread()).decode(errors="replace")
                         if recorded:
                             recorded.receive_error(body)
+                        body, fields = _validation_error(body)
                         error = _http_error(resp.status_code, body, endpoint, tools=bool(tools))
                         if isinstance(error, ContextOverflowError) and error.limit:
                             self.limits[model] = error.limit
@@ -789,8 +790,25 @@ class LLMClient:
                         final = isinstance(error, (ContextOverflowError, ToolsUnsupportedError))
                         if (
                             not final
+                            and request.effort == "none"
                             and resp.status_code in (400, 422)
-                            and (refused := _refused(adapter, payload, body))
+                            and _refused_off(adapter, payload, body, fields)
+                        ):
+                            # Kept apart from `refused`: the model still takes the other levels.
+                            log.warning(
+                                "%s can't turn off %s's reasoning; asking for the least", endpoint, model
+                            )
+                            self.always_reasons.add(model)
+                            request.effort = self.effort_for(model, agent_turn=bool(tools))
+                            payload = self._payload(adapter, request)
+                            status = "http_error"
+                            if recorded:
+                                recorded.retry("reasoning_off_refused")
+                            continue
+                        if (
+                            not final
+                            and resp.status_code in (400, 422)
+                            and (refused := _refused(adapter, payload, body, fields))
                         ):
                             # A gateway that doesn't know a field we can do without (seen live:
                             # a gateway and `thinking.block_binding`): drop it, here and from now on.
@@ -992,22 +1010,45 @@ class LLMClient:
         if usage is not None or route:
             yield StreamChunk(usage=usage, route=route)
 
-    def _effort(self, model: str, *, agent_turn: bool) -> Effort | None:
-        """The effort to request: the user's choice ("none" sends nothing); otherwise, on an
-        agent's turn, a default for models whose reasoning is off unless asked for. Not for
-        the harness's own quick calls (the permission classifier, summaries), which have
-        no tools and would only get slower."""
-        if self.effort is not None:
-            if self.effort == "none":
-                return None
-            info = self.model_info(model)
-            if info is not None and (
-                info.reasoning is False or (info.efforts is not None and self.effort not in info.efforts)
-            ):
-                return None
-            return self.effort
+    def _payload(self, adapter: Adapter, request: Request) -> dict[str, Any]:
+        """The request body, without the fields this model refused."""
+        payload = _merge(adapter.payload(request), self.provider.extra_body)
+        for field_path in self.refused.get(request.model, ()):
+            _drop(payload, field_path)
+        return payload
+
+    def effort_for(self, model: str | None = None, *, agent_turn: bool = True) -> Effort | None:
+        """The effort requested from a model, or None when it is left to the model.
+
+        The user's choice comes first; a model that can't turn its reasoning off gets its lowest
+        level for "none", and one without the chosen level gets the nearest below it.
+        Otherwise an agent's turn asks for medium where the model offers it. Not the harness's
+        own quick calls (the permission classifier, summaries), which have no tools and would
+        only get slower. A server that says nothing about effort is sent nothing: some refuse
+        the field, and one that did isn't sent it again."""
+        model = model or self.model
         info = self.model_info(model)
-        return DEFAULT_OPT_IN_EFFORT if agent_turn and info is not None and info.reasoning else None
+        if info is not None and info.reasoning is False:
+            return None
+        known = info.efforts if info is not None else None
+        adapter, refused = self._adapter(model), self.refused.get(model, set())
+        if self.effort == "none" and adapter.reasoning_off[0] not in refused:
+            # Anthropic's switch is separate from its levels, so its list never has "none".
+            listed = known is None or "none" in known or adapter.name == "anthropic"
+            if listed and model not in self.always_reasons:
+                return "none"
+        if adapter.effort_field in refused:
+            return None
+        if self.effort == "none":
+            return next((level for level in EFFORTS if known is None or level in known), None)
+        if self.effort is not None:
+            # A level picked on another model may not exist here: the nearest one below it does.
+            asked = EFFORTS[: EFFORTS.index(self.effort) + 1]
+            return next((level for level in reversed(asked) if known is None or level in known), None)
+        if not agent_turn or info is None:
+            return None
+        offered = info.reasoning if known is None else DEFAULT_EFFORT in known
+        return DEFAULT_EFFORT if offered else None
 
     async def collect(
         self,
@@ -1150,7 +1191,9 @@ class LLMClient:
                         endpoint, json=payload, headers={**self._headers(model), **route_headers}
                     )
                     refused = (
-                        _refused(adapter, payload, resp.text) if resp.status_code in (400, 422) else None
+                        _refused(adapter, payload, *_validation_error(resp.text))
+                        if resp.status_code in (400, 422)
+                        else None
                     )
                     if refused is None:
                         break
@@ -1250,14 +1293,69 @@ def _classify(e: LLMError) -> LLMError:
     return _overflow(text, text) if _overflows(text) else e
 
 
-def _refused(adapter: Adapter, payload: dict[str, Any], body: str) -> str | None:
+def _validation_error(body: str) -> tuple[str, set[str] | None]:
+    """Keep validation messages and exact field paths. The input can echo the entire request."""
+    try:
+        data = json.loads(body)
+    except json.JSONDecodeError:
+        return body, None
+    detail = data.get("detail") if isinstance(data, dict) else None
+    if not isinstance(detail, list):
+        return body, None
+    fields = set()
+    messages = []
+    for item in detail:
+        if not isinstance(item, dict) or not isinstance(item.get("loc"), list):
+            continue
+        path = ".".join(map(str, item["loc"]))
+        messages.append(f"{path}: {item.get('msg', '')}")
+        if path and path != "body":
+            fields.add(re.sub(r"\.\d+(?=\.|$)", "[]", path.removeprefix("body.")))
+    return ("\n".join(messages), fields or None) if messages else (body, None)
+
+
+def _reported(path: str, fields: set[str]) -> bool:
+    """Whether a validation error is about the field at `path`, or about the object that holds it: a
+    strict server refuses `reasoning`, not `reasoning.effort`. Not for fields inside a list: an
+    error about `messages` is about the conversation."""
+    parents = [] if "[]" in path else [path[:i] for i, c in enumerate(path) if c == "."]
+    return any(p in fields for p in (path, *parents))
+
+
+def _refused(adapter: Adapter, payload: dict[str, Any], body: str, fields: set[str] | None) -> str | None:
     """The optional field the error names, if the request has it."""
     for path in adapter.optional:
         key = path.rsplit(".", 1)[-1]
         holders = _holders(payload, path)
-        if any(key in node for node in holders) and _names(body, path, key, adapter.refusals.get(path)):
+        named = (
+            _reported(path, fields)
+            if fields is not None
+            else _names(body, path, key, adapter.refusals.get(path))
+        )
+        if named and any(key in node for node in holders):
             return f"{path}>{new}" if (new := adapter.renamed.get(path)) and new in body else path
     return None
+
+
+def _refused_off(adapter: Adapter, payload: dict[str, Any], body: str, fields: set[str] | None) -> bool:
+    """Whether a 400 says this model's reasoning can't be turned off.
+
+    It must name the field in full, or say so in words, as OpenRouter does: "Reasoning is
+    mandatory for this endpoint and cannot be disabled.". The last part of a path isn't enough:
+    every Anthropic error has a "type", whatever it is about. Nor is any mention of thinking:
+    errors about saved thinking blocks have one too."""
+    path, value = adapter.reasoning_off
+    key = path.rsplit(".", 1)[-1]
+    if not any(node.get(key) == value for node in _holders(payload, path)):
+        return False
+    if fields is not None:
+        return _reported(path, fields)
+    field = r"[\"'\]]*[.,/]\s*[\"'\[]*".join(map(re.escape, path.split(".")))  # a.b, or "a", "b"
+    words = (
+        r"\b(reasoning|thinking) (is (mandatory|required|always (on|enabled))|can(no|')t be (disabled|turned off))"
+        r"|\b(not|n't|cannot) (support |allow )?(disabl\w+|turn\w* off) (reasoning|thinking)\b"
+    )
+    return bool(re.search(rf"((?<![\w.])|(?<=\bbody\.)){field}\b|{words}", body, re.IGNORECASE))
 
 
 def _names(body: str, path: str, key: str, wording: str | None) -> bool:

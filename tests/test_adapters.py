@@ -1307,15 +1307,81 @@ async def test_opt_in_reasoning_models_think_at_medium_by_default(tmp_path):
         ("g4", None, (READ,), "medium"),  # the default, on an agent's turn
         ("g4", None, (), None),  # not for the harness's own quick calls
         ("g4", "high", (READ,), "high"),  # the user's choice wins
-        ("g4", "none", (READ,), None),  # and "none" turns it off
+        ("g4", "none", (READ,), "none"),  # "none" is said out loud: many models reason unless told not to
+        ("g4", "none", (), "none"),  # the quick calls too
+        ("self-hosted", "none", (READ,), "none"),  # nothing known about it: tried
+        ("no-reasoning", "none", (READ,), None),
+        ("limited", "none", (READ,), "low"),  # its levels have no "none": the least it has
         ("plain", None, (READ,), None),  # models without the switch are left alone
-        ("limited", "high", (READ,), None),  # an advertised unsupported level is omitted
+        ("limited", "high", (READ,), "low"),  # a level it doesn't have: the nearest below
         ("limited", "low", (READ,), "low"),
+        ("limited", None, (READ,), None),  # no medium: its own default, not a level it doesn't have
+        ("no-reasoning", None, (READ,), None),
         ("no-reasoning", "high", (READ,), None),
     ]:
         server, llm = sent(model, effort)
         await run(llm, CONVERSATION, tools=tools)
         assert server.requests[0].get("reasoning", {}).get("effort") == expected, (model, effort, tools)
+
+
+@pytest.mark.parametrize(
+    ("adaptive", "thinking"),
+    [(True, {"type": "disabled"}), (None, {"type": "disabled"}), (False, None)],
+)
+async def test_effort_none_turns_claudes_thinking_off(tmp_path, adaptive, thinking):
+    """Its effort levels never list "none": thinking has a switch of its own."""
+    server = Server(sse({"type": "message_stop"}, named=True))
+    llm = client("anthropic", server, "claude-x", tmp_path=tmp_path)
+    llm.directory.store(
+        "anthropic", [ModelInfo("claude-x", adaptive_thinking=adaptive, efforts=frozenset({"low", "high"}))]
+    )
+    llm.effort = "none"
+    await run(llm, CONVERSATION)
+    assert server.requests[0].get("thinking") == thinking
+    assert "output_config" not in server.requests[0]
+
+
+async def test_medium_is_the_default_where_a_model_offers_it(tmp_path):
+    """OpenRouter lists each model's levels. Seen live: Sonnet 5.5 defaults to high there, and
+    models with no medium (DeepSeek, Mistral) were asked for it all the same."""
+    from tinyharness.llm.adapters.base import Adapter
+    from tinyharness.llm.models import ModelDirectory
+
+    def listed(name, *levels):
+        reasoning = {"mandatory": False, "supported_efforts": list(levels) or None}
+        return {"id": name, "supported_parameters": ["reasoning"], "reasoning": reasoning}
+
+    body = {
+        "data": [listed("claude", "high", "medium", "low"), listed("ds", "high", "low", "none"), listed("q")]
+    }
+    models, _ = Adapter.parse_models(None, body)
+    directory = ModelDirectory(tmp_path)
+    directory.store("openrouter", models)
+    llm = client("openrouter", Server(OK_REPLY), model="claude", tmp_path=tmp_path)
+    assert [llm.effort_for(m) for m in ("claude", "ds", "q", "unknown")] == ["medium", None, "medium", None]
+    assert llm.effort_for("claude", agent_turn=False) is None
+    llm.effort = "none"  # known to be refused by "claude": not tried
+    assert [llm.effort_for(m) for m in ("claude", "ds", "q")] == ["low", "none", "none"]
+
+
+async def test_claude_works_at_medium_unless_told_otherwise(tmp_path):
+    server = Server(sse({"type": "message_stop"}, named=True))
+    llm = client("anthropic", server, "claude-x", tmp_path=tmp_path)
+    levels = frozenset({"low", "medium", "high"})
+    llm.directory.store("anthropic", [ModelInfo("claude-x", adaptive_thinking=True, efforts=levels)])
+    await run(llm, CONVERSATION)
+    assert server.requests[0]["output_config"] == {"effort": "medium"}
+    assert server.requests[0]["thinking"]["type"] == "adaptive"
+
+
+async def test_effort_none_asks_openai_and_gemini_for_the_least():
+    server = Server(sse({"type": "response.completed", "response": {}}))
+    await run(client("openai", server, "gpt-x", effort="none"), CONVERSATION)
+    assert server.requests[0]["reasoning"]["effort"] == "none"
+
+    server = Server(sse({"event_type": "interaction.completed", "interaction": {}}))
+    await run(client("gemini", server, "gemini-x", effort="none"), CONVERSATION)
+    assert server.requests[0]["generation_config"] == {"thinking_level": "minimal"}
 
 
 def test_an_older_model_cache_is_refetched(tmp_path):

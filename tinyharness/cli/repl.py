@@ -392,8 +392,8 @@ class Repl:
         session = self.session
         parts: list[tuple[int, StyleAndTextTuples]] = []  # (keep priority: lower is dropped first, items)
         model = f"{session.config.provider_info.label} / {session.model_label}"
-        if session.config.effort:
-            model += f" · {session.config.effort}"
+        if effort := session.llm.effort_for():
+            model += f" · {effort}"
         parts.append((5, [("class:toolbar.dim", model)]))
         if session.sandbox is not None:
             parts.append((3, [("class:toolbar.ok", "sandbox")]))

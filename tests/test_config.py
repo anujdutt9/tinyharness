@@ -429,3 +429,32 @@ def test_a_key_set_for_this_run_beats_one_only_saved(no_keys, tmp_path, monkeypa
     write_auth({"anthropic": {"api_key": "sk-ant-stale"}})
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-fresh")
     assert load_config(write_config(tmp_path)).provider == "openrouter"
+
+
+def test_the_effort_picked_in_the_cli_is_kept_for_the_next_session(tmp_path, monkeypatch):
+    """It was forgotten on exit, though the model picked with it was not."""
+    from tinyharness.config import _state_path, remember_effort, remember_model
+
+    monkeypatch.setenv("TINYHARNESS_HOME", str(tmp_path / "home"))
+    path = write_config(tmp_path, "")
+
+    def effort(**kwargs):
+        return load_config(path, **kwargs).effort
+
+    remember_effort("high")
+    remember_model("openai", "gpt-x")  # neither choice wipes the other
+    assert effort(use_last_model=True) == "high"
+    assert effort() is None  # the SDK doesn't inherit what was picked in the CLI
+    remember_effort("none")
+    assert effort(use_last_model=True) == "none"
+    remember_effort(None)
+    assert effort(use_last_model=True) is None
+
+    remember_effort("high")
+    write_config(tmp_path, 'effort = "low"')
+    assert effort(use_last_model=True) == "low"  # the config file comes first
+
+    write_config(tmp_path, "")
+    for damaged in ('{"effort": "huge"}', '{"effort": ["high"]}', "not json"):
+        _state_path().write_text(damaged)
+        assert effort(use_last_model=True) is None

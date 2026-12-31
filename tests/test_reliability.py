@@ -4,6 +4,7 @@ Most cases came from scripts/evidence/stress.py or code review. Tests identify f
 seen with a real provider."""
 
 import asyncio
+import contextlib
 import json
 
 import httpx
@@ -119,6 +120,212 @@ async def test_a_field_the_server_refuses_is_left_out_from_then_on(field, messag
     await reply(llm, max_tokens=500)
     await reply(llm, max_tokens=500)
     assert [field in body for body in seen] == [True, False, False]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Reasoning is mandatory for this endpoint and cannot be disabled.",  # OpenRouter, seen live
+        "Unsupported value: 'reasoning_effort' does not support 'none' with this model.",  # OpenAI's kind
+        "body.reasoning_effort: Input should be 'low', 'medium' or 'high'",
+        "This model does not support disabling reasoning.",
+    ],
+)
+async def test_a_model_that_cannot_stop_reasoning_gets_the_least_and_keeps_its_other_levels(message):
+    """Seen live: `/effort none` sent nothing, so Qwen 3.5 on Ollama went on thinking. Sent, it
+    fails on models that always reason, which must not end the turn or cost the other levels."""
+    seen = []
+
+    def handler(body):
+        seen.append(body.get("reasoning_effort"))
+        if seen[-1] == "none":
+            return httpx.Response(400, json={"error": {"message": message}})
+        return httpx.Response(200, text=DONE)
+
+    llm = server_of(handler)
+    for llm.effort in ("none", "none", "high"):
+        await reply(llm)
+    assert seen == ["none", "low", "low", "high"]
+
+
+async def test_a_server_that_knows_no_effort_setting_still_answers_at_effort_none():
+    seen = []
+
+    def handler(body):
+        seen.append(body.get("reasoning_effort"))
+        if seen[-1]:
+            return httpx.Response(400, json={"error": {"message": "Unknown parameter: 'reasoning_effort'"}})
+        return httpx.Response(200, text=DONE)
+
+    llm = server_of(handler)
+    llm.effort = "none"
+    await reply(llm)
+    await reply(llm)
+    assert seen == ["none", "low", None, None]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "messages.0.content.1.image.source.base64.data: image exceeds the maximum size",
+        "messages.1.content.0.thinking.signature: Field required",  # about a saved block, not the switch
+        "messages.3: `thinking` blocks cannot be modified; this order is not supported",
+    ],
+)
+async def test_an_unrelated_anthropic_error_does_not_turn_reasoning_back_on(message):
+    """Anthropic's errors all carry a "type", which was taken for the refused `thinking.type`: one
+    bad image, and the session went on thinking at low despite `/effort none`."""
+    seen = []
+
+    def handler(body):
+        seen.append(body)
+        error = {"type": "invalid_request_error", "message": message}
+        return httpx.Response(400, json={"type": "error", "error": error, "request_id": "req_1"})
+
+    llm = server_of(handler, api="anthropic")
+    llm.effort = "none"
+    with pytest.raises(LLMError):
+        await reply(llm)
+    assert [body["thinking"] for body in seen] == [{"type": "disabled"}]
+    assert not llm.always_reasons and llm.effort_for() == "none"
+
+
+async def test_claude_refusing_to_stop_thinking_gets_low():
+    seen = []
+
+    def handler(body):
+        seen.append((body.get("thinking"), body.get("output_config")))
+        if body.get("thinking") == {"type": "disabled"}:
+            message = '"thinking.type.disabled" is not supported for this model.'
+            error = {"type": "invalid_request_error", "message": message}
+            return httpx.Response(400, json={"type": "error", "error": error})
+        return httpx.Response(200, text='event: message_stop\ndata: {"type": "message_stop"}\n\n')
+
+    llm = server_of(handler, api="anthropic")
+    llm.effort = "none"
+    with contextlib.suppress(LLMError):  # the scripted reply is empty
+        await reply(llm)
+    assert seen[:2] == [({"type": "disabled"}, None), (None, {"effort": "low"})]
+
+
+@pytest.mark.parametrize("effort", ["none", "high"])
+async def test_the_effort_shown_is_the_one_sent_after_a_server_refuses_the_setting(effort):
+    """The status line went on showing a level that was no longer sent."""
+    sent = []
+
+    def handler(body):
+        sent.append(body.get("reasoning_effort"))
+        if sent[-1]:
+            return httpx.Response(400, json={"error": {"message": "Unknown parameter: 'reasoning_effort'"}})
+        return httpx.Response(200, text=DONE)
+
+    llm = server_of(handler)
+    llm.effort = effort
+    await reply(llm)
+    assert sent[-1] is None and llm.effort_for() is None
+
+
+@pytest.mark.parametrize("param", ["reasoning_effort", "reasoning.effort", "options.reasoning_effort"])
+async def test_a_refused_effort_is_handled_wherever_the_provider_takes_it(param):
+    """`effort_param` is the provider's to name; only two names were recognized."""
+
+    def level(body):
+        for key in param.split("."):
+            body = (body or {}).get(key)
+        return body
+
+    def server(refuses):
+        seen = []
+
+        def handler(body):
+            seen.append(level(body))
+            if seen[-1] in refuses:
+                error = {"loc": ["body", *param.split(".")], "msg": "bad", "input": body}
+                return httpx.Response(422, json={"detail": [error]})
+            return httpx.Response(200, text=DONE)
+
+        return seen, server_of(handler, effort_param=param)
+
+    seen, llm = server(["none"])
+    llm.effort = "none"
+    await reply(llm)
+    assert seen == ["none", "low"]
+    assert not llm.refused
+
+    seen, llm = server(["none", "low", "high"])
+    llm.effort = "high"
+    await reply(llm)
+    assert seen == ["high", None]
+    assert llm.refused == {"m": {param}}
+
+
+@pytest.mark.parametrize("param", ["reasoning_effort", "reasoning.effort", "options.reasoning_effort"])
+@pytest.mark.parametrize("nested", [False, True])
+async def test_unrelated_validation_errors_preserve_effort_and_other_request_fields(param, nested):
+    """A missing deployment echoed the whole request, disabling effort and streaming options."""
+    seen = []
+
+    def handler(body):
+        seen.append(body)
+        if len(seen) == 1:
+            path = ["messages", 0, *param.split(".")] if nested else ["deployment"]
+            error = {"loc": ["body", *path], "msg": "Field required", "input": body}
+            return httpx.Response(422, json={"detail": [error]})
+        return httpx.Response(200, text=DONE)
+
+    llm = server_of(handler, effort_param=param)
+    llm.effort = "none"
+    with pytest.raises(LLMError, match="Field required"):
+        await reply(llm)
+    assert not llm.refused and not llm.always_reasons
+    await reply(llm)
+    assert len(seen) == 2 and seen[0] == seen[1]
+    assert llm.effort_for() == "none"
+
+
+async def test_ping_does_not_drop_max_tokens_when_validation_echoes_the_request():
+    seen = []
+
+    def handler(body):
+        seen.append(body)
+        error = {"loc": ["body", "deployment"], "msg": "Field required", "input": body}
+        return httpx.Response(422, json={"detail": [error]})
+
+    llm = server_of(handler)
+    result = await llm.ping()
+    assert result.status == 422 and len(seen) == 1
+    assert not llm.refused
+
+
+@pytest.mark.parametrize("effort", ["none", "high"])
+async def test_a_strict_server_that_refuses_the_whole_reasoning_object_still_answers(effort):
+    """It reports the object it doesn't know, not the effort inside."""
+    seen = []
+
+    def handler(body):
+        seen.append(body.get("reasoning"))
+        if seen[-1]:
+            item = {
+                "type": "extra_forbidden",
+                "loc": ["body", "reasoning"],
+                "msg": "Extra inputs",
+                "input": seen[-1],
+            }
+            return httpx.Response(422, json={"detail": [item]})
+        return httpx.Response(200, text=DONE)
+
+    llm = server_of(handler, effort_param="reasoning.effort")
+    llm.effort = effort
+    await reply(llm)
+    assert seen[-1] is None and llm.effort_for() is None
+
+
+async def test_an_unrelated_error_at_effort_none_is_not_taken_for_a_refusal():
+    llm = refusing(400, "Invalid request, see usage and effort guidelines")
+    llm.effort = "none"
+    with pytest.raises(LLMError):
+        await reply(llm)
+    assert not llm.refused and not llm.always_reasons
 
 
 async def test_a_field_with_a_newer_name_is_renamed_not_dropped():

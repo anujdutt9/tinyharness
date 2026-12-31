@@ -1,0 +1,694 @@
+[
+ {
+  "version": "main",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "none",
+  "seconds": 21.2,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {},
+    "status": 200,
+    "reasoning_characters": 1830
+   }
+  ]
+ },
+ {
+  "version": "main",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "none",
+  "seconds": 33.6,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {},
+    "status": 200,
+    "reasoning_characters": 2274
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "none",
+  "seconds": 11.1,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning_effort": "none"
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "none",
+  "seconds": 10.9,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning_effort": "none"
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "none",
+  "seconds": 10.7,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning_effort": "none"
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5",
+  "effort": "none",
+  "seconds": 5.7,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "thinking": {
+      "type": "disabled"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5",
+  "effort": "high",
+  "seconds": 3.3,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "output_config": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5.5",
+  "effort": "none",
+  "seconds": 1.8,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "thinking": {
+      "type": "disabled"
+     }
+    },
+    "status": 400,
+    "reasoning_characters": 0
+   },
+   {
+    "sent": {
+     "output_config": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5.5",
+  "effort": "high",
+  "seconds": 1.7,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "output_config": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter:anthropic/claude-sonnet-5.5",
+  "effort": "none",
+  "seconds": 1.9,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "none"
+     }
+    },
+    "status": 400,
+    "reasoning_characters": 0
+   },
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter:anthropic/claude-sonnet-5.5",
+  "effort": "high",
+  "seconds": 1.6,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter:google/gemini-3.8-flash",
+  "effort": "none",
+  "seconds": 3.0,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "none"
+     }
+    },
+    "status": 400,
+    "reasoning_characters": 0
+   },
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter:google/gemini-3.8-flash",
+  "effort": "high",
+  "seconds": 5.3,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 275
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter:nvidia/nemotron-3.5-lightning:free",
+  "effort": "none",
+  "seconds": 2.5,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "none"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "fixed",
+  "model": "openrouter:nvidia/nemotron-3.5-lightning:free",
+  "effort": "high",
+  "seconds": 8.7,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 1020
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:anthropic/claude-sonnet-5.5",
+  "effort": "default",
+  "seconds": 1.5,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "medium"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:anthropic/claude-sonnet-5.5",
+  "effort": "none",
+  "seconds": 1.5,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:openai/gpt-6.1-sol",
+  "effort": "default",
+  "seconds": 1.7,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "medium"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:openai/gpt-6.1-sol",
+  "effort": "none",
+  "seconds": 1.3,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+  "effort": "default",
+  "seconds": 0.7,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {},
+    "status": 200,
+    "reasoning_characters": 141
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+  "effort": "none",
+  "seconds": 0.4,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "none"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:mistralai/mistral-5-flash",
+  "effort": "default",
+  "seconds": 1.1,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {},
+    "status": 200,
+    "reasoning_characters": 304
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:mistralai/mistral-5-flash",
+  "effort": "none",
+  "seconds": 0.8,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 161
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:nvidia/nemotron-3.5-lightning:free",
+  "effort": "default",
+  "seconds": 2.3,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "medium"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 252
+   }
+  ]
+ },
+ {
+  "version": "medium default",
+  "model": "openrouter:nvidia/nemotron-3.5-lightning:free",
+  "effort": "none",
+  "seconds": 2.0,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "none"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter:anthropic/claude-sonnet-5.5",
+  "effort": "none",
+  "seconds": 1.4,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter:nvidia/nemotron-3.5-lightning:free",
+  "effort": "none",
+  "seconds": 1.6,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "none"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter:anthropic/claude-sonnet-5.5",
+  "effort": "high",
+  "seconds": 1.6,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter:nvidia/nemotron-3.5-lightning:free",
+  "effort": "high",
+  "seconds": 2.6,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 297
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5.5",
+  "effort": "none",
+  "seconds": 1.5,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "thinking": {
+      "type": "disabled"
+     }
+    },
+    "status": 400,
+    "reasoning_characters": 0
+   },
+   {
+    "sent": {
+     "output_config": {
+      "effort": "low"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5",
+  "effort": "none",
+  "seconds": 2.5,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "thinking": {
+      "type": "disabled"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5.5",
+  "effort": "high",
+  "seconds": 1.3,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "output_config": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after review",
+  "model": "openrouter+messages:anthropic/claude-sonnet-5",
+  "effort": "high",
+  "seconds": 3.9,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "output_config": {
+      "effort": "high"
+     }
+    },
+    "status": 200,
+    "reasoning_characters": 256
+   }
+  ]
+ },
+ {
+  "version": "after validation fix",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "none",
+  "seconds": 7.5,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning_effort": "none"
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ },
+ {
+  "version": "after validation fix",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "default",
+  "seconds": 21.6,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning_effort": "medium"
+    },
+    "status": 200,
+    "reasoning_characters": 1861
+   }
+  ]
+ },
+ {
+  "version": "after validation fix",
+  "model": "ollama:qwen3.5:9b",
+  "effort": "none",
+  "seconds": 7.5,
+  "right": true,
+  "error": "",
+  "calls": [
+   {
+    "sent": {
+     "reasoning_effort": "none"
+    },
+    "status": 200,
+    "reasoning_characters": 0
+   }
+  ]
+ }
+]

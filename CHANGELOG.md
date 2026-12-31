@@ -69,6 +69,12 @@ the SDK, and every break is listed here.
   roots are refused.
 
 ### Changed
+- `/effort` is remembered for your next session, like `/model`. `/effort default` clears it, and `effort` in
+  `config.toml` still comes first. On a model without the chosen level, the nearest level below is used.
+- Models that offer medium effort use it by default, including Claude through Anthropic's own API, which ran at
+  its own default (often high). A model with other levels and no medium keeps its own default; it used to be
+  asked for medium anyway on OpenRouter. The status line and `/whoami` show the level in use.
+  [How it was tested](docs/evidence/effort-none.md#the-default-level).
 - New sessions and subagents reuse the tools and instructions that earlier ones already put in the provider's
   cache, and agents started together write them once instead of once each.
 - Summaries are asked for at the end of the conversation the provider has cached, so compaction costs less and
@@ -88,6 +94,12 @@ the SDK, and every break is listed here.
   command was blocked. Other xcrun cache errors remain failures.
 
 ### Fixed
+- When a provider echoes your request in a validation error, tinyharness keeps your effort and other
+  request settings unless the error identifies them as invalid.
+  [Regression tests](docs/evidence/effort-none.md#validation-errors).
+- `/effort none` turns reasoning off. It used to send nothing, so models that think by default, like Qwen 3.5
+  on Ollama, kept thinking. A model that can't turn it off uses its lowest level instead.
+  [How it was tested](docs/evidence/effort-none.md).
 - A later stop event can no longer make a tool call run after the provider cut off or withheld the reply.
 - When part of a streamed reply is lost, tinyharness asks again before running a possible tool call,
   including calls written as plain JSON.

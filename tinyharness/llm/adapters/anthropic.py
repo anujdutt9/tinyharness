@@ -51,6 +51,8 @@ class AnthropicAdapter(Adapter):
         "system[].cache_control",
         "output_config.effort",
     )
+    effort_field = "output_config.effort"
+    reasoning_off = ("thinking.type", "disabled")
 
     def headers(self, api_key: str) -> dict[str, str]:
         return {"x-api-key": api_key, "anthropic-version": API_VERSION, "anthropic-beta": BETAS}
@@ -84,14 +86,17 @@ class AnthropicAdapter(Adapter):
                 }
                 for t in request.tools
             ]
-        if info.adaptive_thinking:
+        if request.effort == "none":
+            if info.adaptive_thinking is not False:  # the others don't think unless asked to
+                payload["thinking"] = {"type": "disabled"}
+        elif info.adaptive_thinking:
             payload["thinking"] = {
                 "type": "adaptive",
                 "display": "summarized" if request.show_reasoning else "updates",
             }
             if self.provider.block_binding:
                 payload["thinking"]["block_binding"] = {"prefix_mismatch_behavior": "drop_block"}
-        if request.effort and (info.efforts is None or request.effort in info.efforts):
+        if request.effort not in (None, "none") and (info.efforts is None or request.effort in info.efforts):
             payload["output_config"] = {"effort": request.effort}
         if request.web_search:
             self.add_web_search(payload)
