@@ -46,7 +46,7 @@ def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # runner's real legacy config directory and leak state into later tests.
     monkeypatch.setenv("USERPROFILE", str(user))
     monkeypatch.setenv("TINYHARNESS_HOME", str(home))
-    for var in ("TINYHARNESS_MODEL", "TINYHARNESS_ALLOW_SECRET_READS", "XDG_CONFIG_HOME"):
+    for var in ("TINYHARNESS_MODEL", "TINYHARNESS_ALLOW_SECRET_READS", "XDG_CONFIG_HOME", "NO_COLOR"):
         monkeypatch.delenv(var, raising=False)
     for var in [name for name in os.environ if name.startswith("OTEL_")]:  # nor send traces of tests
         monkeypatch.delenv(var)

@@ -96,12 +96,22 @@ api_key_env = "GATEWAY_API_KEY"
 api = "chat"   # or "responses", "anthropic", "gemini"
 ```
 
+**Prompt caching.** On by default, for every provider. Providers that cache on their own
+(OpenAI, Gemini, DeepSeek, vLLM, llama.cpp) get requests whose beginning never changes;
+those that need cache marks (Claude, some models behind a gateway) get them. On a gateway of
+your own, `prompt_caching = "auto"` (the default) starts marking when the gateway reports cache
+writes, `"on"` always marks, and `"off"` never does. A server that refuses the marks is asked
+again without them. [Measurements](evidence/reliability.md#prompt-caching).
+
 **Self-hosted models (vLLM, Ollama, llama.cpp, SGLang).** Any OpenAI-compatible
 server is a provider; leave out `api_key_env` when it needs no key. tinyharness reads the
 served models and their context windows from `/v1/models` (vLLM's `max_model_len`), so
 compaction triggers at the server's real limit: once the history leaves less room than the
 model's output limit (`max_output` in a `models` entry, else what the server lists, else
-32,000 tokens; at most half the window). Two more settings on a `models` entry help with
+32,000 tokens; at most a quarter of the window, or 8,192 tokens where that is more, and never
+over half). If no window is listed, or the wrong one, tinyharness learns it from the server's
+first "too long" error and carries on. Servers started without a tool-call parser work too: the
+tools are described in the prompt, and the model's calls are read from its text. Two more settings on a `models` entry help with
 self-hosted models: `tokenizer = "<Hugging Face repo>"` counts tokens with the model's own
 tokenizer (needs the `tokenizers` package: `tinyharness[tokens]`), so what compaction keeps
 fits its budget; without it, counts are estimated and calibrated against the server's own
@@ -361,3 +371,13 @@ Export is best effort; the session log is the complete record.
 
 Viewing a trace reads the recording
 without calling the model or running tools.
+
+
+### Capability-scoped system prompts
+
+Set `scope_system_prompt = true` at the top level to enable tool-specific
+system guidance. The SDK can override it with
+`SessionOptions(scope_system_prompt=True)`. The default uses the full prompt.
+Scoping reflects the session's available tools, including the SDK allowlist
+and tools hidden by fixed deny rules. A switch into plan mode keeps the same
+prompt so the instructions still apply when tools return to the session.

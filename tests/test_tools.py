@@ -23,6 +23,39 @@ async def test_read_numbers_lines_and_pages(ctx, tmp_path):
     assert out.splitlines()[-1] == "... (showing lines 3-5 of 10; continue with offset=5)"
 
 
+async def test_read_offers_a_fresh_call_for_a_missing_slash_without_reading_the_alternative(ctx, tmp_path):
+    """Seen live: Qwen dropped the leading slash and got a doubled workspace path."""
+    if ctx.workspace.root.anchor != "/":
+        pytest.skip("POSIX workspace paths")
+    note = tmp_path / "north.txt"
+    note.write_text("sample contents")
+    malformed = str(note.resolve()).removeprefix("/")
+    with pytest.raises(ToolError, match=r"Use the relative path 'north\.txt'") as exc:
+        await call(ReadTool(), {"path": malformed}, ctx)
+    assert "sample contents" not in str(exc.value)
+    assert not ctx.read_paths
+    assert "sample contents" in await call(ReadTool(), {"path": "north.txt"}, ctx)
+
+
+async def test_read_does_not_reinterpret_an_existing_relative_path(ctx, tmp_path):
+    if ctx.workspace.root.anchor != "/":
+        pytest.skip("POSIX workspace paths")
+    malformed = str(ctx.workspace.root / "north.txt").removeprefix("/")
+    nested = tmp_path / malformed
+    nested.parent.mkdir(parents=True)
+    nested.write_text("actual requested path")
+    assert "actual requested path" in await call(ReadTool(), {"path": malformed}, ctx)
+
+
+async def test_read_missing_slash_hint_only_matches_the_workspace_prefix(ctx, tmp_path):
+    if ctx.workspace.root.anchor != "/":
+        pytest.skip("POSIX workspace paths")
+    for path in ("missing.txt", str(tmp_path.resolve() / "missing.txt"), "outside/missing.txt"):
+        with pytest.raises(ToolError, match="file not found") as exc:
+            await call(ReadTool(), {"path": path}, ctx)
+        assert "Use the relative path" not in str(exc.value)
+
+
 async def test_overwrite_requires_read(ctx, tmp_path):
     (tmp_path / "x.txt").write_text("orig")
     with pytest.raises(ToolError, match="Read it first"):
@@ -534,3 +567,25 @@ async def test_a_file_outside_the_project_has_its_secret_settings_hidden(tmp_pat
         assert "fixture-value-1234" in results[2]  # the project's own files show as they are
     finally:
         session.close()
+
+
+async def test_a_paragraph_on_one_line_is_read_whole(ctx, tmp_path):
+    """Seen live: lines were cut at 2,000 characters, so an agent couldn't read a Markdown report."""
+    (tmp_path / "report.md").write_text("# Report\n\n" + "word " * 1_500 + "the end\n")
+    assert "the end" in await call(ReadTool(), {"path": "report.md"}, ctx)
+    (tmp_path / "min.js").write_text("x" * 50_000)
+    cut = await call(ReadTool(), {"path": "min.js"}, ctx)
+    assert len(cut) < 11_000 and "cut -c 10001-" in cut  # and how to see the rest
+
+
+async def test_search_results_name_files_from_the_working_directory(ctx, tmp_path):
+    """A long folder name on every line is only tokens."""
+    from tinyharness.tools.glob import GlobTool
+    from tinyharness.tools.grep import GrepTool
+
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("needle\n")
+    assert "\nsrc/a.py " in await call(GlobTool(), {"pattern": "**/*.py"}, ctx)
+    for mode in ("content", "files_with_matches", "count"):
+        found = await call(GrepTool(), {"pattern": "needle", "output_mode": mode}, ctx)
+        assert "src/a.py" in found and str(tmp_path) not in found

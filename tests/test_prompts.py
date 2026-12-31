@@ -12,6 +12,7 @@ PROMPT_VARIABLES = {
     "compaction": set(),
     "compaction_system": set(),
     "compaction_update": set(),
+    "compaction_inline": set(),
     "classifier": set(),
     "aside": set(),
     "next_prompt": set(),
@@ -181,3 +182,40 @@ def test_answers_lead_with_the_answer_and_dont_restate_what_the_user_knows():
     to the user who had named it, before getting to the use cases they asked for."""
     prompt = load_prompt("system", **{v: f"<{v}>" for v in PROMPT_VARIABLES["system"]})
     assert "lead with the answer" in prompt and "Don't restate what the user already knows" in prompt
+
+
+def test_scoped_prompt_keeps_only_applicable_tool_guidance(tmp_path):
+    """A Read/Edit session still has safety and recovery guidance."""
+    facts = {"model_name": "M", "model_id": "m", "provider": "P"}
+    full = build_system_prompt(tmp_path, tmp_path / "scratch", **facts)
+    restricted = build_system_prompt(tmp_path, tmp_path / "scratch", enabled_tools={"Read", "Edit"}, **facts)
+    for text in ("declared dependency install", "network_host", "Open with", "Bash", "WebSearch"):
+        assert text in full and text not in restricted
+    for text in ("Verify your work", "# Safety", "permission check", "<session-resumed>", "supported images"):
+        assert text in restricted
+    assert "<!--" not in full and "<!--" not in restricted
+
+
+def test_scoped_prompt_preserves_full_guidance_with_the_full_tool_set(tmp_path):
+    facts = {"model_name": "M", "model_id": "m", "provider": "P"}
+    tools = {"Read", "Edit", "Bash", "Grep", "Glob", "Open", "WebSearch", "WebFetch"}
+    assert build_system_prompt(
+        tmp_path, tmp_path / "scratch", enabled_tools=tools, **facts
+    ) == build_system_prompt(tmp_path, tmp_path / "scratch", **facts)
+    web_only = build_system_prompt(tmp_path, tmp_path / "scratch", enabled_tools={"WebFetch"}, **facts)
+    assert "look it up with WebFetch" in web_only and "WebSearch" not in web_only
+    search = build_system_prompt(tmp_path, tmp_path / "scratch", enabled_tools={"WebSearch"}, **facts)
+    assert "look it up with WebSearch" in search and "WebFetch" not in search
+    assert "Open with" not in web_only and "network_host" not in web_only
+
+
+def test_restricted_edit_guidance_preserves_runtime_dependencies_unless_required(tmp_path):
+    facts = {"model_name": "M", "model_id": "m", "provider": "P"}
+
+    def render(enabled_tools):
+        return build_system_prompt(tmp_path, tmp_path / "scratch", enabled_tools=enabled_tools, **facts)
+
+    guidance = "Introduce a runtime read only when the user explicitly"
+    assert guidance in render({"Read", "Edit"})
+    for capabilities in (None, {"Read"}, {"Read", "Edit", "Bash"}):
+        assert guidance not in render(capabilities)

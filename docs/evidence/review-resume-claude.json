@@ -1,0 +1,99 @@
+{
+  "source_sha256": "b551684b8a9533537ff93865a62096ada3156a1f5e1f6e21d14f2533461fbd84",
+  "model": "google/gemini-3.5-flash",
+  "route": "google-ai-studio",
+  "checks": {
+    "checkpoint_loaded_on_each_resume": true,
+    "final_worker_read_back_handoff": true,
+    "single_session": true,
+    "two_resumes": true,
+    "two_checkpoints": true,
+    "finished_normally": true,
+    "no_early_handoff": true,
+    "receipt_preserved": true,
+    "handoff_verified": true,
+    "source_files_unchanged": true,
+    "only_expected_files": true
+  },
+  "phases": [
+    {
+      "stage": 0,
+      "resumed": false,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 0,
+      "tools": [
+        [
+          "Read",
+          false
+        ],
+        [
+          "Read",
+          false
+        ],
+        [
+          "Write",
+          false
+        ]
+      ],
+      "handoff_tools": [],
+      "seconds": 13.797,
+      "input": 17474,
+      "output": 2031,
+      "cost": 0.04449,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 1,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Read",
+          false
+        ]
+      ],
+      "handoff_tools": [],
+      "seconds": 10.807,
+      "input": 9287,
+      "output": 1577,
+      "cost": 0.028123499999999996,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 2,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": false,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Read",
+          true
+        ],
+        [
+          "Write",
+          false
+        ],
+        [
+          "Read",
+          false
+        ]
+      ],
+      "handoff_tools": [
+        "Write",
+        "Read"
+      ],
+      "seconds": 8.982,
+      "input": 20571,
+      "output": 826,
+      "cost": 0.0382905,
+      "handoff_exists": true,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    }
+  ]
+}

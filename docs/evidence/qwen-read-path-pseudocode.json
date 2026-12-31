@@ -1,0 +1,79 @@
+{
+  "model": "qwen3.5:9b",
+  "digest": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "expected_runs": 4,
+  "runs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "right_answer": true,
+      "read_outcomes": [
+        false,
+        true
+      ],
+      "paths": [
+        "missing slash",
+        "correct relative"
+      ],
+      "finish": "stop",
+      "passed": true,
+      "hint_seen": false,
+      "real_model_requests": 2,
+      "provider_input": 4451
+    },
+    {
+      "pair": 1,
+      "variant": "hint",
+      "right_answer": true,
+      "read_outcomes": [
+        false,
+        true
+      ],
+      "paths": [
+        "missing slash",
+        "correct relative"
+      ],
+      "finish": "stop",
+      "passed": true,
+      "hint_seen": true,
+      "real_model_requests": 5,
+      "provider_input": 10869
+    },
+    {
+      "pair": 2,
+      "variant": "hint",
+      "right_answer": true,
+      "read_outcomes": [
+        false,
+        true
+      ],
+      "paths": [
+        "missing slash",
+        "correct relative"
+      ],
+      "finish": "stop",
+      "passed": true,
+      "hint_seen": true,
+      "real_model_requests": 5,
+      "provider_input": 10884
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "right_answer": true,
+      "read_outcomes": [
+        false,
+        true
+      ],
+      "paths": [
+        "missing slash",
+        "correct relative"
+      ],
+      "finish": "stop",
+      "passed": true,
+      "hint_seen": false,
+      "real_model_requests": 2,
+      "provider_input": 4459
+    }
+  ]
+}

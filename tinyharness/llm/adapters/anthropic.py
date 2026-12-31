@@ -18,7 +18,8 @@
   seen live, a 25,000-character Write arrived after 87 seconds of silence, which looked
   stuck. A reply cut off mid-call can then carry incomplete input; the loop never runs a
   call from a reply cut off at the output limit, and bad JSON comes back as a tool error.
-- Caching: the top-level `cache_control` lets the API place the breakpoint itself.
+- Caching: the top-level `cache_control` lets the API place a breakpoint at the end of the
+  conversation; the system prompt has its own.
 """
 
 from __future__ import annotations
@@ -36,10 +37,20 @@ WEB_SEARCH_TOOL = "web_search_20250305"  # runs on Anthropic's side; results com
 DEFAULT_MAX_TOKENS = 16_000  # used only when the model list hasn't told us the model's limit
 
 
+CACHE = {"type": "ephemeral"}
+
+
 class AnthropicAdapter(Adapter):
     name = "anthropic"
     request_path = "/messages"
-    optional = ("thinking.display", "thinking.block_binding", "tools[].eager_input_streaming")
+    optional = (
+        "thinking.display",
+        "thinking.block_binding",
+        "tools[].eager_input_streaming",
+        "cache_control",
+        "system[].cache_control",
+        "output_config.effort",
+    )
 
     def headers(self, api_key: str) -> dict[str, str]:
         return {"x-api-key": api_key, "anthropic-version": API_VERSION, "anthropic-beta": BETAS}
@@ -51,10 +62,18 @@ class AnthropicAdapter(Adapter):
             "max_tokens": request.max_tokens or info.max_output or DEFAULT_MAX_TOKENS,
             "messages": _messages(request),
             "stream": True,
-            "cache_control": {"type": "ephemeral"},
         }
         if request.system:
             payload["system"] = request.system
+        if self.provider.prompt_caching != "off":
+            payload["cache_control"] = dict(CACHE)
+            # The automatic breakpoint sits at the conversation's end, where no other
+            # conversation matches it. These let teammates and new sessions read the prompt.
+            payload["system"] = [
+                {"type": "text", "text": part, "cache_control": dict(CACHE)} for part in request.system_parts
+            ]
+            if not payload["system"]:
+                del payload["system"]
         if request.tools:
             payload["tools"] = [
                 {

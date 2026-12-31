@@ -60,6 +60,10 @@ class Provider(BaseModel):
     # request: for a gateway of your own that admits, queues or bills per session and agent
     # (tinyharness/llm/identity.py). Off: no provider gets them unless you ask.
     send_ids: bool = False
+    # Marking what to cache (Anthropic's `cache_control` breakpoints; OpenAI, DeepSeek, vLLM and
+    # others cache a repeated prefix unasked). "on": always; "off": never; "auto": always on the
+    # Anthropic API, and on a chat gateway once its replies show it has such a cache behind it.
+    prompt_caching: Literal["auto", "on", "off"] = "auto"
     # Anthropic API only: ask for `thinking.block_binding` so signed thinking blocks that no
     # longer match the history are dropped, not rejected. Anthropic accepts it; some
     # compatible gateways reject it.

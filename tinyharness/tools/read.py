@@ -52,13 +52,27 @@ def load_image(path: Path) -> Image:
 
 
 MAX_BYTES = 50_000  # per Read (~12k tokens): more is shown as pages, with the offset to continue
-MAX_LINE_CHARS = 2_000  # a minified line is cut, so one line can't fill the page
+# A minified line is cut, so that one line can't fill the page. A paragraph is one line too in
+# most Markdown: cut at 2,000 characters, prose couldn't be read at all (seen live: an agent
+# read the same reports over and over, trying to get at the middle of each).
+MAX_LINE_CHARS = 10_000
 
 
 class ReadInput(ToolInput):
     path: str = Field(description="Absolute path, or relative to the working directory")
     offset: int = Field(default=0, ge=0, description="0-indexed line to start at")
     limit: int = Field(default=2000, gt=0, description="Maximum number of lines to return")
+
+
+def _relative_path_hint(path_arg: str, root: Path) -> str | None:
+    """Recognize a workspace absolute path with the leading slash dropped."""
+    supplied = Path(path_arg)
+    if root.anchor != "/" or len(root.parts) <= 1 or supplied.is_absolute() or ".." in supplied.parts:
+        return None
+    prefix = root.parts[1:]
+    if supplied.parts[: len(prefix)] == prefix and len(supplied.parts) > len(prefix):
+        return Path(*supplied.parts[len(prefix) :]).as_posix()
+    return None
 
 
 def resolve_readable(args: ToolInput, path_arg: str, ctx: ToolContext) -> Path:
@@ -73,6 +87,11 @@ def resolve_readable(args: ToolInput, path_arg: str, ctx: ToolContext) -> Path:
             "Set TINYHARNESS_ALLOW_SECRET_READS=1 if you really mean it."
         )
     if not path.exists():
+        # Only suggest a fresh call. Looking up the alternative here would skip its permission check.
+        if hint := _relative_path_hint(path_arg, ctx.workspace.root):
+            raise ToolError(
+                f"file not found: workspace path may be missing its leading slash. Use the relative path {hint!r}."
+            )
         raise ToolError(f"file not found: {path}")
     if not path.is_file():
         raise ToolError(f"not a file: {path}")
@@ -160,7 +179,7 @@ class ReadTool(Tool[ReadInput]):
         size = 0
         for i, line in enumerate(lines[args.offset : args.offset + args.limit], start=args.offset + 1):
             if len(line) > MAX_LINE_CHARS:
-                line = f"{line[:MAX_LINE_CHARS]}… [line cut: {len(line) - MAX_LINE_CHARS} more chars]"
+                line = f"{line[:MAX_LINE_CHARS]}… [line cut: {len(line) - MAX_LINE_CHARS:,} more characters. To see them: Bash, sed -n '{i}p' FILE | cut -c {MAX_LINE_CHARS + 1}-]"
             entry = f"{i:>6}\t{line}"
             entry_bytes = len(entry.encode())
             if page and size + entry_bytes > MAX_BYTES:

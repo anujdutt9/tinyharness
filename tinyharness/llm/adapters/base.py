@@ -25,6 +25,11 @@ class StreamParser(ABC):
     @abstractmethod
     def feed(self, event: dict[str, Any]) -> list[StreamChunk]: ...
 
+    def outcome(self, event: dict[str, Any]) -> str | None:
+        """The finish reason in an event that `feed` could not read, where an API sends it along
+        with content: how a reply ended matters even when a piece of it is lost."""
+        return None
+
     def state(self) -> Any:
         """Data the provider needs back on the next request (e.g. signed reasoning), or None."""
         return None
@@ -38,6 +43,10 @@ class Adapter(ABC):
     # gateway refuses one (an error that names it), LLMClient sends the request again without
     # it for the rest of the session.
     optional: ClassVar[tuple[str, ...]] = ()
+    # Newer names for a field: a server that refuses the first and names the second gets that.
+    renamed: ClassVar[dict[str, str]] = {}
+    # Refusals that don't name the field, as a pattern for each optional path.
+    refusals: ClassVar[dict[str, str]] = {}
 
     def __init__(self, provider: Provider) -> None:
         self.provider = provider
@@ -76,7 +85,14 @@ class Adapter(ABC):
                     context=_first_int(
                         item,
                         top,
-                        keys=("context_length", "context_window", "max_context_length", "max_model_len"),
+                        item.get("meta") or {},  # llama.cpp; its n_ctx_train is not what it serves
+                        keys=(
+                            "context_length",
+                            "context_window",
+                            "max_context_length",
+                            "max_model_len",
+                            "n_ctx",
+                        ),
                     ),
                     max_output=_first_int(item, top, keys=("max_output_tokens", "max_completion_tokens")),
                     # OpenRouter lists the parameters each model takes; "reasoning" there means
@@ -107,6 +123,16 @@ def parse_arguments(arguments: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         return {}
     return value if isinstance(value, dict) else {}
+
+
+def json_arguments(arguments: str) -> str:
+    """A past call's arguments for APIs that take them as JSON text: as they are, or `{}` when
+    they never were a JSON object (the call was answered with an error, which says so). A
+    server that parses them, as chat templates do, refuses the whole conversation otherwise."""
+    try:
+        return arguments if isinstance(json.loads(arguments), dict) else "{}"
+    except json.JSONDecodeError:
+        return "{}"
 
 
 def tool_names(request: Request) -> dict[str, str]:

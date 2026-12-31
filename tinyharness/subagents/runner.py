@@ -187,8 +187,10 @@ async def run_subagent(
             gate=gate,
             compactor=Compactor(
                 llm,
-                context_window=_context_window(llm, model),
-                max_output=_max_output(llm, model),
+                # Asked each time: the model list may not be loaded yet, and an error can
+                # say the real window later.
+                context_window=lambda: _context_window(llm, model),
+                max_output=lambda: _max_output(llm, model),
                 counter=lambda: model_counter(_tokenizer(llm, model)),
                 reserved=ctx.config.compaction_reserved,
                 preserve_recent_tokens=ctx.config.compaction_preserve_recent_tokens,

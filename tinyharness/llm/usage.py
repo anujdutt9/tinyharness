@@ -69,10 +69,19 @@ class Price:
     input: float
     output: float
     cached: float | None = None  # None: same as input
+    cache_write: float | None = None  # what writing to the cache costs; None: same as input
 
     def cost(self, usage: Usage) -> float:
         cached = self.input if self.cached is None else self.cached
-        return (usage.input * self.input + usage.cached * cached + usage.output * self.output) / 1e6
+        written = min(usage.cache_write, usage.input)  # counted in `input` too
+        extra = written * ((self.input if self.cache_write is None else self.cache_write) - self.input)
+        return (usage.input * self.input + extra + usage.cached * cached + usage.output * self.output) / 1e6
+
+
+def counts_cache_writes(event: dict[str, Any]) -> bool:
+    """Whether a reply's usage has Anthropic's cache counts, zero or not. On a chat gateway
+    (LiteLLM and the like) that says the model behind it caches only what is marked."""
+    return "cache_creation_input_tokens" in (_find(event) or {})
 
 
 def read_usage(event: dict[str, Any], so_far: Usage | None) -> Usage | None:
@@ -83,7 +92,9 @@ def read_usage(event: dict[str, Any], so_far: Usage | None) -> Usage | None:
     usage = so_far or Usage(reported=frozenset())
     reported = set(usage.reported)
     details_in = raw.get("input_tokens_details") or raw.get("prompt_tokens_details") or {}
-    cache_read = _int(raw, "cache_read_input_tokens", "cached_tokens", "total_cached_tokens")
+    cache_read = _int(
+        raw, "cache_read_input_tokens", "cached_tokens", "total_cached_tokens", "prompt_cache_hit_tokens"
+    )
     if cache_read is None:
         cache_read = _int(details_in, "cached_tokens")
     details_out = raw.get("output_tokens_details") or raw.get("completion_tokens_details") or {}
@@ -101,8 +112,11 @@ def read_usage(event: dict[str, Any], so_far: Usage | None) -> Usage | None:
         reported.add("reasoning")
     total_in = _int(raw, "input_tokens", "prompt_tokens", "total_input_tokens")
     out = _int(raw, "output_tokens", "completion_tokens", "total_output_tokens")
-    if "cache_read_input_tokens" in raw or "cache_creation_input_tokens" in raw:
-        # Anthropic: input_tokens excludes the cache; everyone else's includes it.
+    if "prompt_tokens" not in raw and (
+        "cache_read_input_tokens" in raw or "cache_creation_input_tokens" in raw
+    ):
+        # Anthropic: input_tokens excludes the cache; everyone else's includes it (also LiteLLM's
+        # prompt_tokens, though it passes Anthropic's cache counts along).
         if total_in is not None:
             usage.input = total_in + (cache_write or 0)
             reported.add("input")
@@ -147,12 +161,19 @@ def price_from_listing(pricing: dict[str, Any]) -> Price | None:
         per_token_out = float(pricing["completion"])
     except (KeyError, TypeError, ValueError):
         return None
-    cached = pricing.get("input_cache_read")
-    try:
-        cached_per_m = float(cached) * 1e6 if cached not in (None, "") else None
-    except (TypeError, ValueError):
-        cached_per_m = None
-    return Price(per_token_in * 1e6, per_token_out * 1e6, cached_per_m)
+
+    def per_million(key: str) -> float | None:
+        try:
+            return float(pricing[key]) * 1e6
+        except (KeyError, TypeError, ValueError):
+            return None
+
+    return Price(
+        per_token_in * 1e6,
+        per_token_out * 1e6,
+        per_million("input_cache_read"),
+        per_million("input_cache_write"),
+    )
 
 
 class UsageMeter:

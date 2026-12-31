@@ -20,6 +20,7 @@ THINKING_LEVELS = {"low": "low", "medium": "medium", "high": "high", "max": "hig
 class GeminiAdapter(Adapter):
     name = "gemini"
     request_path = "/interactions"
+    optional = ("generation_config.thinking_level", "generation_config.max_output_tokens")
 
     def headers(self, api_key: str) -> dict[str, str]:
         return {"x-goog-api-key": api_key}

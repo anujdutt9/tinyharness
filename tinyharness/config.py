@@ -201,6 +201,7 @@ class Config(BaseModel):
     # the reply; some small and self-hosted models do much better), or "auto": the first time
     # a model is used, one small request finds out, and the answer is cached per model.
     tool_calls: Literal["auto", "native", "text"] = "auto"
+    scope_system_prompt: bool = False
 
     # --- context management ---
     context_window_tokens: int | None = None  # None = what the provider reports for the model

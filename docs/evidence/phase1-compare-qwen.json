@@ -1,0 +1,756 @@
+{
+  "suite": "phase1-compare-v1",
+  "models": {
+    "qwen3.5:9b": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911"
+  },
+  "harnesses": {
+    "tinyharness": "d096f50681946ade97f9a44510f5e07ae68b1d0acc2065769dae5563604b6148",
+    "pi": "1.12.0",
+    "opencode": "1.19.6",
+    "dsh": "0.4.0-rc.2"
+  },
+  "tasks": [
+    "lookup",
+    "recover",
+    "edit"
+  ],
+  "repeats": 1,
+  "seed": 42,
+  "ollama": "0.40.26",
+  "max_calls": 10,
+  "max_tokens": 1024,
+  "temperature": 0,
+  "think": false,
+  "timeout": 180,
+  "expected_runs": 12,
+  "runs": [
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 100.363,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            3154,
+            122
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3292,
+            69
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3468,
+            7
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9914,
+        198
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 10.729,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1250,
+            74
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1399,
+            44
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1467,
+            40
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4116,
+        158
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 54.621,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            171,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "status": 200,
+          "usage": [
+            1498,
+            70
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1639,
+            42
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1787,
+            38
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5095,
+        1174
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": false
+      },
+      "error": null,
+      "seconds": 26.897,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2241,
+            125
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2476,
+            55
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2639,
+            45
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2710,
+            39
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        10379,
+        321
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 13.129,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1248,
+            70
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1349,
+            93
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1467,
+            25
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4064,
+        188
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 46.359,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            171,
+            1024
+          ],
+          "tools": []
+        },
+        {
+          "status": 200,
+          "usage": [
+            1491,
+            66
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1670,
+            104
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1842,
+            22
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        5174,
+        1216
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 19.234,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2247,
+            74
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2361,
+            102
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2573,
+            19
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        7494,
+        252
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 81.202,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            3155,
+            115
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3343,
+            131
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3469,
+            3
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        9967,
+        249
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "dsh",
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 41.577,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            163,
+            880
+          ],
+          "tools": []
+        },
+        {
+          "status": 200,
+          "usage": [
+            1488,
+            55
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1656,
+            51
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        3307,
+        986
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "tinyharness",
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 15.766,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            313,
+            57
+          ],
+          "tools": [
+            "get_time"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2232,
+            61
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            2328,
+            51
+          ],
+          "tools": [
+            "Read",
+            "Edit"
+          ]
+        }
+      ],
+      "tokens": [
+        4873,
+        169
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "opencode",
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 72.407,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            3146,
+            105
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            3331,
+            6
+          ],
+          "tools": [
+            "edit",
+            "read"
+          ]
+        }
+      ],
+      "tokens": [
+        6477,
+        111
+      ]
+    },
+    {
+      "repeat": 1,
+      "harness": "pi",
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 9.284,
+      "calls": [
+        {
+          "status": 200,
+          "usage": [
+            1241,
+            60
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        },
+        {
+          "status": 200,
+          "usage": [
+            1330,
+            56
+          ],
+          "tools": [
+            "read",
+            "edit"
+          ]
+        }
+      ],
+      "tokens": [
+        2571,
+        116
+      ]
+    }
+  ],
+  "fixture_sha256": "2495b751f801cdbdac8559d1c4170fe098d5dbbb9181b4b2e675c031733eb2fc",
+  "summary": [
+    {
+      "model": "qwen3.5:9b",
+      "harness": "dsh",
+      "attempts": 3,
+      "passed": 3,
+      "errors": 0,
+      "median_seconds": 46.359,
+      "calls": 11,
+      "usage_complete": 3,
+      "tokens": [
+        13576,
+        3376
+      ]
+    },
+    {
+      "model": "qwen3.5:9b",
+      "harness": "opencode",
+      "attempts": 3,
+      "passed": 3,
+      "errors": 0,
+      "median_seconds": 81.202,
+      "calls": 8,
+      "usage_complete": 3,
+      "tokens": [
+        26358,
+        558
+      ]
+    },
+    {
+      "model": "qwen3.5:9b",
+      "harness": "pi",
+      "attempts": 3,
+      "passed": 3,
+      "errors": 0,
+      "median_seconds": 10.729,
+      "calls": 8,
+      "usage_complete": 3,
+      "tokens": [
+        10751,
+        462
+      ]
+    },
+    {
+      "model": "qwen3.5:9b",
+      "harness": "tinyharness",
+      "attempts": 3,
+      "passed": 2,
+      "errors": 0,
+      "median_seconds": 19.234,
+      "calls": 12,
+      "usage_complete": 3,
+      "tokens": [
+        22746,
+        742
+      ]
+    }
+  ]
+}

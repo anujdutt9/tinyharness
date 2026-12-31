@@ -1,0 +1,129 @@
+[
+  {
+    "scenario": "short",
+    "model": "openrouter:openai/gpt-6-luna",
+    "baseline_failures": [
+      "test_restart_skips_already_processed_event"
+    ],
+    "final_exit": 0,
+    "verified_files": true,
+    "sigkill": true,
+    "recovery": "applied",
+    "compactions": 0,
+    "dispatched_edits": [
+      "cursor.py"
+    ],
+    "applied_edits": [
+      "cursor.py"
+    ],
+    "seconds": 8.45,
+    "model_attempts": 6,
+    "attempts_with_token_counts": 6,
+    "input_tokens": 10675,
+    "output_tokens": 185
+  },
+  {
+    "scenario": "short",
+    "model": "openrouter:openai/gpt-6-luna",
+    "baseline_failures": [
+      "test_restart_skips_already_processed_event"
+    ],
+    "final_exit": 0,
+    "verified_files": true,
+    "sigkill": false,
+    "recovery": null,
+    "compactions": 0,
+    "dispatched_edits": [
+      "cursor.py"
+    ],
+    "applied_edits": [
+      "cursor.py"
+    ],
+    "seconds": 4.58,
+    "model_attempts": 5,
+    "attempts_with_token_counts": 5,
+    "input_tokens": 8365,
+    "output_tokens": 173
+  },
+  {
+    "scenario": "long",
+    "model": "openrouter:openai/gpt-6-luna",
+    "baseline_failures": [
+      "test_restart_skips_already_processed_event",
+      "test_failed_sync_turns_ci_red",
+      "test_rate_limited_without_retry_after"
+    ],
+    "final_exit": 0,
+    "verified_files": true,
+    "sigkill": true,
+    "recovery": "applied",
+    "compactions": 1,
+    "dispatched_edits": [
+      "cursor.py",
+      "retry.py",
+      "sync_cli.py"
+    ],
+    "applied_edits": [
+      "cursor.py",
+      "retry.py",
+      "sync_cli.py"
+    ],
+    "seconds": 25.07,
+    "model_attempts": 17,
+    "attempts_with_token_counts": 17,
+    "input_tokens": 53659,
+    "output_tokens": 1429
+  },
+  {
+    "scenario": "long",
+    "model": "openrouter:openai/gpt-6-luna",
+    "baseline_failures": [
+      "test_restart_skips_already_processed_event",
+      "test_failed_sync_turns_ci_red",
+      "test_rate_limited_without_retry_after"
+    ],
+    "final_exit": 0,
+    "verified_files": true,
+    "sigkill": false,
+    "recovery": null,
+    "compactions": 1,
+    "dispatched_edits": [
+      "cursor.py",
+      "retry.py",
+      "sync_cli.py"
+    ],
+    "applied_edits": [
+      "cursor.py",
+      "retry.py",
+      "sync_cli.py"
+    ],
+    "seconds": 29.44,
+    "model_attempts": 16,
+    "attempts_with_token_counts": 16,
+    "input_tokens": 50919,
+    "output_tokens": 1543
+  },
+  {
+    "scenario": "short",
+    "model": "ollama:qwen3.5:9b",
+    "baseline_failures": [
+      "test_restart_skips_already_processed_event"
+    ],
+    "final_exit": 0,
+    "verified_files": true,
+    "sigkill": true,
+    "recovery": "applied",
+    "compactions": 0,
+    "dispatched_edits": [
+      "cursor.py"
+    ],
+    "applied_edits": [
+      "cursor.py"
+    ],
+    "seconds": 177.44,
+    "model_attempts": 6,
+    "attempts_with_token_counts": 6,
+    "input_tokens": 13573,
+    "output_tokens": 540
+  }
+]

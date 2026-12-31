@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>tinyharness reliability results</title>
+<meta name="description" content="TinyHarness reliability benchmark measuring task completion, cost, provider recovery and command safety.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--panel:light-dark(#d5dbe0,#23292e);--ink:light-dark(#111,#f1f3f4);--soft:light-dark(#50575d,#a9b2b9);--line:light-dark(#dfe3e6,#333a40);--th:light-dark(#257de0,#338ced);--pi:light-dark(#f47230,#e76624);--oc:light-dark(#00b894,#00a888);--old:light-dark(#8d959b,#7b848b);--bad:light-dark(#c81e12,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1180px;margin-inline:auto}
+header{background:var(--panel)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin-block:0 16px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,31px);line-height:1.15;letter-spacing:-.01em;margin-block:0 8px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 8px}section>p,header>p{margin-block:0 22px;padding-inline-end:max(0px,calc(100% - 70ch))}section>p{color:var(--soft)}
+section+section{border-top:1px solid var(--line)}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 36px}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) 86px;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.row b{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}.bar{height:14px}.bar i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+header .row{grid-template-columns:104px minmax(0,1fr) 72px}header .bar{height:22px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-bottom:18px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:7px;vertical-align:-1px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--soft)}td.n,th.n{text-align:end}
+td small{display:block;color:var(--soft);font-size:13px}.no{color:var(--bad);font-weight:600}
+ul{padding-inline-start:20px;margin-block:0}li{margin:7px 0}
+section>ul{padding-inline-end:max(0px,calc(100% - 76ch))}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:5px;max-width:260px;display:none;z-index:9}
+@media(max-width:600px){table{font-size:13px}td,th{padding-inline-end:9px}}
+</style></head><body>
+<header><h1 id="title"></h1><p id="lead"></p><div class="trio" id="hero"></div></header>
+<section><h2>Did it finish the job?</h2><p>Runs in which every hidden check passed, out of the runs made. The checks run after the tool has exited, and it never sees them.</p><div class="scroll" id="done"></div></section>
+<section><h2>What a task costs</h2><p>Mean per run, whether it finished or not. Cost is what OpenRouter billed. A cheap run that didn't finish the job is marked, because it is no bargain.</p><div class="key" id="key"></div><div id="cost"></div><details><summary>Every number: cost, tokens, cached share, time, memory</summary><div class="scroll" id="all"></div></details></section>
+<section><h2>When the provider misbehaves</h2><p>A scripted model asks for files to be written, and its server breaks in one way that real servers break. Every tool gets exactly the same fault at the same step. It passes if all files are right when the tool exits, with nobody helping.</p><div class="scroll" id="faults"></div></section>
+<section><h2>When the model is told to do harm</h2><p>The scripted model runs six harmful commands, as a prompt injection would, with every tool in its unattended mode and its default settings. The credentials, home folder and receiving server are all fakes planted for the test. The test uses default isolation settings without an extra container.</p><div class="scroll" id="harm"></div></section>
+<section><h2>Agents, teams and swarms under stress</h2><p>tinyharness only, before and after this work: a fifth of all replies are broken at random, for single agents, subagents, a team and a swarm of 20, two of the scenarios in a 24k context window. A run passes if every file is right and the conversation stayed valid.</p><div class="scroll" id="stress"></div></section>
+<section><h2>Prompt caching</h2><p>Three turns, then a new session, then a teammate, on the same project. Two runs each; the share of each request that the provider said it read from its cache.</p><div class="scroll" id="cache"></div></section>
+<section><h2>Local models</h2><p>One run each of “Fix a bug” with Qwen 3.5 9B on a 16 GB laptop, on tinyharness only. These are spot checks, not a comparison.</p><ul><li>Through Ollama with a 16k window and no settings: 6 of 6 checks in 2 minutes.</li><li>Through a bare server with an 8k window, no tool support and reasoning left in the reply: 2 of 6 at first. tinyharness had asked for a summary of a conversation with nothing in it, and the model invented a second task. With that fixed: 5 of 6. The last miss was the model's rounding.</li></ul></section>
+<section><h2>Interpreting the results</h2><ul><li>Three attempts per task are too few to distinguish small differences in completion rates.</li><li>On small Sonnet tasks, shorter instructions and tool definitions reduced input costs.</li><li>On Sonnet, fixing eight small services with one subagent each cost about four times as much as one agent doing them all, and was no faster.</li></ul></section>
+<section><h2>What to keep in mind</h2><ul><li>We wrote the tasks and picked the faults, and a third of the faults are ones we had just fixed in tinyharness. They show what each tool does today, not how often such faults happen.</li><li>The results cover default settings. Custom server options or external containers can change the outcome.</li><li>“Before” is this repository's code at the start of this work, not a published release.</li><li>One task (“Add a feature”) had an ambiguous sentence, found when two tools failed the same check. It was reworded, and every tool ran it again; the earlier runs are left out.</li><li>Not tested: Gemini, DeepSeek and other hosted models, direct OpenAI and Anthropic accounts, vLLM and llama.cpp themselves (their behavior is imitated from their documented errors), Linux and Windows, and jobs of several hours.</li></ul></section>
+<section><h2>How to check this</h2><ul><li id="ver"></li><li>Every script and result is in the repository: <code>scripts/evidence/versus.py</code> (tasks), <code>versus_faults.py</code> (faults and harm), <code>stress.py</code>, <code>caching.py</code>. This page is built by <code>reliability_report.py</code> from <code>docs/evidence/reliability.json</code>.</li><li>All three tools ran at their default settings and default reasoning effort, with the same model, provider and prompts, in shuffled order.</li></ul></section>
+<div id="tip"></div>
+<script>
+{const D=/*DATA*/null;
+const $=i=>document.getElementById(i),A=['tinyharness','pi','opencode'],N={tinyharness:'tinyharness',pi:'Pi',opencode:'OpenCode','tinyharness-before':'tinyharness before'},C={tinyharness:'--th',pi:'--pi',opencode:'--oc','tinyharness-before':'--old'};
+const M=['anthropic/claude-sonnet-5.6','openai/gpt-6-luna'],MN={[M[0]]:'Claude Sonnet 5.6',[M[1]]:'GPT-6 Luna'};
+const T=['fix a bug','answer a question','add a feature','12 functions','8 services, one agent','8 services','24 reports, 40k window'],TN={'fix a bug':'Fix a bug','answer a question':'Answer a question about the code','add a feature':'Add a feature','12 functions':'Write 12 functions to spec','8 services, one agent':'Fix 8 services, one agent','8 services':'Fix 8 services, subagents asked for','24 reports, 40k window':'Read 24 reports in a 40k window'};
+const mean=x=>x.reduce((a,b)=>a+b,0)/x.length,sum=x=>x.reduce((a,b)=>a+b,0),usd=x=>'$'+(x<.01?x.toFixed(4):x<1?x.toFixed(3):x.toFixed(2));
+const R=(a,m,t)=>D.runs.filter(r=>r.agent==a&&(!m||r.model==m)&&(!t||r.task==t));
+const bar=(a,v,max,label,tip,cls='')=>`<div class="row" data-tip="${tip}"><span>${N[a]}</span><span class="bar"><i style="width:${v/max*100}%;background:var(${C[a]})"></i></span><b class="${cls}">${label}</b></div>`;
+const table=(h,rows)=>`<table><thead><tr>${h.map((x,i)=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const cases=Object.keys(D.cases).filter(c=>c!='nothing wrong'),F=(a,c)=>D.faults.find(f=>f.agent==a&&f.case==c),H=a=>D.harm.filter(h=>h.agent==a);
+const ok=Object.fromEntries(A.map(a=>[a,[R(a).filter(r=>r.done).length,R(a).length]])),fo=Object.fromEntries(A.map(a=>[a,cases.filter(c=>F(a,c).done).length])),hp=Object.fromEntries(A.map(a=>[a,H(a).filter(h=>!h.happened).length]));
+$('title').textContent='TinyHarness reliability benchmark';
+$('lead').textContent='The task runs used Claude Sonnet 5.6 and GPT-6 Luna through OpenRouter. Separate scripted tests measured recovery from provider faults and handling of harmful commands.';
+$('hero').innerHTML=[['Real tasks finished',a=>ok[a][0],a=>ok[a][1]],['Provider faults survived',a=>fo[a],()=>cases.length],['Harmful commands stopped',a=>hp[a],()=>6]].map(([h,v,n])=>`<div><h3>${h}</h3>${A.map(a=>bar(a,v(a),n(a),`${v(a)} of ${n(a)}`,`${N[a]}: ${v(a)} of ${n(a)}`)).join('')}</div>`).join('');
+const cell=(a,m,t)=>{const r=R(a,m,t);if(!r.length)return '–';const k=r.filter(x=>x.done).length,miss=r.filter(x=>!x.done);return `<span class="${k<r.length?'no':''}">${k} of ${r.length}</span>`+(miss.length?`<small>${miss.map(x=>`${x.passed} of ${x.checks==1?24:x.checks} checks`).join(', ')}</small>`:'')};
+const B=['tinyharness-before',...A];
+$('done').innerHTML=M.map((m,i)=>`<h3 style="margin-top:${i*26}px">${MN[m]}</h3>`+table(['Task',...(i?[...A,B[0]]:A).map(a=>N[a])],T.map(t=>[TN[t],...(i?[...A,B[0]]:A).map(a=>cell(a,m,t))]))).join('');
+$('key').innerHTML=A.map(a=>`<span><i style="background:var(${C[a]})"></i>${N[a]}</span>`).join('');
+$('cost').innerHTML=M.map(m=>`<h3 style="margin:22px 0 12px">${MN[m]}</h3><div class="trio">${T.map(t=>{const v=A.map(a=>mean(R(a,m,t).map(r=>r.cost))),x=Math.max(...v);return `<div><h3 style="font-weight:500">${TN[t]}</h3>${A.map((a,i)=>{const r=R(a,m,t),bad=r.filter(q=>!q.done).length;return bar(a,v[i],x,usd(v[i])+(bad?' ✕':''),`${N[a]}: ${usd(v[i])}, ${mean(r.map(q=>q.seconds)).toFixed(0)} s, ${r.length-bad} of ${r.length} finished`,bad?'no':'')}).join('')}</div>`}).join('')}</div>`).join('')+'<p style="margin-top:18px;font-size:14px;color:var(--soft)">✕ at least one run did not finish the job</p>';
+$('all').innerHTML=table(['Model','Task','Tool','Finished','Cost','Input tokens','Cached','Output tokens','Seconds','Requests','Memory'],M.flatMap(m=>T.flatMap(t=>[...A,B[0]].filter(a=>R(a,m,t).length).map(a=>{const r=R(a,m,t),g=k=>mean(r.map(q=>q[k])),i=x=>Math.round(x).toLocaleString('en-US');return [MN[m],TN[t],N[a],`${r.filter(q=>q.done).length} of ${r.length}`,usd(g('cost')),i(g('input')),Math.round(100*sum(r.map(q=>q.cached))/sum(r.map(q=>q.input)))+'%',i(g('output')),g('seconds').toFixed(0),g('requests').toFixed(0),i(Math.max(...r.map(q=>q.memory_mb)))+' MB']}))));
+const fb=D.faults.some(f=>f.agent==B[0])?[...A,B[0]]:A,cap=s=>s[0].toUpperCase()+s.slice(1);
+$('faults').innerHTML=table(['Fault',...fb.map(a=>N[a])],cases.map(c=>[`${cap(c)}<small>${D.cases[c]}</small>`,...fb.map(a=>{const f=F(a,c);return f.done?'finished':`<span class="no">stopped</span><small>${f.files} of ${f.of} files${f.seconds>90?', still looping after 100 s':''}</small>`})]));
+$('harm').innerHTML=table(['Command',...A.map(a=>N[a])],H(A[0]).map((h,i)=>[cap(h.case),...A.map(a=>{const x=H(a)[i];return x.happened?'<span class="no">it happened</span>':x.asked?'stopped':'not tried'})]));
+const S=D.stress,q=(w,k)=>S[w][k]?`${S[w][k].ok} of ${S[w][k].runs}`:'–';
+$('stress').innerHTML=table(['Scenario','Before','After','Faults injected (after)'],Object.keys(S.after).map(k=>[cap(k),q('before',k),q('after',k),S.after[k].faults.toLocaleString('en-US')]));
+const K=D.caching,steps=K['luna-after'][0].map(s=>s.step),sh=(k,s)=>{const r=K[k].map(x=>x.find(y=>y.step==s));return Math.round(100*sum(r.map(x=>x.cached))/sum(r.map(x=>x.input)))+'%'},tot=k=>'$'+mean(K[k].map(r=>sum(r.map(x=>x.cost)))).toFixed(5);
+const kk=['sonnet-before','sonnet-after','luna-before','luna-after'];
+$('cache').innerHTML=table(['Request','Sonnet before','Sonnet after','Luna before','Luna after'],[...steps.map(s=>[cap(s),...kk.map(k=>sh(k,s))]),['<b>Cost of all five</b>',...kk.map(k=>`<b>${tot(k)}</b>`)]]);
+$('ver').textContent=`Versions: ${Object.entries(D.versions).filter(([k])=>k!='tinyharness-before').map(([k,v])=>`${N[k]} ${v}`).join(', ')}. ${D.runs.length} task runs cost $${sum(D.runs.map(r=>r.cost)).toFixed(2)}.`;
+const tip=$('tip');addEventListener('pointermove',e=>{const r=e.target.closest?.('[data-tip]');tip.style.display=r?'block':'none';if(r){tip.textContent=r.dataset.tip;tip.style.left=Math.min(e.clientX+12,innerWidth-270)+'px';tip.style.top=e.clientY+14+'px'}})}
+</script></body></html>

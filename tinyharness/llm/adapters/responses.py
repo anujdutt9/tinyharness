@@ -9,16 +9,26 @@ is how reasoning carries across tool calls.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, ClassVar
 
 from tinyharness.agent.history import Image, ToolCall
-from tinyharness.llm.adapters.base import Adapter, StreamParser
+from tinyharness.llm.adapters.base import Adapter, StreamParser, json_arguments
 from tinyharness.llm.types import LLMError, Request, StreamChunk
 
 
 class ResponsesAdapter(Adapter):
     name = "responses"
     request_path = "/responses"
+    optional = (
+        "include",
+        "prompt_cache_key",
+        "input[].content[].prompt_cache_breakpoint",
+        "max_output_tokens",
+        "reasoning.summary",
+        "reasoning.effort",
+    )
+    # A model without reasoning can refuse the encrypted copy of it by its content, not the field.
+    refusals: ClassVar = {"include": r"encrypted content is not supported"}
 
     def payload(self, request: Request) -> dict[str, Any]:
         items: list[dict[str, Any]] = []
@@ -55,8 +65,19 @@ class ResponsesAdapter(Adapter):
             "store": False,
             "include": ["reasoning.encrypted_content"],
         }
-        if request.system:
-            payload["instructions"] = request.system
+        if self.provider.request_profile == "chatgpt_plan":
+            payload["instructions"] = request.system  # required there
+        else:
+            # First in the input, not in `instructions`: OpenAI's newer models never cache
+            # those, so every step paid for the whole system prompt and tools again.
+            if request.system:
+                blocks: list[dict[str, Any]] = [
+                    {"type": "input_text", "text": part} for part in request.system_parts
+                ]
+                if self.provider.prompt_caching != "off":  # where another session's prompt still matches
+                    blocks = [{**b, "prompt_cache_breakpoint": {"mode": "explicit"}} for b in blocks]
+                items.insert(0, {"role": "system", "content": blocks})
+            payload["prompt_cache_key"] = request.cache_key
         if request.tools:
             functions = [
                 {
@@ -173,7 +194,7 @@ def _call(call: ToolCall) -> dict[str, Any]:
         "type": "function_call",
         "call_id": call.id,
         "name": call.name,
-        "arguments": call.arguments or "{}",
+        "arguments": json_arguments(call.arguments),
     }
 
 

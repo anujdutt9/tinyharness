@@ -1235,11 +1235,15 @@ async def test_a_reply_cut_off_by_a_dropped_connection_is_asked_for_again(tmp_pa
     assert [m.content for m in history.messages if m.role == "assistant"] == ["All done."]
 
 
-async def test_a_second_dropped_reply_in_a_turn_ends_it(tmp_path):
+async def test_a_provider_that_keeps_dropping_replies_ends_the_turn(tmp_path, monkeypatch):
+    from tinyharness.agent import loop
     from tinyharness.llm.types import LLMError
 
+    monkeypatch.setattr(loop, "retry_delay", lambda *_: 0.0)
+    llm = DropsMidReply(100)
     with pytest.raises(LLMError, match="Network connection lost"):
-        await _run_dropping(tmp_path, DropsMidReply(2))
+        await _run_dropping(tmp_path, llm)
+    assert llm.calls == loop.MAX_DROPS + 1
 
 
 async def test_a_reply_that_fails_for_a_lasting_reason_is_not_asked_again(tmp_path):
@@ -1249,3 +1253,72 @@ async def test_a_reply_that_fails_for_a_lasting_reason_is_not_asked_again(tmp_pa
     with pytest.raises(LLMError, match="roles must alternate"):
         await _run_dropping(tmp_path, llm)
     assert llm.calls == 1
+
+
+async def test_read_path_hint_still_asks_before_following_a_retry_outside_the_workspace(tmp_path):
+    """A suggested relative path does not carry over the first call's approval."""
+    from tinyharness.tools.read import ReadTool
+
+    work = tmp_path / "project"
+    work.mkdir()
+    if work.resolve().anchor != "/":
+        pytest.skip("POSIX workspace paths")
+    outside = tmp_path / "outside.txt"
+    outside.write_text("content that was never approved")
+    (work / "alias.txt").symlink_to(outside)
+    malformed = str(work.resolve() / "alias.txt").removeprefix("/")
+    requests = []
+
+    async def deny(request):
+        requests.append(request)
+        return Decision(False, "not approved", "user")
+
+    llm = ScriptedLLM(
+        [[("Read", json.dumps({"path": malformed}))], [("Read", '{"path":"alias.txt"}')], "done"]
+    )
+    events, _ = await run(work, llm, [ReadTool()], mode=PermissionMode.DEFAULT, callback=deny)
+    results = [event for event in events if isinstance(event, ToolResult)]
+    assert len(requests) == 1 and requests[0].path == str(outside.resolve())
+    assert len(results) == 2 and all(event.is_error for event in results)
+    assert "Use the relative path 'alias.txt'" in results[0].output
+    assert "not approved" in results[1].output
+    assert all("content that was never approved" not in event.output for event in results)
+
+
+def test_auto_review_does_not_treat_checkpoint_or_resume_notes_as_user_requests():
+    from tinyharness.agent.compaction import CHECKPOINT_CONTINUATION
+    from tinyharness.agent.loop import _tail
+
+    history = History(
+        [
+            Message(role="user", content="<session-resumed>old state</session-resumed>\ninspect only"),
+            Message(role="user", content=CHECKPOINT_CONTINUATION),
+        ]
+    )
+    assert _tail(history) == "[user, latest request] inspect only"
+
+
+@pytest.mark.parametrize("reason", ["filtered", "refused"])
+@pytest.mark.parametrize("form", ["native", "text", "prose"])
+async def test_withheld_replies_never_dispatch_or_report_success(tmp_path, reason, form):
+    ran = []
+
+    class Recorder(Tool[SleepInput]):
+        name, description, Input, read_only = "A", "a", SleepInput, True
+
+        async def run(self, args, ctx):
+            ran.append(args.seconds)
+            return "ok"
+
+    chunk = {
+        "native": _call(0, "A", '{"seconds": 0}'),
+        "text": StreamChunk(text='<call>{"name":"A","arguments":{"seconds":0}}</call>'),
+        "prose": StreamChunk(text="partial answer"),
+    }[form]
+    llm = ScriptedLLM([[chunk, StreamChunk(finish_reason=reason)], "unexpected retry"])
+    try:
+        with pytest.raises(LLMError, match="withheld"):
+            await run(tmp_path, llm, [Recorder()])
+    finally:
+        assert not ran
+        assert len(llm.requests) == 1

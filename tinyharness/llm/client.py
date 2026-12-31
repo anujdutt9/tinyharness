@@ -8,6 +8,8 @@ agent loop, compaction and classifier only ever see this interface.
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import dataclasses
 import json
 import logging
 import random
@@ -21,7 +23,14 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
-from tinyharness.agent.history import Message, ReasoningState, ToolCall, well_formed, without_images
+from tinyharness.agent.history import (
+    Message,
+    ReasoningState,
+    ToolCall,
+    valid_text,
+    well_formed,
+    without_images,
+)
 from tinyharness.agent.request_trace import (
     CALL_USAGE,
     REQUEST_LOG,
@@ -32,6 +41,7 @@ from tinyharness.agent.request_trace import (
     observe_model_call,
     request_messages,
 )
+from tinyharness.agent.runaway import RunawayGuard
 from tinyharness.llm import identity
 from tinyharness.llm.adapters import ADAPTERS, Adapter
 from tinyharness.llm.auth import (
@@ -53,6 +63,8 @@ from tinyharness.llm.models import (
     parse_chatgpt_models,
     parse_github_copilot_models,
 )
+from tinyharness.llm.prefix import PrefixGate
+from tinyharness.llm.textcalls import call_start
 from tinyharness.llm.types import (
     DEFAULT_OPT_IN_EFFORT,
     ContextOverflowError,
@@ -64,11 +76,13 @@ from tinyharness.llm.types import (
     ProviderConnectionError,
     Request,
     RequestTooLargeError,
+    RunawayOutputError,
     StreamChunk,
     ToolSpec,
+    ToolsUnsupportedError,
     normalize_finish,
 )
-from tinyharness.llm.usage import COUNTS, Usage, read_usage
+from tinyharness.llm.usage import COUNTS, Usage, counts_cache_writes, read_usage
 from tinyharness.net import describe as describe_network_error
 
 if TYPE_CHECKING:
@@ -88,10 +102,42 @@ __all__ = [
 
 log = logging.getLogger(__name__)
 
-# How providers word "the input is too long for this model".
+# How providers word "the input is too long for this model": an error code, the context
+# (length, window, size, limit), or the prompt or input being too long.
 _OVERFLOW = re.compile(
-    r"context_length_exceeded|prompt is too long|context (length|window)|maximum context"
-    r"|too many (input )?tokens|input token count|exceeds? the (maximum|model'?s?)",
+    r"context_length_exceeded|exceed_context_size|ContextWindowExceeded"
+    r"|context[ _](length|window|size|limit)|maximum context"
+    r"|(prompt|input) (is )?too long|maximum (prompt|input) length|range of input length"
+    r"|prompt exceeds|(input|prompt) (length|tokens?|token count)\b.{0,60}\bexceed"
+    r"|reduce the length of the (messages|prompt|input)|(exceeded|exceeds) .{0,20}token limit"
+    r"|`inputs` tokens|token limit exceeded",
+    re.IGNORECASE,
+)
+_TOO_MANY_TOKENS = re.compile(r"too many (input )?tokens", re.IGNORECASE)
+# "Too many tokens" is also how a rate limit and an output limit set too high are worded;
+# a shorter conversation fixes neither.
+_NOT_OVERFLOW = re.compile(
+    r"rate.?limit|too many requests|throttl|please wait|per (minute|day)"
+    r"|max[_ ](completion[_ ]|output[_ ]|new[_ ])?tokens",
+    re.IGNORECASE,
+)
+# The window, where the error says it: "maximum context length is 32768 tokens" (vLLM, OpenAI),
+# "n_ctx": 8192 (llama.cpp), "maximum prompt length is 131072" (xAI), "> 200000 maximum" (Anthropic).
+_STATED_LIMIT = re.compile(
+    r"(?:maximum|max|model'?s?) (?:context|prompt|input) (?:length|window|size)(?: is| of|:)? *\(?([\d,]+)"
+    r"|\\*\"n_ctx\\*\": *(\d+)|context (?:length|window|size) (?:is only|of only|is|of) ([\d,]+)"
+    r"|> *([\d,]+) maximum|maximum number of tokens allowed \(([\d,]+)",
+    re.IGNORECASE,
+)
+MIN_STATED_LIMIT = 1024  # a smaller number in an error isn't a context window
+
+# How servers word "no tool definitions for this model": vLLM without --tool-call-parser,
+# llama.cpp without --jinja, Ollama for a model without a tool template, OpenRouter's 404.
+_NO_TOOLS = re.compile(
+    r"enable-auto-tool-choice|tool-call-parser|tools? param(eter)? requires"
+    r"|(does(n't| not)|do(n't| not)) support (the use of )?(tools?|tool (use|call(s|ing)?)|function call(s|ing)?)\b"
+    r"|support tool use|(tools?|tool (use|call(s|ing)?)|function calling) (is|are) not (supported|enabled)"
+    r"|unsupported (parameter|field|argument)s?\W{1,3}tools\b",
     re.IGNORECASE,
 )
 
@@ -113,6 +159,8 @@ _IMAGE_TOO_LARGE = re.compile(
     re.IGNORECASE,
 )
 
+
+BLOCKED_FINISH = ("length", "filtered", "refused")
 
 # Answers worth asking again, before any of the reply has streamed: rate limits (429, which
 # a gateway's admission control sends on purpose), overload (503, 529) and gateway errors.
@@ -148,6 +196,13 @@ def _retry_after(headers: httpx.Headers) -> str | None:
         except ValueError:
             pass
     return headers.get("retry-after")
+
+
+def _body(payload: dict[str, Any]) -> bytes:
+    """A request's JSON, encoded so that it always can be (see `valid_text`)."""
+    return valid_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    ).encode()
 
 
 async def _sse_data(lines: AsyncIterator[str], other: list[str]) -> AsyncGenerator[str, None]:
@@ -210,10 +265,15 @@ def retry_delay(retry_after: str | None, attempt: int) -> float:
 
 
 class ToolCallAccumulator:
-    """Reassembles tool calls that arrive split across many stream deltas."""
+    """Reassembles tool calls that arrive split across many stream deltas.
+
+    `_by_index` holds the newest call at each index; `_all` every call, in order of arrival.
+    They differ for servers that send parallel calls all at index 0, each with its own id and
+    name: merged, two calls ran as one, or as a tool that doesn't exist ("ReadGrep")."""
 
     def __init__(self) -> None:
         self._by_index: dict[int, ToolCall] = {}
+        self._all: list[tuple[int, ToolCall]] = []
 
     def add(self, delta: dict[str, Any]) -> None:
         index = delta.get("index")
@@ -222,24 +282,36 @@ class ToolCallAccumulator:
             current = self._by_index.get(latest)
             new_call = current is not None and bool(delta.get("id")) and current.id not in ("", delta["id"])
             index = latest + 1 if new_call else latest
-        tc = self._by_index.setdefault(index, ToolCall(id="", name=""))
+        fn = delta.get("function") or {}
+        tc = self._by_index.get(index)
+        if tc is None or self._is_new(tc, delta.get("id"), fn.get("name")):
+            tc = self._by_index[index] = ToolCall(id="", name="")
+            self._all.append((index, tc))
         if delta.get("id"):
             tc.id = delta["id"]
-        fn = delta.get("function") or {}
         if (name := fn.get("name")) and name != tc.name:  # some servers repeat it in every delta
             tc.name += name
         if fn.get("arguments"):
             tc.arguments += fn["arguments"]
 
+    @staticmethod
+    def _is_new(current: ToolCall, call_id: str | None, name: str | None) -> bool:
+        """Whether a delta at `current`'s index starts another call. A new id alone doesn't:
+        some servers make one up for every delta. Another call says its name, and comes once
+        the current one's arguments are complete (or it's for a different tool)."""
+        if not (call_id and name and current.id and current.name) or call_id == current.id:
+            return False
+        return name != current.name or _whole(current.arguments.strip())
+
     def calls(self) -> list[ToolCall]:
-        calls = [self._by_index[i] for i in sorted(self._by_index)]
+        calls = [call for _, call in sorted(self._all, key=lambda item: item[0])]
         for i, call in enumerate(calls):
             if not call.id:  # some OpenAI-compatible servers leave ids out; results need one
                 call.id = f"call_{uuid.uuid4().hex[:12]}_{i}"
         return calls
 
     def get(self, index: int) -> ToolCall | None:
-        """The call at `index` as assembled so far."""
+        """The (newest) call at `index` as assembled so far."""
         return self._by_index.get(index)
 
 
@@ -280,6 +352,9 @@ class LLMClient:
         self._formats: dict[str, ToolFormat] = {}  # probed this session, by model
         self.no_images: set[str] = set()  # models that refused an image this session
         self.refused: dict[str, set[str]] = {}  # optional request fields each model refused
+        self.marks_cache: set[str] = set()  # models whose gateway turned out to cache what is marked
+        self.prefixes = PrefixGate()
+        self.limits: dict[str, int] = {}  # context windows learned from "too long" errors, by model
         self._tried_listing = False
         self._access_token = ""
         self._access_expires_at = 0.0
@@ -435,7 +510,21 @@ class LLMClient:
             # Ollama lists "qwen3:latest" for what you run as "qwen3": the same model. Seen live:
             # without this, an Ollama model's context window, tools and reasoning were unknown.
             listed = self.directory.info(self.provider.name, f"{model}:latest")
-        return configured or listed or self._routed.get(model)
+        listed = listed or self._routed.get(model)
+        if configured is not None and listed is not None:
+            # What the config leaves out still comes from the provider: `models = ["m"]` must
+            # not hide the window the server reports for m.
+            said = {
+                f.name: value
+                for f in dataclasses.fields(ModelInfo)
+                if (value := getattr(configured, f.name)) != f.default
+            }
+            listed = dataclasses.replace(listed, **said)
+        info = listed or configured
+        limit = self.limits.get(model)
+        if limit is not None and (info is None or info.context is None or info.context > limit):
+            info = dataclasses.replace(info or ModelInfo(id=model), context=limit)
+        return info
 
     async def list_models(self, *, refresh: bool = False) -> list[ModelInfo]:
         """The provider's model list (cached for a day), plus any models set in the config."""
@@ -470,10 +559,36 @@ class LLMClient:
             if self.provider.model_catalog == "ollama":
                 await asyncio.gather(*(self._read_ollama_capabilities(client, model) for model in found))
                 await self._read_ollama_served_context(client, found)
+            elif self._serves_llamacpp(found):
+                await self._read_llamacpp_context(client, found)
         return found
 
-    def _ollama_url(self, endpoint: str) -> str:
-        """An Ollama API endpoint (`/api/show`) beside its OpenAI-compatible `/v1`."""
+    def _serves_llamacpp(self, models: list[ModelInfo]) -> bool:
+        """A local server whose list leaves the window out: ask it the llama.cpp way. Any
+        other server answers 404 and nothing changes."""
+        return self._is_local() and any(m.context is None for m in models)
+
+    def _is_local(self) -> bool:
+        host = urlsplit(self._base_url).hostname or ""
+        return self.provider.local or host in ("localhost", "127.0.0.1", "::1")
+
+    async def _read_llamacpp_context(self, client: httpx.AsyncClient, models: list[ModelInfo]) -> None:
+        """The window llama.cpp serves with, from `/props`: `-c` shared between its slots, not
+        the size the model was trained with. Unknown, it was taken for 128k, so an 8k server's
+        conversation overflowed before it was ever compacted."""
+        try:
+            response = await client.get(self._server_url("/props"), headers=self._headers(), timeout=5)
+            response.raise_for_status()
+            context = response.json()["default_generation_settings"]["n_ctx"]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+            log.debug("could not read llama.cpp's context from %s: %s", self._base_url, error)
+            return
+        if isinstance(context, int) and context > 0:
+            for model in models:
+                model.context = model.context or context
+
+    def _server_url(self, endpoint: str) -> str:
+        """A local server's own endpoint (Ollama's `/api/show`) beside its OpenAI-compatible `/v1`."""
         parts = urlsplit(self._base_url)
         path = parts.path.rstrip("/")
         if path.endswith("/v1"):
@@ -482,7 +597,7 @@ class LLMClient:
 
     async def _read_ollama_capabilities(self, client: httpx.AsyncClient, model: ModelInfo) -> None:
         """Add metadata Ollama exposes through `/api/show` but not its `/v1/models`."""
-        url = self._ollama_url("/api/show")
+        url = self._server_url("/api/show")
         try:
             response = await client.post(url, json={"model": model.id}, headers=self._headers())
             response.raise_for_status()
@@ -519,13 +634,13 @@ class LLMClient:
         try:
             # An empty request loads the model without generating anything.
             load = await client.post(
-                self._ollama_url("/api/generate"),
+                self._server_url("/api/generate"),
                 json={"model": model.id},
                 headers=self._headers(),
                 timeout=120,
             )
             load.raise_for_status()
-            response = await client.get(self._ollama_url("/api/ps"), headers=self._headers())
+            response = await client.get(self._server_url("/api/ps"), headers=self._headers())
             response.raise_for_status()
             served = {
                 str(m.get("model") or m.get("name")): int(m["context_length"])
@@ -543,7 +658,9 @@ class LLMClient:
         if self._tried_listing or self.directory is None:
             return
         self._tried_listing = True
-        if not self.directory.is_fresh(self.provider.name):
+        # A local server is asked every time: it answers at once, and may have been restarted
+        # with another model or window since yesterday's list.
+        if self._is_local() or not self.directory.is_fresh(self.provider.name):
             try:
                 await self.list_models(refresh=True)
             except Exception as e:  # listing is an optimization; requests work without it
@@ -564,6 +681,7 @@ class LLMClient:
         """Stream one reply. The last chunk carries `state` when the provider needs data back next turn."""
         await self._prepare_auth()
         await self._ensure_model_list()
+        asked = (messages, tools, model)  # as given, to start over if the server takes no tools
         model, route_headers = await self._route(model or self.model)
         adapter = self._adapter(model)
         endpoint = self._endpoint(model)
@@ -597,15 +715,19 @@ class LLMClient:
             web_search=web_search,
             show_reasoning=self.show_reasoning,
             max_tokens=max_tokens,
+            mark_cache=self.provider.prompt_caching == "on" or model in self.marks_cache,
         )
         payload = _merge(adapter.payload(request), self.provider.extra_body)
         for field_path in self.refused.get(model, ()):
             _drop(payload, field_path)
+        no_tools = False  # the server refused the tool definitions: start over in text mode
         if trace_log:
             export_request(system, conversation, trace_log)
         context = context_parts(system, conversation, payload.get("tools")) if trace_log else None
         log.debug("POST %s model=%s messages=%d tools=%d", endpoint, model, len(messages), len(request.tools))
 
+        # Agents started together share one write of their common prefix to the provider's cache.
+        writing = "" if self.provider.prompt_caching == "off" else await self.prefixes.enter(request)
         finished = False  # a stream that just stops (a proxy dropping it) isn't a reply
         unreadable = 0  # events that weren't valid JSON: skipped, but said so (text may be missing)
         started = False  # once a chunk has gone out, a failure can't be retried invisibly
@@ -617,6 +739,11 @@ class LLMClient:
             # Cumulative counters and route identify one response, even on an in-stream retry.
             usage: Usage | None = None
             route = ""
+            half = ""  # the first half of a character split between two events
+            lost = False  # an event that couldn't be read carried a piece of the reply
+            calling = False  # the reply calls a tool
+            reason: str | None = None  # why it ended, when the provider said
+            written = ""  # its text, to find calls written there
             parser = adapter.parser(payload)
             recorded = (
                 Attempt(trace_log, self.provider.name, model, input_trace, dropped, payload, context)
@@ -630,8 +757,12 @@ class LLMClient:
                     client.stream(
                         "POST",
                         endpoint,
-                        json=payload,
-                        headers={**self._headers(model, messages), **route_headers},
+                        content=_body(payload),
+                        headers={
+                            "content-type": "application/json",
+                            **self._headers(model, messages),
+                            **route_headers,
+                        },
                     ) as resp,
                 ):
                     if recorded:
@@ -640,7 +771,27 @@ class LLMClient:
                         body = (await resp.aread()).decode(errors="replace")
                         if recorded:
                             recorded.receive_error(body)
-                        if resp.status_code in (400, 422) and (refused := _refused(adapter, payload, body)):
+                        error = _http_error(resp.status_code, body, endpoint, tools=bool(tools))
+                        if isinstance(error, ContextOverflowError) and error.limit:
+                            self.limits[model] = error.limit
+                        if (
+                            isinstance(error, ToolsUnsupportedError)
+                            and not probing
+                            and self.tool_calls == "auto"
+                        ):
+                            log.warning("%s takes no tool definitions; calling tools in text", endpoint)
+                            self._formats[model] = "text"
+                            status, no_tools = "http_error", True
+                            if recorded:
+                                recorded.retry("tools_refused")
+                            break
+                        # These say what's wrong with the request: sending it again won't help.
+                        final = isinstance(error, (ContextOverflowError, ToolsUnsupportedError))
+                        if (
+                            not final
+                            and resp.status_code in (400, 422)
+                            and (refused := _refused(adapter, payload, body))
+                        ):
                             # A gateway that doesn't know a field we can do without (seen live:
                             # a gateway and `thinking.block_binding`): drop it, here and from now on.
                             log.warning("%s refused %s; sending without it", endpoint, refused)
@@ -650,7 +801,7 @@ class LLMClient:
                             if recorded:
                                 recorded.retry("optional_field_refused")
                             continue
-                        if resp.status_code in RETRY_STATUSES and attempt < self.retries:
+                        if not final and resp.status_code in RETRY_STATUSES and attempt < self.retries:
                             delay = retry_delay(_retry_after(resp.headers), attempt)
                             log.warning(
                                 "%s answered %d; retrying in %.1fs (%d of %d)",
@@ -663,7 +814,6 @@ class LLMClient:
                             attempt += 1
                             continue
                         status = "http_error"
-                        error = _http_error(resp.status_code, body, endpoint)
                         if recorded:
                             recorded.error_type = type(error).__name__
                         raise error
@@ -676,11 +826,20 @@ class LLMClient:
                             event = json.loads(data)
                         except json.JSONDecodeError:
                             unreadable += 1
+                            lost = lost or data.lstrip().startswith("{")  # not a keep-alive like `ping`
                             log.debug("unreadable stream event from %s: %.120s", endpoint, data)
                             continue
+                        if not isinstance(event, dict):  # `null`, a list: nothing in it for us
+                            unreadable += 1
+                            continue
+                        if writing:
+                            self.prefixes.opened(writing)
+                            writing = ""
                         if isinstance(event.get("provider"), str):
                             route = event["provider"]
                         usage = read_usage(event, usage)
+                        if self.provider.prompt_caching == "auto" and counts_cache_writes(event):
+                            self.marks_cache.add(model)
                         if recorded:
                             recorded.receive(event)
                             recorded.route = route
@@ -705,14 +864,30 @@ class LLMClient:
                         except LLMError as e:  # an error reported inside the stream
                             if started or attempt >= self.retries or not _TRANSIENT.search(str(e)):
                                 status = "error"
-                                raise _classify(e) from None
+                                failed = _classify(e)
+                                if isinstance(failed, ContextOverflowError) and failed.limit:
+                                    self.limits[model] = failed.limit
+                                raise failed from None
                             busy = e
                             break
+                        except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
+                            # An event of a shape no API documents: one of these used to end the
+                            # turn. Skipped and reported, like bad JSON, except how the reply ended.
+                            unreadable += 1
+                            lost = True
+                            log.debug("unexpected stream event from %s (%s): %.120s", endpoint, e, data)
+                            if (ended := parser.outcome(event)) is None:
+                                continue
+                            chunks = [StreamChunk(finish_reason=ended)]
                         for chunk in chunks:
                             if chunk.finish_reason is not None:
                                 chunk.finish_detail = chunk.finish_reason
                                 chunk.finish_reason = normalize_finish(chunk.finish_reason)
-                                finished = True
+                                # A second finish event can't undo a cutoff or a refusal.
+                                withheld = chunk.finish_reason in ("filtered", "refused")
+                                if reason in BLOCKED_FINISH and not withheld:
+                                    continue
+                                finished, reason = True, chunk.finish_reason
                                 if recorded:
                                     recorded.finish = chunk.finish_reason
                             if recorded and (
@@ -724,6 +899,16 @@ class LLMClient:
                                 # Calibration bypasses the loop's assistant record.
                                 if probing and recorded.text is not None and chunk.tool_call_delta:
                                     recorded.probe_calls.append(chunk.tool_call_delta)
+                            if chunk.text or half:
+                                # An emoji can arrive as two halves in two events.
+                                text, half = half + chunk.text, ""
+                                if chunk.finish_reason is None and "\ud800" <= text[-1] <= "\udbff":
+                                    text, half = text[:-1], text[-1]
+                                chunk.text = valid_text(text)
+                                written += chunk.text
+                            calling = calling or chunk.tool_call_delta is not None
+                            if chunk.reasoning_text:
+                                chunk.reasoning_text = valid_text(chunk.reasoning_text)
                             started = True
                             yield chunk
                 if busy is not None:  # "overloaded" before any output: ask again
@@ -764,6 +949,13 @@ class LLMClient:
                         bill.attempt(self, model, usage, status, route, recorded.response)
                     recorded.end(status)
 
+        if no_tools:
+            messages, tools, model = asked
+            again = self.stream(messages, tools, model=model, web_search=web_search, max_tokens=max_tokens)
+            async with contextlib.aclosing(again):
+                async for chunk in again:
+                    yield chunk
+            return
         if not finished and not started and other:  # a JSON or HTML body instead of a stream
             raise _classify(
                 LLMError(f"{endpoint} didn't answer with an event stream: {' '.join(other)[:500]}")
@@ -780,6 +972,20 @@ class LLMClient:
                 f"incomplete response from {endpoint}: the stream ended without a finish event, "
                 "so the reply was not added to the conversation. Try again; if it keeps happening, "
                 "a proxy or network timeout may be cutting the connection."
+            )
+        # A call with a piece missing can still be valid JSON, and would write a file with a hole
+        # in it; without a reason, the reply may have been cut off. (One that was cut off or
+        # withheld says so, and the loop runs nothing from it.)
+        if (
+            lost
+            and reason not in BLOCKED_FINISH
+            # Bare and fenced JSON calls have no tag. Every one contains an object.
+            and (calling or reason is None or "{" in written or call_start(written) >= 0)
+        ):
+            raise LLMError(
+                f"damaged response from {endpoint}: part of it could not be read, so the reply was "
+                "not added to the conversation and nothing in it was run. Try again; if it keeps "
+                "happening, the server or a proxy in front of it is sending broken events."
             )
         if (state := parser.state()) is not None:
             yield StreamChunk(state=ReasoningState(request.owner, state))
@@ -816,13 +1022,16 @@ class LLMClient:
         text: list[str] = []
         calls = ToolCallAccumulator()
         finish: str | None = None
-        async for chunk in self.stream(
-            messages, tools, model=model, web_search=web_search, max_tokens=max_tokens
-        ):
-            text.append(chunk.text)
-            if chunk.tool_call_delta:
-                calls.add(chunk.tool_call_delta)
-            finish = chunk.finish_reason or finish
+        guard = RunawayGuard()
+        stream = self.stream(messages, tools, model=model, web_search=web_search, max_tokens=max_tokens)
+        async with contextlib.aclosing(stream):
+            async for chunk in stream:
+                if (why := guard.check(chunk)) is not None:
+                    raise RunawayOutputError(why)
+                text.append(chunk.text)
+                if chunk.tool_call_delta:
+                    calls.add(chunk.tool_call_delta)
+                finish = chunk.finish_reason or finish
         return CompletedTurn(text="".join(text), tool_calls=calls.calls(), finish_reason=finish)
 
     async def tool_format(self, model: str | None = None) -> ToolFormat:
@@ -833,10 +1042,10 @@ class LLMClient:
         info = self.model_info(model)
         if info is not None and info.native_tools is False:
             return "text"
-        if self.calibration is None:
-            return "native"
         if model in self._formats:
             return self._formats[model]
+        if self.calibration is None:
+            return "native"
         owner = f"{self.provider.name}:{model}"
         fmt = self.calibration.get(owner)
         if fmt is None:
@@ -851,6 +1060,12 @@ class LLMClient:
                         fmt = await probe(
                             lambda messages, tools: self.stream(messages, tools, model=model, probing=True)
                         )
+            except ToolsUnsupportedError as e:
+                # For this session only: the server may be restarted with its parser on. Seen
+                # in review: this was taken as native, and every request after it failed.
+                log.info("%s takes no tool definitions, so tools are called in text: %s", owner, e)
+                self._formats[model] = "text"
+                return "text"
             except Exception as e:  # can't tell: use the interface, and try again next session
                 log.info("tool-call probe for %s failed: %s", owner, e)
                 self._formats[model] = "native"
@@ -868,19 +1083,24 @@ class LLMClient:
         model: str | None = None,
         web_search: bool = False,
         max_tokens: int | None = None,
+        after: list[Message] | None = None,
+        tools: list[ToolSpec] | None = None,
     ) -> str:
+        """The text of one reply. `after` and `tools`: ask at the end of this conversation, as
+        it was last sent, so that the provider reads it from its cache."""
         messages = [Message(role="system", content=system)] if system else []
+        messages += after or []
         messages.append(Message(role="user", content=prompt))
         trace_log = REQUEST_LOG.get()
         selected = model or self.model
         if trace_log is None:
             return (
-                await self.collect(messages, model=model, web_search=web_search, max_tokens=max_tokens)
+                await self.collect(messages, tools, model=model, web_search=web_search, max_tokens=max_tokens)
             ).text
         kind = "search_digest" if web_search else getattr(identity.CURRENT.get(), "role", "auxiliary")
         async with observe_model_call(trace_log, self, selected, kind):
             return (
-                await self.collect(messages, model=model, web_search=web_search, max_tokens=max_tokens)
+                await self.collect(messages, tools, model=model, web_search=web_search, max_tokens=max_tokens)
             ).text
 
     @property
@@ -925,9 +1145,17 @@ class LLMClient:
         payload = adapter.ping_payload(model)
         try:
             async with httpx.AsyncClient(timeout=30.0, transport=self.transport) as client:
-                resp = await client.post(
-                    endpoint, json=payload, headers={**self._headers(model), **route_headers}
-                )
+                while True:
+                    resp = await client.post(
+                        endpoint, json=payload, headers={**self._headers(model), **route_headers}
+                    )
+                    refused = (
+                        _refused(adapter, payload, resp.text) if resp.status_code in (400, 422) else None
+                    )
+                    if refused is None:
+                        break
+                    self.refused.setdefault(model, set()).add(refused)
+                    _drop(payload, refused)
         except httpx.TransportError as e:
             return Ping(ok=False, status=None, message=describe_network_error(e).message)
         if resp.status_code == 200:
@@ -977,7 +1205,23 @@ def is_transient(error: LLMError) -> bool:
     return isinstance(error, ProviderConnectionError) or bool(_TRANSIENT.search(str(error)))
 
 
-def _http_error(status: int, body: str, endpoint: str) -> LLMError:
+def _overflows(text: str) -> bool:
+    """Whether an error says the conversation is too long for the model."""
+    if _OVERFLOW.search(text):
+        return True
+    return bool(_TOO_MANY_TOKENS.search(text)) and not _NOT_OVERFLOW.search(text)
+
+
+def _overflow(message: str, detail: str) -> ContextOverflowError:
+    """A ContextOverflowError with the window `detail` states, if it does."""
+    limit = None
+    if match := _STATED_LIMIT.search(detail):
+        limit = int(next(g for g in match.groups() if g).replace(",", "") or 0)
+    return ContextOverflowError(message, limit=limit if limit and limit >= MIN_STATED_LIMIT else None)
+
+
+def _http_error(status: int, body: str, endpoint: str, *, tools: bool = False) -> LLMError:
+    """The error for an HTTP status and body. `tools`: the request had tool definitions."""
     if status in (401, 403):
         return LLMError(
             f"auth error {status} from {endpoint}; check that your API key is set and valid. Response: {body[:500]}"
@@ -986,8 +1230,11 @@ def _http_error(status: int, body: str, endpoint: str) -> LLMError:
         return ImagesUnsupportedError(f"this model takes no images: {body[:300]}")
     if status in (400, 413, 422) and _IMAGE_TOO_LARGE.search(body):
         return ImageTooLargeError(f"an image is too large for this model: {body[:300]}")
-    if status in (400, 413, 422) and _OVERFLOW.search(body):
-        return ContextOverflowError(f"the conversation is too long for this model: {body[:300]}")
+    # (llama.cpp and some gateways answer 500 for both of these.)
+    if status in (400, 413, 422, 500) and _overflows(body):
+        return _overflow(f"the conversation is too long for this model: {body[:300]}", body)
+    if tools and status in (400, 404, 422, 500, 501) and _NO_TOOLS.search(body):
+        return ToolsUnsupportedError(f"this server takes no tool definitions for the model: {body[:300]}")
     if status == 413 or (status in (400, 422) and _REQUEST_TOO_LARGE.search(body)):
         return RequestTooLargeError(f"the request is too large for this provider: {body[:300]}")
     return LLMError(f"LLM error {status}: {body[:500]}")
@@ -1000,7 +1247,7 @@ def _classify(e: LLMError) -> LLMError:
         return ImagesUnsupportedError(text)
     if _IMAGE_TOO_LARGE.search(text):
         return ImageTooLargeError(text)
-    return ContextOverflowError(text) if _OVERFLOW.search(text) else e
+    return _overflow(text, text) if _overflows(text) else e
 
 
 def _refused(adapter: Adapter, payload: dict[str, Any], body: str) -> str | None:
@@ -1008,15 +1255,40 @@ def _refused(adapter: Adapter, payload: dict[str, Any], body: str) -> str | None
     for path in adapter.optional:
         key = path.rsplit(".", 1)[-1]
         holders = _holders(payload, path)
-        if any(key in node for node in holders) and re.search(rf"\b{re.escape(key)}\b", body):
-            return path
+        if any(key in node for node in holders) and _names(body, path, key, adapter.refusals.get(path)):
+            return f"{path}>{new}" if (new := adapter.renamed.get(path)) and new in body else path
     return None
 
 
-def _drop(payload: dict[str, Any], path: str) -> None:
+def _names(body: str, path: str, key: str, wording: str | None) -> bool:
+    """Whether an error is about the field `key`. A name like `block_binding` is enough by
+    itself; an ordinary word ("include", "usage", "effort") must be written as a field."""
+    if wording and re.search(wording, body, re.IGNORECASE):
+        return True
+    name = re.escape(key)
+    if "_" in key:
+        return bool(re.search(rf"\b{name}\b", body))
+    return path in body or bool(
+        re.search(
+            rf"""['"`.]{name}['"`:\[]|\b(parameter|field|argument|property|key)s?\W{{1,3}}{name}\b"""
+            rf"|\b{name}: extra inputs",
+            body,
+            re.IGNORECASE,
+        )
+    )
+
+
+def _drop(payload: dict[str, Any], refused: str) -> None:
+    """Take a refused field out of a request, or give it its newer name (`old>new`)."""
+    path, _, new = refused.partition(">")
     key = path.rsplit(".", 1)[-1]
     for node in _holders(payload, path):
-        node.pop(key, None)
+        if key in node:
+            value = node.pop(key)
+            if new:
+                node[new] = value
+    if "." in path and payload.get(parent := path.split(".")[0]) == {}:
+        del payload[parent]  # an empty `reasoning: {}` isn't what the request had before
 
 
 def _holders(payload: dict[str, Any], path: str) -> list[dict[str, Any]]:

@@ -1,0 +1,90 @@
+{
+  "model": "google/gemini-3.5-flash",
+  "route": "google-ai-studio",
+  "checks": {
+    "single_session": true,
+    "two_resumes": true,
+    "two_checkpoints": true,
+    "finished_normally": true,
+    "no_early_handoff": true,
+    "receipt_preserved": true,
+    "handoff_verified": true,
+    "source_files_unchanged": true,
+    "only_expected_files": true
+  },
+  "phases": [
+    {
+      "stage": 0,
+      "resumed": false,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 0,
+      "tools": [
+        [
+          "Read",
+          false
+        ],
+        [
+          "Read",
+          false
+        ],
+        [
+          "Write",
+          false
+        ],
+        [
+          "Read",
+          false
+        ]
+      ],
+      "seconds": 16.285,
+      "input": 25317,
+      "output": 2049,
+      "cost": 0.0564165,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 1,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Read",
+          false
+        ]
+      ],
+      "seconds": 10.36,
+      "input": 9424,
+      "output": 1757,
+      "cost": 0.029949,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 2,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": false,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Write",
+          false
+        ],
+        [
+          "Read",
+          false
+        ]
+      ],
+      "seconds": 6.428,
+      "input": 16423,
+      "output": 698,
+      "cost": 0.0309165,
+      "handoff_exists": true,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    }
+  ]
+}

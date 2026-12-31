@@ -1,0 +1,859 @@
+{
+  "suite": "phase1-v1",
+  "expected_runs": 24,
+  "models": {
+    "qwen3.5:9b": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "gemma4:12b-it-qat": "38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3"
+  },
+  "source_sha256": {
+    "before": "24fb33cb563b2502ecd978572781ac25004006ecb012ff4b42b50bc59db411c3",
+    "after": "d096f50681946ade97f9a44510f5e07ae68b1d0acc2065769dae5563604b6148"
+  },
+  "tasks": [
+    "lookup",
+    "recover",
+    "edit"
+  ],
+  "repeats": 2,
+  "thinking": false,
+  "max_steps": 8,
+  "wall_seconds": 180,
+  "summary": [
+    {
+      "model": "qwen3.5:9b",
+      "variant": "before",
+      "runs": 6,
+      "passed": 5,
+      "meter_matches_provider": 0,
+      "trace_covers_provider": 0,
+      "turn_linked": 0,
+      "median_seconds": 21.51
+    },
+    {
+      "model": "qwen3.5:9b",
+      "variant": "after",
+      "runs": 6,
+      "passed": 3,
+      "meter_matches_provider": 6,
+      "trace_covers_provider": 6,
+      "turn_linked": 6,
+      "median_seconds": 21.953
+    },
+    {
+      "model": "gemma4:12b-it-qat",
+      "variant": "before",
+      "runs": 6,
+      "passed": 6,
+      "meter_matches_provider": 0,
+      "trace_covers_provider": 0,
+      "turn_linked": 0,
+      "median_seconds": 31.596
+    },
+    {
+      "model": "gemma4:12b-it-qat",
+      "variant": "after",
+      "runs": 6,
+      "passed": 6,
+      "meter_matches_provider": 6,
+      "trace_covers_provider": 6,
+      "turn_linked": 6,
+      "median_seconds": 27.64
+    }
+  ],
+  "runs": [
+    {
+      "variant": "before",
+      "repeat": 1,
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 18.592,
+      "provider_counts": [
+        3,
+        4875,
+        178
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        2,
+        4562,
+        121
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 17.231,
+      "provider_counts": [
+        3,
+        4877,
+        180
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        4877,
+        180
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": false
+      },
+      "error": null,
+      "seconds": 24.58,
+      "provider_counts": [
+        6,
+        13397,
+        377
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        6,
+        13397,
+        377
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "before",
+      "repeat": 1,
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 21.899,
+      "provider_counts": [
+        4,
+        7543,
+        307
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        7230,
+        245
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "before",
+      "repeat": 1,
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 21.12,
+      "provider_counts": [
+        4,
+        7481,
+        263
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        7168,
+        206
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 20.348,
+      "provider_counts": [
+        4,
+        7500,
+        286
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        4,
+        7500,
+        286
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 17.598,
+      "provider_counts": [
+        3,
+        4878,
+        176
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        4878,
+        176
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "task": "lookup",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 18.652,
+      "provider_counts": [
+        3,
+        4879,
+        172
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        2,
+        4566,
+        103
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": false
+      },
+      "error": null,
+      "seconds": 22.739,
+      "provider_counts": [
+        5,
+        10294,
+        302
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        4,
+        9981,
+        236
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "task": "recover",
+      "model": "qwen3.5:9b",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "answer": false,
+        "workspace": true,
+        "read_recovery": false
+      },
+      "error": null,
+      "seconds": 23.558,
+      "provider_counts": [
+        5,
+        10385,
+        326
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        5,
+        10385,
+        326
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 27.679,
+      "provider_counts": [
+        5,
+        10355,
+        369
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        5,
+        10355,
+        369
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "task": "edit",
+      "model": "qwen3.5:9b",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 24.006,
+      "provider_counts": [
+        4,
+        7481,
+        273
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        7168,
+        203
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "before",
+      "repeat": 1,
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 22.697,
+      "provider_counts": null,
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        2,
+        4168,
+        75
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 21.987,
+      "provider_counts": [
+        3,
+        4253,
+        110
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        4253,
+        110
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 26.215,
+      "provider_counts": [
+        4,
+        6595,
+        193
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        4,
+        6595,
+        193
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "before",
+      "repeat": 1,
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 38.727,
+      "provider_counts": null,
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        6940,
+        371
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "before",
+      "repeat": 1,
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 34.54,
+      "provider_counts": [
+        4,
+        6731,
+        258
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        6623,
+        197
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 29.066,
+      "provider_counts": [
+        4,
+        6647,
+        214
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        4,
+        6647,
+        214
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 24.835,
+      "provider_counts": [
+        3,
+        4278,
+        175
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        4278,
+        175
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "task": "lookup",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 24.786,
+      "provider_counts": null,
+      "provider_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        2,
+        4156,
+        110
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 31.284,
+      "provider_counts": null,
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        6611,
+        222
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "task": "recover",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 57.634,
+      "provider_counts": [
+        5,
+        9943,
+        765
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        5,
+        9943,
+        765
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 32.613,
+      "provider_counts": [
+        4,
+        6636,
+        218
+      ],
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        4,
+        6636,
+        218
+      ],
+      "meter_matches_provider": true,
+      "trace_covers_provider": true,
+      "turn_linked": true
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "task": "edit",
+      "model": "gemma4:12b-it-qat",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "answer": true,
+        "workspace": true,
+        "read_recovery": true
+      },
+      "error": null,
+      "seconds": 31.909,
+      "provider_counts": null,
+      "provider_http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "meter_counts": [
+        3,
+        6643,
+        209
+      ],
+      "meter_matches_provider": false,
+      "trace_covers_provider": false,
+      "turn_linked": false
+    }
+  ]
+}

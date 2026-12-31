@@ -83,6 +83,20 @@ In the session, type `/` to autocomplete commands. The ones you'll use most:
 Useful flags: `-c` (continue the latest conversation), `-r` (pick one), `-p "prompt"`
 (run one prompt and exit), `--model provider:model`, `--mode ask`, `--cwd <dir>`.
 
+## Try a coding agent crash and recovery
+
+Watch a local model fix a failed CI check for a pull-request sync bot. The demo
+kills the SDK worker after the edit, checks what landed on disk, and restarts
+the agent to finish CI. The longer run also saves and restores a compacted
+conversation. It uses a disposable fixture and sends no requests to GitHub.
+
+```bash
+ollama pull qwen3.5:9b
+uv run python examples/interrupted_ci/run.py --scenario short
+```
+
+[What the demo verifies and how to record it](docs/evidence/interrupted-ci.md)
+
 ## Use it from Python
 
 ```bash
@@ -172,7 +186,8 @@ Every prompt sent to the model is a Markdown file in [`tinyharness/prompts/`](ht
 
 ## Docs
 
-- [docs/positioning.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/positioning.md): who tinyharness is for, what sets it apart, and the roadmap
+- [Run matched benchmarks on local models](docs/evidence/phase1-1.md)
+- [Roadmap](docs/roadmap.md) and [comparison rubric](docs/roadmap-rubric.md) for proposed work and benchmarks
 - [docs/features.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/features.md): everything above, in detail
 - [docs/configuration.md](https://github.com/anujdutt9/tinyharness/blob/main/docs/configuration.md): provider connections, gateways, self-hosted models, where files live
 - [Verified tracing backends](docs/verified-backends.md) (setup and evidence for Langfuse, Jaeger, and MLflow)

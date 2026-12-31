@@ -443,3 +443,18 @@ def test_plan_mode_settles_discoverable_and_user_owned_choices_before_the_plan()
     assert "1. Look" in PLAN_ON and "don't explore everything first" in PLAN_ON
     assert "4. Revise" in PLAN_ON and "changing only what they touched" in PLAN_ON
     assert "in Markdown with the Plan tool" in PLAN_ON and "between <plan> and </plan>" in PLAN_ON
+
+
+def test_scoped_system_prompt_uses_the_session_allowlist_and_stays_stable_in_plan_mode(session):
+    """Temporary plan restrictions should not rewrite the cacheable prompt prefix."""
+    session.config.scope_system_prompt = True
+    session.options.allowed_tools = ["Read", "Edit"]
+    restricted = session._system_prompt()
+    assert "network_host" not in restricted and "Open with" not in restricted
+    assert "Verify your work" in restricted and "permission check" in restricted
+    session.set_mode("plan")
+    assert session._system_prompt() == restricted
+    session.set_mode("default")
+    session.options.allowed_tools = ["Read", "Edit", "Open"]
+    assert "Open with" in session._system_prompt()
+    assert "network_host" not in session._system_prompt()

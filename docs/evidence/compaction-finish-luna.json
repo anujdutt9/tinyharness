@@ -1,0 +1,98 @@
+{
+  "model": "openai/gpt-6-luna",
+  "route": "openai",
+  "checks": {
+    "checkpoint_loaded_on_each_resume": true,
+    "final_worker_read_back_handoff": true,
+    "single_session": true,
+    "two_resumes": true,
+    "two_checkpoints": true,
+    "finished_normally": true,
+    "no_early_handoff": true,
+    "receipt_preserved": true,
+    "handoff_verified": true,
+    "source_files_unchanged": true,
+    "only_expected_files": true
+  },
+  "phases": [
+    {
+      "stage": 0,
+      "resumed": false,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 0,
+      "tools": [
+        [
+          "Read",
+          false
+        ],
+        [
+          "Read",
+          false
+        ],
+        [
+          "Read",
+          true
+        ],
+        [
+          "Write",
+          false
+        ]
+      ],
+      "handoff_tools": [],
+      "seconds": 13.409,
+      "input": 20909,
+      "output": 1060,
+      "cost": 0.00172346,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 1,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": true,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Read",
+          false
+        ]
+      ],
+      "handoff_tools": [],
+      "seconds": 9.37,
+      "input": 8017,
+      "output": 980,
+      "cost": 0.001204975,
+      "handoff_exists": false,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    },
+    {
+      "stage": 2,
+      "resumed": true,
+      "finish": "stop",
+      "compacted": false,
+      "prior_checkpoints": 1,
+      "tools": [
+        [
+          "Write",
+          false
+        ],
+        [
+          "Read",
+          false
+        ]
+      ],
+      "handoff_tools": [
+        "Write",
+        "Read"
+      ],
+      "seconds": 3.302,
+      "input": 13400,
+      "output": 183,
+      "cost": 0.0007510549999999999,
+      "handoff_exists": true,
+      "receipt_sha256": "b1af4c7b8e4ea0bd569f91f309295cfdf4b10cc1efed886a914e96868536c6af"
+    }
+  ]
+}

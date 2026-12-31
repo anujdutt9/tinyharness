@@ -32,6 +32,17 @@ def typed_text(content: str) -> str:
     return HARNESS_NOTES.sub("", content)
 
 
+def valid_text(text: str) -> str:
+    """`text` with every character one that UTF-8 can carry. Half of an emoji's surrogate pair
+    (a model's `\\ud83d`, a file name that isn't UTF-8) becomes "\ufffd"; two halves side by
+    side become the emoji. One left in the history made every later request fail to encode."""
+    try:
+        text.encode()
+    except UnicodeEncodeError:
+        return text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    return text
+
+
 def new_id() -> str:
     return uuid.uuid4().hex[:12]
 
@@ -69,6 +80,24 @@ class ReasoningState:
     owner: str  # "provider:model" that produced it
     data: Any
 
+    def naming(self, calls: list[ToolCall], replaced: set[str]) -> ReasoningState | None:
+        """This data with its tool calls under the ids that `calls`, the same ones in the same
+        order, have now; `replaced` are ids no longer used. The rest stays as it is: a signature
+        covers the reasoning, not the ids. None if the two can't be matched up."""
+        if isinstance(self.data, dict):  # chat: reasoning only, which may refer to a call
+            details = self.data.get("reasoning_details") or []
+            return None if any(d.get("id") in replaced for d in details) else self
+        items = self.data if isinstance(self.data, list) else []
+        saved = [i for i in items if isinstance(i, dict) and i.get("type") in ("tool_use", "function_call")]
+        keys = ["call_id" if "call_id" in item else "id" for item in saved]
+        ids = [item.get(key) for item, key in zip(saved, keys, strict=True)]
+        if len(set(ids)) == len(ids) and set(ids) <= {c.id for c in calls}:
+            return self
+        if [item.get("name") for item in saved] != [c.name for c in calls]:
+            return None
+        renamed = {id(item): {**item, key: c.id} for item, key, c in zip(saved, keys, calls, strict=True)}
+        return ReasoningState(self.owner, [renamed.get(id(item), item) for item in items])
+
 
 @dataclass
 class Message:
@@ -80,6 +109,10 @@ class Message:
     id: str = field(default_factory=new_id)  # stable identity in the session log
     meta: dict[str, Any] = field(default_factory=dict)  # harness-only (e.g. the file a result came from)
     images: list[Image] = field(default_factory=list)  # user and tool messages: pictures to look at
+
+    def __post_init__(self) -> None:
+        if self.content:
+            self.content = valid_text(self.content)
 
     def to_dict(self) -> dict[str, Any]:
         """A plain dict (for token counting and transcripts); not any provider's format."""
